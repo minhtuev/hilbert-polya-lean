@@ -1,0 +1,164 @@
+{
+  "task": "K1466",
+  "source_commit": "25870f3ecc45d19505a623bfb757b457ea4aa0d2",
+  "archive_sha256": "1816e816206e654dbccfe8865409e1268abe3591234ca67854a51da3097cd036",
+  "pins_sha256": "e1a178c279f6a63f6c931f912c8e9cd3957e5b0d1e1ab7309d5d49c1577868a1",
+  "inputs_sha256": "5b1c566d4dbff313dc2c53c802efab85765ef89b53885f8ebec4d63db4289c71",
+  "math_index_sha256": "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc",
+  "linux_release_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
+  "lean_version": "4.36.0",
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "lean_version_output": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "mathlib_compressed_bytes": 460999207,
+  "lean_flags": [
+    "-j1",
+    "--tstack=400000",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false"
+  ],
+  "order": [
+    "K1070Coordinates",
+    "K1070Direct",
+    "K1070DirectAudit",
+    "K1070Sign",
+    "K1070Graded",
+    "K1070Pair",
+    "K1070Shifts",
+    "K1070DirectSigned",
+    "K1070SignedAudit"
+  ],
+  "all_passed": false,
+  "failed": [
+    "K1070Sign",
+    "K1070Graded",
+    "K1070Pair",
+    "K1070Shifts",
+    "K1070DirectSigned",
+    "K1070SignedAudit"
+  ],
+  "forbidden_hits": [
+    "error:",
+    "error:",
+    "sorryAx",
+    "error:",
+    "sorryAx",
+    "sorryAx",
+    "sorryAx",
+    "error:",
+    "error:",
+    "error:",
+    "error:",
+    "error:"
+  ],
+  "bad_axioms": [
+    "'HilbertPolya.K1070.Raw.average_raw' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+    "'HilbertPolya.K1070.Raw.raw_tail' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+  ],
+  "naturality_count": 8,
+  "axiom_count": 15,
+  "route_lines": [
+    "HilbertPolya.K1070.compact_statement old=true visited=66693 unresolved=0 nonstandard=0 CD=32 sample=[HilbertPolya.cdMass_eq_atom_weight,",
+    "HilbertPolya.K1070.compact_statement route check passed",
+    "HilbertPolya.K1070.witnessed old=true visited=66694 unresolved=0 nonstandard=0 CD=32 sample=[HilbertPolya.cdMass_eq_atom_weight,",
+    "HilbertPolya.K1070.witnessed route check passed",
+    "HilbertPolya.K1070.Direct.compact_statement old=false visited=65911 unresolved=0 nonstandard=0 CD=0 sample=[]",
+    "HilbertPolya.K1070.Direct.compact_statement route check passed",
+    "HilbertPolya.K1070.Direct.witnessed old=false visited=65912 unresolved=0 nonstandard=0 CD=0 sample=[]",
+    "HilbertPolya.K1070.Direct.witnessed route check passed"
+  ],
+  "wall_total_seconds": 192.88,
+  "child_peak_kib": 8753232,
+  "results": {
+    "K1070Coordinates": {
+      "exit_code": 0,
+      "wall_seconds": 14.82,
+      "source_sha256": "dd75af619423933e7aaa672edd59cb10ef690c08c5f890e3b154141913c44e12",
+      "source_blob": "feb35db43bf8ae4bafd868626fd6a09b829e9255",
+      "source_path": "loop/reviews/2026-12-21_K1070_direct_coordinates.lean.txt",
+      "output": "HilbertPolya.K1070.Coordinates.compact: no forbidden dependencies (20736 constants checked)\nHilbertPolya.K1070.Coordinates.selfAdjoint: no forbidden dependencies (21264 constants checked)\nHilbertPolya.K1070.Coordinates.kernel: no forbidden dependencies (18790 constants checked)\nHilbertPolya.K1070.Coordinates.eigen: no forbidden dependencies (19183 constants checked)\nHilbertPolya.K1070.Coordinates.dimension: no forbidden dependencies (24421 constants checked)\n'HilbertPolya.K1070.Coordinates.compact' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Coordinates.selfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Coordinates.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Coordinates.eigen' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Coordinates.dimension' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 1004784,
+      "olean_sha256": "0642c37b44d1a1c9a1c2adcb94ae7419dcefb38562fe5bfab5d52f9cc83fb856"
+    },
+    "K1070Direct": {
+      "exit_code": 0,
+      "wall_seconds": 13.19,
+      "source_sha256": "8f0927a89e6497acbec81118e35f33c991d249b1d602947d55bc1c089c8b7c18",
+      "source_blob": "ce646f73910ed1925b69aa666c38d5ea69289aab",
+      "source_path": "loop/reviews/2026-12-21_K1070_direct_compact.lean.txt",
+      "output": "/tmp/k1466/work/K1070Direct.lean:75:2: warning: Try this: \n  letI\u0335\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\n/tmp/k1466/work/K1070Direct.lean:81:2: warning: Try this: \n  letI\u0335\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\n/tmp/k1466/work/K1070Direct.lean:111:2: warning: Try this: \n  letI\u0335\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\n/tmp/k1466/work/K1070Direct.lean:216:4: warning: Try this: \n  letI\u0335\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\n/tmp/k1466/work/K1070Direct.lean:217:4: warning: Try this: \n  letI\u0335\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\nHilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)\n'HilbertPolya.K1070.Direct.intrinsic_properties' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Direct.rank_node' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Direct.orders' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Direct.compact_statement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Direct.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 539816,
+      "olean_sha256": "4c4142fb6e55cf1689a747f8fdd8b123ea6d0ed5e1bc764e5b0fa6a496691eff"
+    },
+    "K1070DirectAudit": {
+      "exit_code": 0,
+      "wall_seconds": 35.38,
+      "source_sha256": "ceee15146ad22a8519e38e2cc7ef4d66d0e12b48a1d4955cc751d0e6031febcb",
+      "source_blob": "f69c5d8ca13dc0904f01c02499aed47d45660fa8",
+      "source_path": "loop/reviews/2026-12-21_K1070_direct_dependencies.lean.txt",
+      "output": "HilbertPolya.K1070.compact_statement old=true visited=66693 unresolved=0 nonstandard=0 CD=32 sample=[HilbertPolya.cdMass_eq_atom_weight,\n HilbertPolya.K212.k212ToCDUnitary_intertwines,\n HilbertPolya.cdResolvent,\n HilbertPolya.weilCDResolvent_isCompactOperator_of_rh,\n HilbertPolya.CDHilbert,\n HilbertPolya.K212.k212ToCDUnitary._proof_1,\n HilbertPolya.cdResolvent_ker_eq_bot,\n HilbertPolya.cdResolvent_isCompact_of_discrete._proof_1_1,\n HilbertPolya.cdMass,\n HilbertPolya.cdResolvent_spectral_characterization._simp_1_2,\n HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh._simp_1_1,\n HilbertPolya.weilCDResolvent_isSelfAdjoint,\n HilbertPolya.cdResolvent_isSelfAdjoint,\n HilbertPolya.K212.k212ToCDUnitary._proof_2,\n HilbertPolya.cdResolvent._proof_1,\n HilbertPolya.weilCDResolvent.eq_1,\n HilbertPolya.K212.k212ToCDUnitary._proof_3,\n HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh,\n HilbertPolya.cdResolvent_spectral_characterization._simp_1_1,\n _private.HilbertPolya.WeilGNSOperator.0.HilbertPolya.cdResolvent_eq_diagOp]\nHilbertPolya.K1070.compact_statement route check passed\nHilbertPolya.K1070.witnessed old=true visited=66694 unresolved=0 nonstandard=0 CD=32 sample=[HilbertPolya.cdMass_eq_atom_weight,\n HilbertPolya.K212.k212ToCDUnitary_intertwines,\n HilbertPolya.cdResolvent,\n HilbertPolya.weilCDResolvent_isCompactOperator_of_rh,\n HilbertPolya.CDHilbert,\n HilbertPolya.K212.k212ToCDUnitary._proof_1,\n HilbertPolya.cdResolvent_ker_eq_bot,\n HilbertPolya.cdResolvent_isCompact_of_discrete._proof_1_1,\n HilbertPolya.cdMass,\n HilbertPolya.cdResolvent_spectral_characterization._simp_1_2,\n HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh._simp_1_1,\n HilbertPolya.weilCDResolvent_isSelfAdjoint,\n HilbertPolya.cdResolvent_isSelfAdjoint,\n HilbertPolya.K212.k212ToCDUnitary._proof_2,\n HilbertPolya.cdResolvent._proof_1,\n HilbertPolya.weilCDResolvent.eq_1,\n HilbertPolya.K212.k212ToCDUnitary._proof_3,\n HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh,\n HilbertPolya.cdResolvent_spectral_characterization._simp_1_1,\n _private.HilbertPolya.WeilGNSOperator.0.HilbertPolya.cdResolvent_eq_diagOp]\nHilbertPolya.K1070.witnessed route check passed\nHilbertPolya.K1070.Direct.compact_statement old=false visited=65911 unresolved=0 nonstandard=0 CD=0 sample=[]\nHilbertPolya.K1070.Direct.compact_statement route check passed\nHilbertPolya.K1070.Direct.witnessed old=false visited=65912 unresolved=0 nonstandard=0 CD=0 sample=[]\nHilbertPolya.K1070.Direct.witnessed route check passed\nHilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)\n'HilbertPolya.K1070.Direct.compact_statement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Direct.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 342640,
+      "olean_sha256": "3211782c8e1385f6ecc20baea588ebaa2b8ea249a9f156711a186d235fbddc3b"
+    },
+    "K1070Sign": {
+      "exit_code": 1,
+      "wall_seconds": 23.82,
+      "source_sha256": "4cef7023d37d5304cd33ed3867db57ebb00c2bb1f1b1ed8a0e3f38c7b90f5303",
+      "source_blob": "058034633deda2d765b32b8988750ccb5e728c54",
+      "source_path": "loop/reviews/2026-12-21_K1070_unconditional_sign.lean.txt",
+      "output": "/tmp/k1466/work/K1070Sign.lean:51:46: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ?a * -?b\nin the target expression\n  star Y * J - J * star Y = J * -star Y - -star Y * J\n\nJ C B : HalfLine \u2192L[\u2102] HalfLine\nhJ : IsSelfAdjoint J\nhC : IsSelfAdjoint C\nhB : IsCommutatorLimit J C B\nS : Set (HalfLine \u2192L[\u2102] HalfLine) := {T | \u2203 Y, T = J \u2218SL Y - Y \u2218SL J}\nhsub : \u2200 (V W : HalfLine \u2192L[\u2102] HalfLine), star (V - W) = star V - star W\nhcont : Continuous star\nY : HalfLine \u2192L[\u2102] HalfLine\n\u22a2 star Y * J - J * star Y = J * -star Y - -star Y * J\n/tmp/k1466/work/K1070Sign.lean:80:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\n/tmp/k1466/work/K1070Sign.lean:80:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\n/tmp/k1466/work/K1070Sign.lean:148:2: warning: Try this: \n  letI\u0335\n\nThe goal is a proposition, so `let` is preferred over `letI`.\nThe difference between `let` and `letI` is that `letI` inlines the value.\nBut this is not relevant for proofs because of proof irrelevance.\n\nNote: This linter can be disabled with `set_option linter.style.haveILetI false`\n/tmp/k1466/work/K1070Sign.lean:186:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332\n/tmp/k1466/work/K1070Sign.lean:212:0: error: HilbertPolya.K1070.Raw.average_raw is NOT natural: depends on non-standard axioms [sorryAx]\nHilbertPolya.K1070.Raw.grade_form: no forbidden dependencies (52772 constants checked)\n/tmp/k1466/work/K1070Sign.lean:214:0: error: HilbertPolya.K1070.Raw.raw_tail is NOT natural: depends on non-standard axioms [sorryAx]\n'HilbertPolya.K1070.Raw.average_raw' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Raw.grade_form' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Raw.raw_tail' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n",
+      "olean_bytes": null,
+      "olean_sha256": null
+    },
+    "K1070Graded": {
+      "exit_code": 1,
+      "wall_seconds": 0.27,
+      "source_sha256": "07be7a5fb7811f000c135c374dc1a1bd0b322a12cc23dccc6cb0bea3c663fcb5",
+      "source_blob": "9fe43e11a4eb9349c62656bc2affb0935bd32615",
+      "source_path": "loop/reviews/2026-12-21_K1070_unconditional_graded.lean.txt",
+      "output": "/tmp/k1466/work/K1070Graded.lean:7:0: error: unknown module prefix 'K1070Sign'\n\nNo directory 'K1070Sign' or file 'K1070Sign.olean' in the search path entries:\n/tmp/k1466/work\n/tmp/k1466/proof_root\n/tmp/k1466/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/Qq/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/aesop/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/batteries/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/importGraph/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/plausible/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/proofwidgets/.lake/build/lib/lean\n/tmp/k1466/tool/lib/lean\n",
+      "olean_bytes": null,
+      "olean_sha256": null
+    },
+    "K1070Pair": {
+      "exit_code": 1,
+      "wall_seconds": 0.26,
+      "source_sha256": "fe5ebbf3e3855ba2474affcabe246d62aab8c29a3820f02bbed2fca8c78e4822",
+      "source_blob": "f2833a9debc06a1903b18c1a69735d8e1068f975",
+      "source_path": "loop/reviews/2026-12-21_K1070_unconditional_pair.lean.txt",
+      "output": "/tmp/k1466/work/K1070Pair.lean:6:0: error: unknown module prefix 'K1070Graded'\n\nNo directory 'K1070Graded' or file 'K1070Graded.olean' in the search path entries:\n/tmp/k1466/work\n/tmp/k1466/proof_root\n/tmp/k1466/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/Qq/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/aesop/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/batteries/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/importGraph/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/plausible/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/proofwidgets/.lake/build/lib/lean\n/tmp/k1466/tool/lib/lean\n",
+      "olean_bytes": null,
+      "olean_sha256": null
+    },
+    "K1070Shifts": {
+      "exit_code": 1,
+      "wall_seconds": 0.26,
+      "source_sha256": "46e81495bb89f62f4dfd496d0cf3788414e23fa00ba2d7a607724486c1541ea3",
+      "source_blob": "6d5831461fa6124d7936051a990588c7a8dc3c38",
+      "source_path": "loop/reviews/2026-12-21_K1070_unconditional_shifts.lean.txt",
+      "output": "/tmp/k1466/work/K1070Shifts.lean:6:0: error: unknown module prefix 'K1070Pair'\n\nNo directory 'K1070Pair' or file 'K1070Pair.olean' in the search path entries:\n/tmp/k1466/work\n/tmp/k1466/proof_root\n/tmp/k1466/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/Qq/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/aesop/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/batteries/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/importGraph/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/plausible/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/proofwidgets/.lake/build/lib/lean\n/tmp/k1466/tool/lib/lean\n",
+      "olean_bytes": null,
+      "olean_sha256": null
+    },
+    "K1070DirectSigned": {
+      "exit_code": 1,
+      "wall_seconds": 4.28,
+      "source_sha256": "f52a2a9f1ff380b0c009f2357ebf19179bf11132560ed29ed41054382df37b0c",
+      "source_blob": "1643cd144b9f096400ef6e7188ba7464f5622789",
+      "source_path": "loop/reviews/2026-12-21_K1070_direct_signed.lean.txt",
+      "output": "/tmp/k1466/work/K1070DirectSigned.lean:6:0: error: unknown module prefix 'K1070Shifts'\n\nNo directory 'K1070Shifts' or file 'K1070Shifts.olean' in the search path entries:\n/tmp/k1466/work\n/tmp/k1466/proof_root\n/tmp/k1466/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/Qq/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/aesop/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/batteries/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/importGraph/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/plausible/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/proofwidgets/.lake/build/lib/lean\n/tmp/k1466/tool/lib/lean\n",
+      "olean_bytes": null,
+      "olean_sha256": null
+    },
+    "K1070SignedAudit": {
+      "exit_code": 1,
+      "wall_seconds": 4.21,
+      "source_sha256": "5d162e89f90e5deda48225d558105af015ba0547dfa428153a3041536618601b",
+      "source_blob": "0349ab635584de6cc644d40a581b24f281b6a7d2",
+      "source_path": "loop/reviews/2026-12-21_K1070_signed_dependencies.lean.txt",
+      "output": "/tmp/k1466/work/K1070SignedAudit.lean:7:0: error: unknown module prefix 'K1070DirectSigned'\n\nNo directory 'K1070DirectSigned' or file 'K1070DirectSigned.olean' in the search path entries:\n/tmp/k1466/work\n/tmp/k1466/proof_root\n/tmp/k1466/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/LeanSearchClient/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/Qq/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/aesop/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/batteries/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/importGraph/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/plausible/.lake/build/lib/lean\n/tmp/k1466/.lake/packages/proofwidgets/.lake/build/lib/lean\n/tmp/k1466/tool/lib/lean\n",
+      "olean_bytes": null,
+      "olean_sha256": null
+    }
+  }
+}

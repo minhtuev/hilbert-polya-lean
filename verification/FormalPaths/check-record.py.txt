@@ -1,0 +1,129 @@
+"""Check the recorded local evidence for the separate compact theorem. No Lean or network."""
+from hashlib import sha256
+from pathlib import Path
+import json
+import re
+import sys
+
+if not __debug__:
+    sys.exit("Use python3 -B without -O")
+
+root = Path(__file__).resolve().parent
+
+
+def read(name):
+    f = root / name
+    assert f.is_file() and not f.is_symlink(), name
+    return f.read_bytes()
+
+
+def text(name):
+    return read(name).decode("utf-8")
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def unique_dict(pairs):
+    out = dict(pairs)
+    assert len(out) == len(pairs)
+    return out
+
+
+def load(name):
+    return json.loads(read(name), object_pairs_hook=unique_dict)
+
+
+def compare_tree(prefix):
+    lines = text(prefix + "SHA256SUMS").splitlines()
+    seen = set()
+    for line in lines:
+        h, n = line.split("  ", 1)
+        assert re.fullmatch("[a-zA-Z0-9_.-]+", n) and n not in {".", "..", "SHA256SUMS"}
+        assert n not in seen and digest(read(prefix + n)) == h, n
+        seen.add(n)
+    assert seen == {p.name for p in (root / prefix).iterdir() if p.name != "SHA256SUMS"}
+
+
+for folder in ("", "../K365/", "../K1070/", "../JacobiJoint/"):
+    compare_tree(folder)
+
+
+expected = {
+    "Solution.lean.txt": "def957c646466dfe3bcebc73f5f720cbc023374e3098c64fd40418f44f8058d0",
+    "closed.txt": "91c6cfb46cae86d4ed1922e27e761d5abba8e1212f528ae6cfbf2c4ed17e0ef1",
+    "joint.log": "e4ab712490a1a817f09afe7baec9f2ef517dfbedaf7e5ca91d10fee7d1dce187",
+    "receipt.json": "367d30bc475e557be730f4f20f973617f07f4411d7a53fdbe2b294b7ff728b85",
+    "verify.py.txt": "07d47ef11b7c9bd4da087241ca9a4113451759bb3ec9c68e7c1b80053ea64fff"
+}
+for n, sha in expected.items():
+    assert digest(read(n)) == sha, n
+oldlog = text("../JacobiJoint/joint.log")
+old = load("../JacobiJoint/receipt.json")
+report = load("receipt.json")
+pins = report["inputs"]
+assert set(pins) == set(old["inputs"]) | {"Solution.lean"}
+for n in set(old["inputs"]) - {"verify.py"}:
+    assert pins[n] == old["inputs"][n], n
+assert digest(read("Solution.lean.txt")) == pins["Solution.lean"]
+assert digest(read("verify.py.txt")) == pins["verify.py"]
+proof = text("Solution.lean.txt")
+assert re.findall(r"(?m)^import (\S+)$", proof) == ["Challenge", "JacobiJoint"]
+assert "namespace Solution\n" in proof
+assert """theorem exists_hilbertPolyaCompact : type_of% @HilbertPolya.exists_hilbertPolyaCompact :=
+  HilbertPolya.K1070.witness_from_projected""" in proof
+assert "set_option autoImplicit false" in proof and "set_option relaxedAutoImplicit false" in proof
+assert re.findall(r"(?m)^#hp_natural HilbertPolya\.K212\.(\w+)$", proof) == ["k212Operator", "k212Hamiltonian"]
+assert "#print axioms exists_hilbertPolyaCompact\n" in proof
+assert report["challenge_source_sha256"] == old["challenge_source_sha256"]
+assert digest(read("../JacobiJoint/JacobiJoint.lean.txt")) == pins["JacobiJoint.lean"]
+assert digest(read("../JacobiJoint/objects.json")) == pins["objects.json"]
+for n in ("Solution.lean", "proof-only.zip", "objects.json", "JacobiJoint.lean"):
+    assert pins[n] in text("verify.py.txt"), n
+print("The source assigns the earlier witness at the original theorem type.")
+
+# Compare the two public input closures and their full unpacking histories.
+log = text("joint.log")
+report = load("receipt.json")
+checkpoints = (
+    r"public source closure \w+ \w+ \d+ \d+",
+    r"verified Lean compiler [0-9a-f]+",
+    r"Lean \(version 4\.36\.0, [^\n]+\)",
+    r"verified and unpacked \d+ bytes \d+",
+    r"verified compressed bytes \d+"
+)
+for pattern in checkpoints:
+    reference = re.findall(pattern, oldlog)
+    assert reference and re.findall(pattern, log) == reference, pattern
+assert "149237 9117\n" in log
+assert re.findall(r"verified compressed bytes (\d+)", log) == ["460999207", "4369526970"]
+assert log.count("checked proof inputs %s %s 53 files 75349176 bytes" %
+                 (pins["proof-only.zip"], pins["objects.json"])) == 1
+assert re.findall(r"\ds checking ([^\n]+)", log) == [
+    n + " " + pins[n] for n in ("JacobiJoint.lean", "Solution.lean")]
+assert re.findall(r"\ds lean exit (-?\d+) ", log) == ["0", "0"]
+assert "PASS combined Jacobi statements with compiled imports." in log
+assert "PASS Solution.exists_hilbertPolyaCompact : type_of% @HilbertPolya.exists_hilbertPolyaCompact." in log
+assert log.rstrip().endswith("joint worker exit 0") and log.count("joint worker exit") == 1
+assert not re.search(r"\bsorry(?:Ax)?\b|\berror[:(]|\b(?:native_decide|ofReduceBool)\b|\[truncated\]", log)
+assert digest(read("joint.log")) == report["transcript_sha256"]
+assert report["worker_exit"] == 0 and report["lean_exits"] == [0, 0]
+assert float(text("closed.txt").strip()) == report["elapsed_seconds"] == 724.1
+assert report["joint_object_sha256"] == old["output_sha256"]
+assert report["joint_object_bytes"] == old["output_bytes"] == 44848
+assert report["output_bytes"] == 10368 and re.fullmatch(r"[a-f0-9]{64}", report["output_sha256"])
+assert re.findall(r"OK (\w+)\.olean (\d+) bytes ([a-f0-9]{64})", log) == [
+    ("JacobiJoint", str(old["output_bytes"]), old["output_sha256"]),
+    ("Solution", str(report["output_bytes"]), report["output_sha256"])]
+print("All public input checkpoints agree. The repeated joint output has the earlier size and hash.")
+
+messages = re.findall(r"(?m)^HilbertPolya\.K212\.(\w+): no forbidden dependencies \((\d+) constants checked\)$", log)
+assert messages == [("k212Operator", "34589"), ("k212Hamiltonian", "53062")] * 2
+axioms = re.findall(r"(?m)^'([^']+)' depends on axioms: \[([^\]]*)\]$", log)
+assert [n for n, _ in axioms] == ["HilbertPolya.K1070.both_from_projected",
+    "HilbertPolya.K1070.witness_from_projected", "Solution.exists_hilbertPolyaCompact"]
+for n, a in axioms:
+    assert sorted(x.strip() for x in a.split(",")) == ["Classical.choice", "Quot.sound", "propext"], n
+print("Two pairs of definition checks and three standard axiom lists recorded.")
+print("This is an offline record comparison. It did not replay the imported theorems.")

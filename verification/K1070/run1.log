@@ -1,0 +1,169 @@
+    0s verified input bundle & pins for source_commit f6f2934f4a948d0905840a385ed9a9a07279e2c8
+    0s verified & unpacked all 49 pinned entries (40 olean + 9 lean)
+    9s verified Lean: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   45s mathlib restored 3500/9117 (178309790 bytes)
+   82s mathlib restored 7000/9117 (353587433 bytes)
+  105s mathlib restored 9117/9117 (460999207 bytes)
+  105s BEGIN K1070Walks (4569 bytes, sha256=e6c2f1a75901)
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:59:29: warning: `if_true` has been deprecated: Use `ite_true` instead
+  [K1070Walks] 
+  [K1070Walks] Hint: Replace the deprecated name:
+  [K1070Walks]   i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:65:47: warning: `if_false` has been deprecated: Use `ite_false` instead
+  [K1070Walks] 
+  [K1070Walks] Hint: Replace the deprecated name:
+  [K1070Walks]   i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:85:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+  [K1070Walks] 
+  [K1070Walks] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:85:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+  [K1070Walks] 
+  [K1070Walks] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+  [K1070Walks] 'HilbertPolya.K1070.walkRow_recur' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Walks] 'HilbertPolya.K1070.cap_of_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+  107s PASS K1070Walks in 2.82s -> K1070Walks.olean (356824 bytes, sha256=52c8734c7c03df6e13877d44a1bab580ab6b589944351df524811a4207e6df0e)
+  107s BEGIN K1070Chain (5965 bytes, sha256=3901fcb5e287)
+  [K1070Chain] 'HilbertPolya.K1070.makeChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Chain] 'HilbertPolya.K1070.Chain.orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+  112s PASS K1070Chain in 4.38s -> K1070Chain.olean (638136 bytes, sha256=e0bc4d5e44c5c0f8502aca02281aa719d44870fd210e7d8ae0f591b4be19d4a0)
+  112s BEGIN K1070Basis (5583 bytes, sha256=cf8ed3c71067)
+  [K1070Basis] /tmp/k1210/work/K1070Basis.lean:66:0: warning: automatically included section variable(s) unused in theorem `HilbertPolya.K1070.Chain.sqrt_cap`:
+  [K1070Basis]   [CompleteSpace E]
+  [K1070Basis] consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  [K1070Basis]   omit [CompleteSpace E] in theorem ...
+  [K1070Basis] 
+  [K1070Basis] Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+  [K1070Basis] /tmp/k1210/work/K1070Basis.lean:89:40: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  [K1070Basis]   T (C.v 0)
+  [K1070Basis] in the target expression
+  [K1070Basis]   ↑(C.a 0) * ⟪T (C.v 1), f⟫_ℂ = ⟪C.v 0, T (T f)⟫_ℂ
+  [K1070Basis] 
+  [K1070Basis] case zero
+  [K1070Basis] E : Type
+  [K1070Basis] inst✝² : NormedAddCommGroup E
+  [K1070Basis] inst✝¹ : InnerProductSpace ℂ E
+  [K1070Basis] T : E →L[ℂ] E
+  [K1070Basis] u : E
+  [K1070Basis] C : Chain T u
+  [K1070Basis] inst✝ : CompleteSpace E
+  [K1070Basis] hs : ∀ (x y : E), ⟪T x, y⟫_ℂ = ⟪x, T y⟫_ℂ
+  [K1070Basis] hc : CyclicSq T u
+  [K1070Basis] m : ℕ → ℝ
+  [K1070Basis] hb : ∀ (k : ℕ), cappedB m k = C.a k ^ 2
+  [K1070Basis] f : E
+  [K1070Basis] z : HalfLine := (ContinuousLinearMap.adjoint (k212L0 m)) ((C.evenBasis hs hc).repr f)
+  [K1070Basis] hz : ∀ (k : ℕ), ↑z k = ⟪C.v (2 * k + 1), T f⟫_ℂ
+  [K1070Basis] ⊢ ↑(C.a 0) * ⟪T (C.v 1), f⟫_ℂ = ⟪C.v 0, T (T f)⟫_ℂ
+  [K1070Basis] /tmp/k1210/work/K1070Basis.lean:90:11: error: unsolved goals
+  [K1070Basis] case succ
+  [K1070Basis] E : Type
+  [K1070Basis] inst✝² : NormedAddCommGroup E
+  [K1070Basis] inst✝¹ : InnerProductSpace ℂ E
+  [K1070Basis] T : E →L[ℂ] E
+  [K1070Basis] u : E
+  [K1070Basis] C : Chain T u
+  [K1070Basis] inst✝ : CompleteSpace E
+  [K1070Basis] hs : ∀ (x y : E), ⟪T x, y⟫_ℂ = ⟪x, T y⟫_ℂ
+  [K1070Basis] hc : CyclicSq T u
+  [K1070Basis] m : ℕ → ℝ
+  [K1070Basis] hb : ∀ (k : ℕ), cappedB m k = C.a k ^ 2
+  [K1070Basis] f : E
+  [K1070Basis] z : HalfLine := (ContinuousLinearMap.adjoint (k212L0 m)) ((C.evenBasis hs hc).repr f)
+  [K1070Basis] hz : ∀ (k : ℕ), ↑z k = ⟪C.v (2 * k + 1), T f⟫_ℂ
+  [K1070Basis] k : ℕ
+  [K1070Basis] ⊢ ↑(C.a (2 * k + 1)) * ⟪C.v (2 * k + 1), T f⟫_ℂ +
+  [K1070Basis]       ↑(C.a (2 * (k + 1))) *
+  [K1070Basis]         (↑(C.a (2 * (k + 1))) * ⟪C.v (2 * (k + 1)), f⟫_ℂ + ↑(C.a (2 * (k + 1) + 1)) * ⟪C.v (2 * (k + 1) + 2), f⟫_ℂ) =
+  [K1070Basis]     ⟪C.v (2 * (k + 1)), T (T f)⟫_ℂ
+  [K1070Basis] /tmp/k1210/work/K1070Basis.lean:108:0: warning: automatically included section variable(s) unused in theorem `HilbertPolya.K1070.Chain.powerVec_next`:
+  [K1070Basis]   [CompleteSpace E]
+  [K1070Basis] consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  [K1070Basis]   omit [CompleteSpace E] in theorem ...
+  [K1070Basis] 
+  [K1070Basis] Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+  [K1070Basis] /tmp/k1210/work/K1070Basis.lean:120:4: error: unsolved goals
+  [K1070Basis] case pos
+  [K1070Basis] E : Type
+  [K1070Basis] inst✝² : NormedAddCommGroup E
+  [K1070Basis] inst✝¹ : InnerProductSpace ℂ E
+  [K1070Basis] T : E →L[ℂ] E
+  [K1070Basis] u : E
+  [K1070Basis] C : Chain T u
+  [K1070Basis] inst✝ : CompleteSpace E
+  [K1070Basis] hs : ∀ (x y : E), ⟪T x, y⟫_ℂ = ⟪x, T y⟫_ℂ
+  [K1070Basis] hp : (0 + 0) % 2 = 0
+  [K1070Basis] hu : ⟪C.v 0, u⟫_ℂ = ⟪C.v 0, C.v 0⟫_ℂ
+  [K1070Basis] ⊢ ‖C.v 0‖ = 1 ∨ ↑‖C.v 0‖ = -1
+  [K1070Basis] /tmp/k1210/work/K1070Basis.lean:120:26: warning: This simp argument is unused:
+  [K1070Basis]   C.self_ip
+  [K1070Basis] 
+  [K1070Basis] Hint: Omit it from the simp argument list.
+  [K1070Basis]   [apply] simp [walk]
+  [K1070Basis] 
+  [K1070Basis] Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+  [K1070Basis] 'HilbertPolya.K1070.Chain.even_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Basis] 'HilbertPolya.K1070.Chain.intertwines' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  [K1070Basis] 'HilbertPolya.K1070.Chain.even_power' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  115s FAIL K1070Basis exit=1 in 3.67s
+  115s BEGIN K1070Cyclic (7774 bytes, sha256=31e58f5952bb)
+  [K1070Cyclic] /tmp/k1210/work/K1070Cyclic.lean:16:7: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Complex.instNormedAddCommGroup', which is 'noncomputable'
+  [K1070Cyclic] /tmp/k1210/work/K1070Cyclic.lean:31:61: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+  [K1070Cyclic] 
+  [K1070Cyclic] Hint: Replace the deprecated name:
+  [K1070Cyclic]   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  [K1070Cyclic] /tmp/k1210/work/K1070Cyclic.lean:31:45: error: Application type mismatch: The argument
+  [K1070Cyclic]   1
+  [K1070Cyclic] has type
+  [K1070Cyclic]   ℂ
+  [K1070Cyclic] but is expected to have type
+  [K1070Cyclic]   ?m.41 i
+  [K1070Cyclic] in the application
+  [K1070Cyclic]   lp.single_apply_self 2 i 1
+  [K1070Cyclic] /tmp/k1210/work/K1070Cyclic.lean:32:54: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+  [K1070Cyclic] 
+  [K1070Cyclic] Hint: Replace the deprecated name:
+  [K1070Cyclic]   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  [K1070Cyclic] /tmp/k1210/work/K1070Cyclic.lean:32:34: error: Application type mismatch: The argument
+  [K1070Cyclic]   1
+  [K1070Cyclic] has type
+  [K1070Cyclic]   ℂ
+  [K1070Cyclic] but is expected to have type
+  [K1070Cyclic]   ?m.64 j
+  [K1070Cyclic] in the application
+  [K1070Cyclic]   @lp.single_apply_ne I ?m.64 ?m.65 (fun a b => Classical.propDecidable (a = b)) 2 j 1
+  [K1070Cyclic] /tmp/k1210/work/K1070Cyclic.lean:105:4: error: No goals to be solved
+  [K1070Cyclic] /tmp/k1210/work/K1070Cyclic.lean:117:12: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `G ?n ?i` is a value of type
+  [K1070Cyclic]   ℂ
+  [K1070Cyclic] 'HilbertPolya.K1070.infinite_seq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  [K1070Cyclic] 'HilbertPolya.K1070.diag_cyclic' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  [K1070Cyclic] 'HilbertPolya.K1070.Chain.edges_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  120s FAIL K1070Cyclic exit=1 in 4.28s
+  120s SKIP K1070Data: failed prerequisite(s) ['K1070Basis', 'K1070Cyclic']
+  120s SKIP K1070Compact: failed prerequisite(s) ['K1070Data']
+  120s BEGIN K1070Graph (6610 bytes, sha256=78c31a9f6d05)
+  [K1070Graph] 'HilbertPolya.K1070.GraphMatch.strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Graph] 'HilbertPolya.K1070.GraphMatch.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Graph] 'HilbertPolya.K1070.unbounded_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+  127s PASS K1070Graph in 7.34s -> K1070Graph.olean (512976 bytes, sha256=add4015681c64b09b65f4a75a02e063587254c2c9610a61d4eff44b5ef0d6db3)
+  127s BEGIN K1070Root (3411 bytes, sha256=4593c6d10c6e)
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:32:8: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `y ?i` is a value of type
+  [K1070Root]   ℂ
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:50:26: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `y ?i` is a value of type
+  [K1070Root]   ℂ
+  [K1070Root] 
+  [K1070Root] Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+  [K1070Root] Full error:
+  [K1070Root]   Application type mismatch: The argument
+  [K1070Root]     fun x => x ∈ lp (fun x => ℂ) 2
+  [K1070Root]   has type
+  [K1070Root]     (PreLp fun x => ℂ) → Prop
+  [K1070Root]   but is expected to have type
+  [K1070Root]     ((i : I) → (fun x => ℂ) i) → Prop
+  [K1070Root]   in the application
+  [K1070Root]     @Subtype.val ((i : I) → (fun x => ℂ) i) fun x => x ∈ lp (fun x => ℂ) 2
+  [K1070Root] 'HilbertPolya.K1070.root_of_ratio' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  131s FAIL K1070Root exit=1 in 3.57s
+  131s SKIP K1070Signed: failed prerequisite(s) ['K1070Compact', 'K1070Root']
+  131s DONE all_passed = False total_wall = 131.11 s
+
+worker exit 1

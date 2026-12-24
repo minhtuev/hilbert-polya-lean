@@ -1,0 +1,121 @@
+/- K1482. Standalone K1070DirectJoint.lean, extending the K1474 text.
+   The applied-pair proof reaches both direct results. Inspect the union once
+   with the strict project traversal, including the imported arithmetic.
+   The earlier conditional witness is a separate detection control.
+   This is a check of named dependencies, not a new kernel replay. -/
+import JointK357
+import K1070Direct
+import K1070Compact
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace HilbertPolya.K1070.Direct
+open K212
+
+theorem compact_from_projected : IsHilbertPolyaCompact k212Operator :=
+  HilbertPolya.K1070.Direct.compact_statement K230.projected_estimate
+
+theorem witness_from_projected : type_of% HilbertPolya.exists_hilbertPolyaCompact :=
+  HilbertPolya.K1070.Direct.witnessed K230.projected_estimate
+
+#hp_natural HilbertPolya.K212.k212Operator
+#print axioms HilbertPolya.K1070.Direct.compact_from_projected
+#print axioms HilbertPolya.K1070.Direct.witness_from_projected
+
+open Lean Elab Command
+
+elab "#k1070_joint_inputs" : command => do
+  let env ← getEnv
+  let some (.thmInfo target) := env.find? ``HilbertPolya.exists_hilbertPolyaCompact
+    | throwError "missing target statement"
+  let some (.thmInfo fresh) := env.find? ``HilbertPolya.K1070.Direct.witness_from_projected
+    | throwError "missing direct witness"
+  unless target.type == fresh.type && target.levelParams == fresh.levelParams do
+    throwError "target expression mismatch"
+  logInfo "K1474 exact target type passed"
+  let pairs : List (Name × Name) :=
+    [(``HilbertPolya.K230.compact_from_arithmetic,
+      ``HilbertPolya.K230.exists_hilbertPolyaCompact_of_primeSumEstimate),
+     (``HilbertPolya.K1070.Direct.compact_from_projected,
+      ``HilbertPolya.K1070.Direct.compact_statement),
+     (``HilbertPolya.K1070.Direct.witness_from_projected,
+      ``HilbertPolya.K1070.Direct.witnessed)]
+  for (root, head) in pairs do
+    let some (.thmInfo thm) := env.find? root
+      | throwError m!"missing root {root}"
+    let .app fn arg := thm.value.consumeMData
+      | throwError m!"unexpected proof form at {root}"
+    unless fn.consumeMData == mkConst head &&
+        arg.consumeMData == mkConst ``HilbertPolya.K230.projected_estimate do
+      throwError m!"unexpected proof inputs at {root}"
+    logInfo m!"K1474 {root} exact application of {head} to K230.projected_estimate passed"
+
+#k1070_joint_inputs
+
+private theorem applied_pair_probe :
+    IsHilbertPolyaCompact k212Operator ∧ (type_of% HilbertPolya.exists_hilbertPolyaCompact) :=
+  ⟨compact_from_projected, witness_from_projected⟩
+
+elab "#k1070_applied_routes" : command => do
+  let env ← getEnv
+  let fragments : List String :=
+    ["weilCDResolvent", "weilCDHamiltonian", "CDIndex", "CDHilbert",
+     "k212ToCDUnitary", "cdMass", "cdResolvent", "cdHamiltonian"]
+  let transfer : List Name :=
+    [``HilbertPolya.K1070.witnessed,
+     ``HilbertPolya.K1070.compact_statement,
+     ``HilbertPolya.K212.k212ToCDUnitary,
+     ``HilbertPolya.weilCDResolvent]
+  let applied : List Name :=
+    [``HilbertPolya.K1070.Direct.compact_from_projected,
+     ``HilbertPolya.K1070.Direct.witness_from_projected,
+     ``HilbertPolya.K1070.Direct.compact_statement,
+     ``HilbertPolya.K1070.Direct.witnessed,
+     ``HilbertPolya.K1070.Direct.action,
+     ``HilbertPolya.K1070.Direct.orders,
+     ``HilbertPolya.K1070.Coordinates.dimension,
+     ``HilbertPolya.K230.projected_estimate,
+     ``HilbertPolya.K230.estimate_of_comparison,
+     ``UpperTheory.Comparison₂.Gz_eq,
+     ``IbisPrime.window]
+  let common : List Name :=
+    [``HilbertPolya.K212.k212Operator, ``HilbertPolya.K230.PrimeSumEstimate,
+     ``HilbertPolya.IsHilbertPolyaCompact]
+  let roots : List (Name × Bool) :=
+    [(``HilbertPolya.K1070.witnessed, true), (``applied_pair_probe, false)]
+  for (root, old) in roots do
+    let (seen, _, bad) := HilbertPolya.reachable env root
+    let mut hits : Array Name := #[]
+    let mut missing : Array Name := #[]
+    for c in seen do
+      if (env.find? c).isNone then missing := missing.push c
+      let s := c.toString
+      if fragments.any (fun f => (s.splitOn f).length > 1) then
+        hits := hits.push c
+    logInfo m!"K1482 old={old} visited={seen.size} unresolved={missing.size} nonstandard={bad.size} CD={hits.size} sample={hits.toList.take 12}"
+    unless missing.isEmpty do
+      throwError m!"{root} unresolved names {missing.toList.take 10}"
+    unless bad.isEmpty do
+      throwError m!"{root} nonstandard dependencies {bad.toList.take 10}"
+    if seen.contains ``HilbertPolya.exists_hilbertPolyaCompact then
+      throwError m!"{root} reached the open declaration"
+    let required := common ++ (if old then transfer else applied)
+    for marker in required do
+      unless seen.contains marker do
+        throwError m!"{root} missing required marker {marker}"
+    if old then
+      if hits.isEmpty then throwError m!"{root} failed detection control"
+      logInfo "K1482 earlier conditional witness control passed"
+    else
+      for marker in transfer do
+        if seen.contains marker then
+          throwError m!"{root} reached excluded marker {marker}"
+      unless hits.isEmpty do
+        throwError m!"{root} reached excluded route {hits.toList.take 12}"
+      logInfo "K1482 direct applied union with arithmetic passed"
+
+set_option maxHeartbeats 20000000 in
+#k1070_applied_routes
+
+end HilbertPolya.K1070.Direct

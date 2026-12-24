@@ -1,0 +1,92 @@
+    0s verified input bundle & pins for source_commit 6456e71b49cad1d2df97316e23574e5bcb79bc0a
+    0s verified & unpacked all 49 pinned entries (40 olean + 9 lean)
+   15s verified Lean: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   45s mathlib restored 3500/9117 (178309790 bytes)
+   73s mathlib restored 7000/9117 (353587433 bytes)
+   92s mathlib restored 9117/9117 (460999207 bytes)
+   92s BEGIN K1070Walks (4569 bytes, sha256=e6c2f1a75901)
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:59:29: warning: `if_true` has been deprecated: Use `ite_true` instead
+  [K1070Walks] 
+  [K1070Walks] Hint: Replace the deprecated name:
+  [K1070Walks]   i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:65:47: warning: `if_false` has been deprecated: Use `ite_false` instead
+  [K1070Walks] 
+  [K1070Walks] Hint: Replace the deprecated name:
+  [K1070Walks]   i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:85:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+  [K1070Walks] 
+  [K1070Walks] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:85:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+  [K1070Walks] 
+  [K1070Walks] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+  [K1070Walks] 'HilbertPolya.K1070.walkRow_recur' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Walks] 'HilbertPolya.K1070.cap_of_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+   96s PASS K1070Walks in 3.87s -> K1070Walks.olean (356824 bytes, sha256=52c8734c7c03df6e13877d44a1bab580ab6b589944351df524811a4207e6df0e)
+   96s BEGIN K1070Chain (5965 bytes, sha256=3901fcb5e287)
+  [K1070Chain] 'HilbertPolya.K1070.makeChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Chain] 'HilbertPolya.K1070.Chain.orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+   99s PASS K1070Chain in 3.57s -> K1070Chain.olean (638136 bytes, sha256=e0bc4d5e44c5c0f8502aca02281aa719d44870fd210e7d8ae0f591b4be19d4a0)
+   99s BEGIN K1070Basis (5670 bytes, sha256=e7228aa21214)
+  [K1070Basis] /tmp/k1210/work/K1070Basis.lean:114:0: warning: automatically included section variable(s) unused in theorem `HilbertPolya.K1070.Chain.power_coeff`:
+  [K1070Basis]   [CompleteSpace E]
+  [K1070Basis] consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  [K1070Basis]   omit [CompleteSpace E] in theorem ...
+  [K1070Basis] 
+  [K1070Basis] Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+  [K1070Basis] 'HilbertPolya.K1070.Chain.even_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Basis] 'HilbertPolya.K1070.Chain.intertwines' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Basis] 'HilbertPolya.K1070.Chain.even_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+  103s PASS K1070Basis in 3.52s -> K1070Basis.olean (427040 bytes, sha256=da837a261fe3b1ac78ceb442644cdc4d5b26d0c35a781a8237eab3daaba981c7)
+  103s BEGIN K1070Cyclic (7842 bytes, sha256=268391ee66d4)
+  [K1070Cyclic] 'HilbertPolya.K1070.infinite_seq' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Cyclic] 'HilbertPolya.K1070.diag_cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Cyclic] 'HilbertPolya.K1070.Chain.edges_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+  107s PASS K1070Cyclic in 4.03s -> K1070Cyclic.olean (556408 bytes, sha256=b52e8aab8cd20261dfd1757d9ae1ebaa2d4a296983a88f287ddc73599f011e8d)
+  107s BEGIN K1070Data (6173 bytes, sha256=e10e6df7511b)
+  [K1070Data] /tmp/k1210/work/K1070Data.lean:117:16: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+  [K1070Data] 
+  [K1070Data] Hint: Replace the deprecated name:
+  [K1070Data]   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  [K1070Data] 'HilbertPolya.K1070.seed_cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Data] 'HilbertPolya.K1070.actual_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Data] 'HilbertPolya.K1070.wp23' depends on axioms: [propext, Classical.choice, Quot.sound]
+  113s PASS K1070Data in 6.29s -> K1070Data.olean (330168 bytes, sha256=770a84f8a3f5433b595ee13c4f39845da57858786a0388829d459787717f4e5b)
+  113s BEGIN K1070Compact (1057 bytes, sha256=a3b98de9dea1)
+  [K1070Compact] HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)
+  [K1070Compact] 'HilbertPolya.K1070.compact_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Compact] 'HilbertPolya.K1070.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]
+  120s PASS K1070Compact in 7.02s -> K1070Compact.olean (26984 bytes, sha256=a6d25b372917c57107ab0d250add6abcacc5a4a4e86a91227e067a57909b0684)
+  120s BEGIN K1070Graph (6610 bytes, sha256=78c31a9f6d05)
+  [K1070Graph] 'HilbertPolya.K1070.GraphMatch.strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Graph] 'HilbertPolya.K1070.GraphMatch.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Graph] 'HilbertPolya.K1070.unbounded_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+  127s PASS K1070Graph in 7.38s -> K1070Graph.olean (512976 bytes, sha256=add4015681c64b09b65f4a75a02e063587254c2c9610a61d4eff44b5ef0d6db3)
+  127s BEGIN K1070Root (3479 bytes, sha256=d0c7554f6a92)
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:53:6: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+  [K1070Root] 
+  [K1070Root] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:78:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+  [K1070Root] 
+  [K1070Root] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:53:6: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+  [K1070Root] 
+  [K1070Root] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:78:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+  [K1070Root] 
+  [K1070Root] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+  [K1070Root] 'HilbertPolya.K1070.root_of_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+  131s PASS K1070Root in 3.74s -> K1070Root.olean (392592 bytes, sha256=33d436072bcd491104645a7034adcb6ac8f55c5ef297ee154f1149a4afa71bf3)
+  131s BEGIN K1070Signed (8882 bytes, sha256=ceb339bc5432)
+  [K1070Signed] /tmp/k1210/work/K1070Signed.lean:172:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+  [K1070Signed] 
+  [K1070Signed] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+  [K1070Signed] /tmp/k1210/work/K1070Signed.lean:172:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+  [K1070Signed] 
+  [K1070Signed] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+  [K1070Signed] HilbertPolya.K212.k212Hamiltonian: no forbidden dependencies (53062 constants checked)
+  [K1070Signed] 'HilbertPolya.K1070.graph_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Signed] 'HilbertPolya.K1070.both_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+  145s PASS K1070Signed in 14.06s -> K1070Signed.olean (477848 bytes, sha256=6dedf5dc35a383752390b62109bdba0ae5f2e6be999cc9305d97d0ed8a0cd7c1)
+  145s DONE all_passed = True total_wall = 145.7 s
+
+worker exit 0

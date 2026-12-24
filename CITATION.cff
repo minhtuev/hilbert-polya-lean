@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization or verification archive, please cite it as below."
+title: "hilbert-polya-lean: Direct Coordinate Lean 4 Formalization of the Prime Jacobi Hilbert-Polya Operator"
+type: software
+version: 2.0.0
+date-released: "2026-12-23"
+license: Apache-2.0
+repository-code: "https://github.com/minhtuev/hilbert-polya-lean"
+authors:
+  - family-names: "Vo"
+    given-names: "Minh-Tue"
+    email: "minhtuev@alum.mit.edu"
+abstract: >-
+  Lean 4.36.0 formalization and verification archive for the prime-built Jacobi
+  Hilbert-Polya operators primeJacobiCompact (compact self-adjoint resolvent)
+  and primeJacobiHamiltonian (signed self-adjoint Hamiltonian). Includes the
+  58-module Mathlib-only conditional direct-coordinate proof and route-separation
+  audit suite (Challenge, HilbertPolya, Audit), the 5-module applied closure
+  against compiled imports of the November 2026 community Riemann hypothesis
+  formalization (Applied), full 63-module v2.0.0 verification receipts, and
+  archived historical v1.0.0 receipts.
+keywords:
+  - Lean 4
+  - formal verification
+  - Hilbert-Polya conjecture
+  - Riemann hypothesis
+  - Jacobi operator
+  - spectral theory
+references:
+  - type: software
+    title: "leanprover-community/riemann-hypothesis"
+    commit: "c592e91eb8f41bfd149227c09460fae0c17bf3c5"
+    url: "https://github.com/leanprover-community/riemann-hypothesis"
+  - type: software
+    title: "leanprover-community/mathlib4"
+    commit: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    url: "https://github.com/leanprover-community/mathlib4"

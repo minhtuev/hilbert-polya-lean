@@ -1,0 +1,186 @@
+"""Check the recorded local evidence for the direct Jacobi comparison. No Lean or network."""
+from hashlib import sha256
+from pathlib import Path
+import json
+import re
+import sys
+
+if not __debug__:
+    sys.exit("Use python3 -B without -O")
+
+root = Path(__file__).resolve().parent
+
+
+def read(name):
+    f = root / name
+    assert f.is_file() and not f.is_symlink(), name
+    return f.read_bytes()
+
+
+def text(name):
+    return read(name).decode("utf-8")
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def unique_dict(pairs):
+    out = dict(pairs)
+    assert len(out) == len(pairs)
+    return out
+
+
+def load(name):
+    return json.loads(read(name), object_pairs_hook=unique_dict)
+
+
+def compare_tree(prefix):
+    lines = text(prefix + "SHA256SUMS").splitlines()
+    seen = set()
+    for line in lines:
+        h, n = line.split("  ", 1)
+        assert re.fullmatch("[a-zA-Z0-9_.-]+", n) and n not in {".", "..", "SHA256SUMS"}
+        assert n not in seen and digest(read(prefix + n)) == h, n
+        seen.add(n)
+    assert seen == {p.name for p in (root / prefix).iterdir() if p.name != "SHA256SUMS"}
+
+
+for folder in ("", "../K365/", "../K1070/", "../JacobiJoint/"):
+    compare_tree(folder)
+
+pins = {
+    "inputs.sha256": "c7b9f63d6dc547b056470b7efcb073295623c18400f68d7e2bf86d184b2ac998",
+    "math.json.gz": "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc",
+    "pins.json": "0cd2e30e1a73bdfb5c44743067d3f55f134601e42e05689b2af3c166fb6989fd",
+    "proof-inputs.zip": "1f315f5212df702e0e33433ec3717e00bc5d0a2d839fd599c32bfffdf371aa7d",
+    "k1428_worker.py": "9c41328e48828dd2656223fa90b4d31dedad115b0729b4e9bef9ede5abe61860"
+}
+for filename, key in [
+    ("inputs.sha256", "inputs.sha256"), ("../K365/math.json.gz", "math.json.gz"),
+    ("pins.json", "pins.json"), ("worker.py.txt", "k1428_worker.py")
+]:
+    assert digest(read(filename)) == pins[key], filename
+manifest = load("pins.json")
+worker = text("worker.py.txt")
+for key in set(pins) - {"k1428_worker.py"}:
+    assert pins[key] in worker
+assert manifest["archive_sha256"] == pins["proof-inputs.zip"]
+assert manifest["math_index_sha256"] == pins["math.json.gz"]
+assert manifest["source_commit"] == "eced6a8516ec77d1620f78ccd666747d5988845e"
+assert manifest["order"] == ["K1070Coordinates","K1070Direct","K1070DirectAudit","K1070Sign","K1070Graded","K1070Pair","K1070Shifts","K1070DirectSigned","K1070SignedAudit"]
+meta = manifest["modules"]
+assert len(meta) == 58
+entries = {m["entry"]: m["sha256"] for m in meta.values()}
+assert len(entries) == len(text("inputs.sha256").splitlines()) == 58
+assert entries == {n: h for h, n in (s.split("  ", 1) for s in text("inputs.sha256").splitlines())}
+assert sum(m["bytes"] for m in meta.values()) == 73631726
+previous = load("../K1070/run3-pins.json")
+results = load("../K1070/run3-receipt.json")
+joined = load("../JacobiJoint/objects.json")
+assert results["all_passed"] and len(results["results"]) == 9
+assert manifest["lean_version"] == previous["lean_version"] == "4.36.0"
+for k in ("lean_commit", "mathlib"):
+    assert manifest[k] == joined[k] == previous[k]
+assert set(meta) == set(previous["modules"]) | set(manifest["order"])
+sources = {}
+for n, m in meta.items():
+    if n in manifest["order"]:
+        b = read(n + ".lean.txt")
+        assert m["entry"] == n + ".lean" and len(b) == m["bytes"]
+        assert digest(b) == m["source_sha256"] == m["sha256"]
+        sources[n] = b.decode("utf-8")
+        assert all("set_option " + opt + " false" in sources[n] for opt in ("autoImplicit", "relaxedAutoImplicit")), n
+    else:
+        old = previous["modules"][n]
+        assert m["entry"] == n.replace(".", "/") + ".olean"
+        assert all(m[k] == old[k] for k in ("source_sha256", "source_blob", "local_imports"))
+        rec = joined["objects"][m["entry"]]
+        assert m["bytes"] == rec["bytes"] and m["sha256"] == rec["sha256"]
+        if n in results["results"]:
+            r = results["results"][n]
+            assert r["exit_code"] == 0 and (r["olean_bytes"], r["olean_sha256"]) == (m["bytes"], m["sha256"])
+        else:
+            assert (old["bytes"], old["sha256"]) == (m["bytes"], m["sha256"])
+print("Verified nine source texts. Matched all 49 input object records to both earlier runs.")
+
+
+def closure(name):
+    stack = [name]
+    seen = set()
+    while stack:
+        n = stack.pop()
+        if n not in seen:
+            seen.add(n)
+            stack.extend(meta[n]["local_imports"])
+    return seen
+
+
+for i, (n, count) in enumerate(zip(manifest["order"], [5, 44, 47, 5, 6, 7, 8, 52, 57])):
+    names = closure(n)
+    assert len(names) == count and not names.intersection(manifest["order"][i + 1:]), n
+    assert ("ChallengeK212Bridge" in names) == n.endswith("Audit"), n
+print("Import graph checked. Both detector modules import the old transfer.")
+
+hashes = {
+    "k1428.log": "043c96dcf7b18eb519de4142cd1510fe35abf26827b580f5e9b5cac0ebe74ffd",
+    "receipt.json": "7dcb1f0d8470bec40b12ddd71ee42a0267c217f974c51c407508ee4a0ecf463e",
+    "closed.txt": "7a58fc60277cc214ecd87ea669cf0fce250c0c7d434d35b414d50a261192ab8e"
+}
+for n, h in hashes.items():
+    assert digest(read(n)) == h, n
+log = text("k1428.log")
+receipt = load("receipt.json")
+assert text("closed.txt").splitlines() == ["elapsed_seconds=114.6", "exit_code=2"]
+assert log.rstrip().endswith("k1428 worker exit 2")
+assert "DONE all_passed=False" in log
+assert not receipt["all_passed"] and receipt["task"] == "K1428"
+assert receipt["pins_sha256"] == pins["pins.json"]
+assert receipt["inputs_sha256"] == pins["inputs.sha256"]
+for k in ("source_commit", "archive_sha256", "math_index_sha256", "linux_release_sha256",
+          "lean_version", "lean_commit", "mathlib", "order"):
+    assert receipt[k] == manifest[k], k
+assert receipt["lean_flags"] == ["-j1", "--tstack=400000", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"]
+assert receipt["lean_version_output"] in log and receipt["linux_release_sha256"] in log
+assert receipt["mathlib_compressed_bytes"] == 460999207
+assert "restored mathlib 9117 / 9117 bytes 460999207" in log
+assert list(receipt["results"]) == re.findall(r"=== COMPILING (\w+) ", log) == receipt["order"]
+
+blocked = {
+    "K1070DirectAudit": "K1070Direct", "K1070Graded": "K1070Sign",
+    "K1070Pair": "K1070Graded", "K1070Shifts": "K1070Pair",
+    "K1070DirectSigned": "K1070Direct", "K1070SignedAudit": "K1070DirectSigned"
+}
+for n, result in receipt["results"].items():
+    output = result["output"]
+    assert output and output in log
+    assert result["source_sha256"] == meta[n]["sha256"] and result["source_blob"] == meta[n]["source_blob"]
+    assert result["source_path"] == meta[n]["source"]
+    if n == "K1070Coordinates":
+        assert result["exit_code"] == 0
+        assert result["olean_bytes"] == 1004784
+        assert result["olean_sha256"] == "0642c37b44d1a1c9a1c2adcb94ae7419dcefb38562fe5bfab5d52f9cc83fb856"
+        assert "OK K1070Coordinates.olean 1004784 bytes " + result["olean_sha256"] in log
+        assert not re.search(r"error[:(]|sorry|admit|native_decide|ofReduceBool", output)
+        selected = ["compact", "selfAdjoint", "kernel", "eigen", "dimension"]
+        for lemma, count in zip(selected, [20736, 21264, 18790, 19183, 24421]):
+            name = "HilbertPolya.K1070.Coordinates." + lemma
+            assert "%s: no forbidden dependencies (%d constants checked)" % (name, count) in output
+            assert "'%s' depends on axioms: [propext, Classical.choice, Quot.sound]" % name in output
+    else:
+        assert result["exit_code"] == 1 and "FAIL %s exit=1" % n in log
+        assert result["olean_bytes"] is None and result["olean_sha256"] is None
+        if n in blocked:
+            assert "unknown module prefix '%s'" % blocked[n] in output
+            assert blocked[n] in meta[n]["local_imports"]
+        else:
+            assert "sorryAx" in output
+            lines = re.findall(r"\.lean:(\d+):\d+: error[:(]", output)
+            assert lines == {"K1070Direct": ["99"], "K1070Sign": ["45", "51", "52", "64", "170", "190", "198", "199", "200"]}[n]
+assert receipt["failed"] == receipt["order"][1:]
+assert receipt["naturality_count"] == 6 and receipt["axiom_count"] == 13
+assert len(receipt["bad_axioms"]) == 7 and len(receipt["forbidden_hits"]) == 25
+assert not receipt["route_lines"] and not re.search(r"route check passed|raw check passed|CD=|exact signed type comparison passed", log)
+print("The record agrees with the failed run. Only the five coordinate lemmas passed in a successful module.")
+print("Two source failures, six blocked imports, no route or signed type comparison.")
+print("This text check does not invoke Lean or validate any compiled import.")

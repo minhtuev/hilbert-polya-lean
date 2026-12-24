@@ -1,0 +1,58 @@
+    0s free GiB 511 map limit 2147483647
+    0s checked local proof inputs 5762197cef8b885c038e41f1f5a98c83f5e92fc580bec2184fcd173adc318102 28 modules 53045544 bytes
+    0s checked joint proof IbisPrime.olean 151864 bytes bbfbb4624ad737735fc0a84f1dae52a8998f74c1960d1822a7c1c9d81c415870
+    0s checked joint proof IbisPrime.olean.private 1526768 bytes 950097b2e3f028b78bc184ab80949e93335ce9685e525d10cbf5431b7c706ffb
+    0s checked joint proof IbisPrime.olean.server 80080 bytes 524461abca454184a043bd9ab0e8dc187c7d7dc0178185c9dd4d1fe484ca3394
+    0s checked joint proof JointK357.olean 41432 bytes 0d132cf5d8bd45d787033045aa22592b291e966f7d03ff4f463359578be5f520
+    1s public source closure 0289e5c3d13cebb1dc45eda64ad73571dcf94fbb5a2b5b1799bd22b8825f4d0a 770ee72dff5fa19bd0a230f403b7347b16eb580a783ed4509ca25e8c1b3defd9 149237 9117
+   21s verified Lean compiler 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
+   21s Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   22s verified and unpacked 200 bytes 9434913 free GiB 508
+   46s verified and unpacked 3700 bytes 188839820 free GiB 505
+   67s verified and unpacked 7200 bytes 365581755 free GiB 502
+   98s verified and unpacked 10700 bytes 503641470 free GiB 500
+  116s verified and unpacked 14200 bytes 644074719 free GiB 497
+  131s verified and unpacked 17700 bytes 743697167 free GiB 495
+  147s verified and unpacked 21200 bytes 847269922 free GiB 493
+  162s verified and unpacked 24700 bytes 928205533 free GiB 491
+  175s verified and unpacked 28200 bytes 1003779927 free GiB 490
+  189s verified and unpacked 31700 bytes 1085382462 free GiB 489
+  203s verified and unpacked 35200 bytes 1164998366 free GiB 487
+  217s verified and unpacked 38700 bytes 1239092521 free GiB 486
+  231s verified and unpacked 42200 bytes 1308795104 free GiB 484
+  244s verified and unpacked 45700 bytes 1380577026 free GiB 483
+  259s verified and unpacked 49200 bytes 1454468276 free GiB 482
+  274s verified and unpacked 52700 bytes 1545706986 free GiB 480
+  289s verified and unpacked 56200 bytes 1649828781 free GiB 478
+  303s verified and unpacked 59700 bytes 1739441601 free GiB 476
+  318s verified and unpacked 63200 bytes 1843189992 free GiB 474
+  333s verified and unpacked 66700 bytes 1939629953 free GiB 472
+  348s verified and unpacked 70200 bytes 2042505383 free GiB 470
+  363s verified and unpacked 73700 bytes 2158367768 free GiB 468
+  379s verified and unpacked 77200 bytes 2270057365 free GiB 465
+  394s verified and unpacked 80700 bytes 2370332608 free GiB 463
+  410s verified and unpacked 84200 bytes 2482927232 free GiB 461
+  425s verified and unpacked 87700 bytes 2582692528 free GiB 459
+  440s verified and unpacked 91200 bytes 2689972307 free GiB 457
+  455s verified and unpacked 94700 bytes 2790772820 free GiB 455
+  472s verified and unpacked 98200 bytes 2937617764 free GiB 452
+  488s verified and unpacked 101700 bytes 3073388109 free GiB 450
+  503s verified and unpacked 105200 bytes 3174649004 free GiB 447
+  518s verified and unpacked 108700 bytes 3270347048 free GiB 445
+  533s verified and unpacked 112200 bytes 3357557902 free GiB 444
+  547s verified and unpacked 115700 bytes 3439454087 free GiB 442
+  561s verified and unpacked 119200 bytes 3517132454 free GiB 441
+  576s verified and unpacked 122700 bytes 3594999654 free GiB 439
+Traceback (most recent call last):
+  File "/input/replay.py", line 262, in <module>
+    main(int(sys.argv[1]))
+  File "/input/replay.py", line 257, in main
+    restore(ml,rows)
+  File "/input/replay.py", line 119, in restore
+    unpack()
+  File "/input/replay.py", line 112, in unpack
+    subprocess.run(['leantar','--jobs','4','-f','-x','-j','-'],
+  File "/usr/local/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['leantar', '--jobs', '4', '-f', '-x', '-j', '-']' died with <Signals.SIGSEGV: 11>.
+replay worker exit 1

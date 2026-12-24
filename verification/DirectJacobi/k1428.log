@@ -1,0 +1,248 @@
+    0s verified and unpacked 49 oleans + 9 lean drafts (73631726 bytes)
+   12s verified Lean compiler 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb | Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   14s restored mathlib 300 / 9117 bytes 14586786
+   38s restored mathlib 3800 / 9117 bytes 193461519
+   61s restored mathlib 7300 / 9117 bytes 372215911
+   72s restored mathlib 9117 / 9117 bytes 460999207
+   72s === COMPILING K1070Coordinates (12333 B, sha256=dd75af619423) ===
+HilbertPolya.K1070.Coordinates.compact: no forbidden dependencies (20736 constants checked)
+HilbertPolya.K1070.Coordinates.selfAdjoint: no forbidden dependencies (21264 constants checked)
+HilbertPolya.K1070.Coordinates.kernel: no forbidden dependencies (18790 constants checked)
+HilbertPolya.K1070.Coordinates.eigen: no forbidden dependencies (19183 constants checked)
+HilbertPolya.K1070.Coordinates.dimension: no forbidden dependencies (24421 constants checked)
+'HilbertPolya.K1070.Coordinates.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Coordinates.selfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Coordinates.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Coordinates.eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Coordinates.dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+   82s OK K1070Coordinates.olean 1004784 bytes 0642c37b44d1a1c9a1c2adcb94ae7419dcefb38562fe5bfab5d52f9cc83fb856 (9.79s)
+   82s === COMPILING K1070Direct (9913 B, sha256=1d8ca1fbfb6e) ===
+/tmp/k1428/work/K1070Direct.lean:75:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1428/work/K1070Direct.lean:81:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1428/work/K1070Direct.lean:99:71: error: Application type mismatch: The argument
+  hh
+has type
+  (↑(↑(f a)).1.snd, (↑(f a)).2) = (↑(↑(f b)).1.snd, (↑(f b)).2)
+but is expected to have type
+  a = b
+in the application
+  congrArg Prod.snd hh
+/tmp/k1428/work/K1070Direct.lean:109:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1428/work/K1070Direct.lean:214:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1428/work/K1070Direct.lean:215:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)
+'HilbertPolya.K1070.Direct.intrinsic_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Direct.rank_node' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Direct.orders' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Direct.compact_statement' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Direct.witnessed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+   91s FAIL K1070Direct exit=1 (8.91s)
+   91s === COMPILING K1070DirectAudit (3077 B, sha256=ceee15146ad2) ===
+/tmp/k1428/work/K1070DirectAudit.lean:8:0: error: unknown module prefix 'K1070Direct'
+
+No directory 'K1070Direct' or file 'K1070Direct.olean' in the search path entries:
+/tmp/k1428/work
+/tmp/k1428/proof_root
+/tmp/k1428/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/Qq/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/aesop/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/batteries/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/importGraph/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/plausible/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/proofwidgets/.lake/build/lib/lean
+/tmp/k1428/tool/lib/lean
+   91s FAIL K1070DirectAudit exit=1 (0.17s)
+   91s === COMPILING K1070Sign (9252 B, sha256=312c2038f9f0) ===
+/tmp/k1428/work/K1070Sign.lean:45:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  star (?r - ?s)
+in the target expression
+  star (J * Y - Y * J) = J * -star Y - -star Y * J
+
+J C B : HalfLine →L[ℂ] HalfLine
+hJ : IsSelfAdjoint J
+hC : IsSelfAdjoint C
+hB : IsCommutatorLimit J C B
+S : Set (HalfLine →L[ℂ] HalfLine) := {T | ∃ Y, T = J ∘SL Y - Y ∘SL J}
+Y : HalfLine →L[ℂ] HalfLine
+⊢ star (J * Y - Y * J) = J * -star Y - -star Y * J
+/tmp/k1428/work/K1070Sign.lean:51:55: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  ContinuousStar (HalfLine →L[ℂ] HalfLine)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/tmp/k1428/work/K1070Sign.lean:52:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  star (?r - ?s)
+in the target expression
+  star (C - B) ∈ closure S
+
+case right
+J C B : HalfLine →L[ℂ] HalfLine
+hJ : IsSelfAdjoint J
+hC : IsSelfAdjoint C
+hB : IsCommutatorLimit J C B
+S : Set (HalfLine →L[ℂ] HalfLine) := {T | ∃ Y, T = J ∘SL Y - Y ∘SL J}
+hmaps : Set.MapsTo star S S
+h : star (C - B) ∈ closure S
+⊢ C - star B ∈ closure {T | ∃ Y, T = J ∘SL Y - Y ∘SL J}
+/tmp/k1428/work/K1070Sign.lean:64:35: error: Application type mismatch: The argument
+  IsSelfAdjoint.zero
+has type
+  ∀ (R : Type ?u.43) [inst : AddMonoid R] [inst_1 : StarAddMonoid R], IsSelfAdjoint 0
+but is expected to have type
+  IsSelfAdjoint 0
+in the application
+  ⟨isCompactOperator_zero, IsSelfAdjoint.zero⟩
+/tmp/k1428/work/K1070Sign.lean:72:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/k1428/work/K1070Sign.lean:72:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/tmp/k1428/work/K1070Sign.lean:140:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1428/work/K1070Sign.lean:170:31: error: Type mismatch
+  IsSelfAdjoint.sub ?m.152 ?m.153
+has type
+  @IsSelfAdjoint ?m.147 StarAddMonoid.toInvolutiveStar.toStar (?m.150 - ?m.151)
+but is expected to have type
+  @IsSelfAdjoint (HalfLine →L[ℂ] HalfLine) instStarId D
+/tmp/k1428/work/K1070Sign.lean:190:65: error: unsolved goals
+m : ℕ → ℝ
+j : ℕ
+hj : 1 < j
+x : HalfLine
+hx : x ∈ gradeSpace (k212J m) (k212B m) j
+hc : IsCompactOperator ⇑(k212B m)
+hs : IsSelfAdjoint (k212B m)
+h : (↑j - 1 / 2) * (⟪(k212J m) x, x⟫_ℂ).re ≤ ‖k212B m‖ * ‖x‖ ^ 2
+⊢ (↑‖(adjoint (k212L0 m)) x‖ ^ 2).re = ‖(adjoint (k212L0 m)) x‖ ^ 2
+/tmp/k1428/work/K1070Sign.lean:198:0: error: HilbertPolya.K1070.Raw.average_raw is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1428/work/K1070Sign.lean:199:0: error: HilbertPolya.K1070.Raw.grade_form is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1428/work/K1070Sign.lean:200:0: error: HilbertPolya.K1070.Raw.raw_tail is NOT natural: depends on non-standard axioms [sorryAx]
+'HilbertPolya.K1070.Raw.average_raw' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.grade_form' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.raw_tail' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  103s FAIL K1070Sign exit=1 (12.41s)
+  103s === COMPILING K1070Graded (10426 B, sha256=07be7a5fb781) ===
+/tmp/k1428/work/K1070Graded.lean:7:0: error: unknown module prefix 'K1070Sign'
+
+No directory 'K1070Sign' or file 'K1070Sign.olean' in the search path entries:
+/tmp/k1428/work
+/tmp/k1428/proof_root
+/tmp/k1428/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/Qq/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/aesop/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/batteries/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/importGraph/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/plausible/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/proofwidgets/.lake/build/lib/lean
+/tmp/k1428/tool/lib/lean
+  103s FAIL K1070Graded exit=1 (0.18s)
+  103s === COMPILING K1070Pair (13036 B, sha256=fe5ebbf3e385) ===
+/tmp/k1428/work/K1070Pair.lean:6:0: error: unknown module prefix 'K1070Graded'
+
+No directory 'K1070Graded' or file 'K1070Graded.olean' in the search path entries:
+/tmp/k1428/work
+/tmp/k1428/proof_root
+/tmp/k1428/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/Qq/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/aesop/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/batteries/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/importGraph/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/plausible/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/proofwidgets/.lake/build/lib/lean
+/tmp/k1428/tool/lib/lean
+  104s FAIL K1070Pair exit=1 (0.18s)
+  104s === COMPILING K1070Shifts (9341 B, sha256=46e81495bb89) ===
+/tmp/k1428/work/K1070Shifts.lean:6:0: error: unknown module prefix 'K1070Pair'
+
+No directory 'K1070Pair' or file 'K1070Pair.olean' in the search path entries:
+/tmp/k1428/work
+/tmp/k1428/proof_root
+/tmp/k1428/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/Qq/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/aesop/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/batteries/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/importGraph/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/plausible/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/proofwidgets/.lake/build/lib/lean
+/tmp/k1428/tool/lib/lean
+  104s FAIL K1070Shifts exit=1 (0.2s)
+  104s === COMPILING K1070DirectSigned (9793 B, sha256=f52a2a9f1ff3) ===
+/tmp/k1428/work/K1070DirectSigned.lean:6:0: error: unknown module prefix 'K1070Direct'
+
+No directory 'K1070Direct' or file 'K1070Direct.olean' in the search path entries:
+/tmp/k1428/work
+/tmp/k1428/proof_root
+/tmp/k1428/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/Qq/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/aesop/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/batteries/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/importGraph/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/plausible/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/proofwidgets/.lake/build/lib/lean
+/tmp/k1428/tool/lib/lean
+  104s FAIL K1070DirectSigned exit=1 (0.18s)
+  104s === COMPILING K1070SignedAudit (5523 B, sha256=5d162e89f90e) ===
+/tmp/k1428/work/K1070SignedAudit.lean:7:0: error: unknown module prefix 'K1070DirectSigned'
+
+No directory 'K1070DirectSigned' or file 'K1070DirectSigned.olean' in the search path entries:
+/tmp/k1428/work
+/tmp/k1428/proof_root
+/tmp/k1428/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/LeanSearchClient/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/Qq/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/aesop/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/batteries/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/importGraph/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/plausible/.lake/build/lib/lean
+/tmp/k1428/.lake/packages/proofwidgets/.lake/build/lib/lean
+/tmp/k1428/tool/lib/lean
+  107s FAIL K1070SignedAudit exit=1 (2.68s)
+  107s DONE all_passed=False failed=['K1070Direct', 'K1070DirectAudit', 'K1070Sign', 'K1070Graded', 'K1070Pair', 'K1070Shifts', 'K1070DirectSigned', 'K1070SignedAudit'] nat=6/31 axioms=13/32 bad_axioms=7 forbidden=25 wall=107.08s
+k1428 worker exit 2

@@ -1,0 +1,32 @@
+/- UNVERIFIED DRAFT for local review. Planned module K1070Compact.lean. -/
+/-
+K1184. Assembly of the compact statement with the pre-existing K212 operator.
+The analytic estimate h is an explicit input. The diagonalization is proved
+locally from h and is not assumed. This file does not import JointK357.
+-/
+import K1070Data
+import ChallengeK212Bridge
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace HilbertPolya.K1070
+open K212
+
+variable (h : K230.PrimeSumEstimate)
+
+include h in
+theorem compact_statement : IsHilbertPolyaCompact k212Operator :=
+  isHilbertPolyaCompact_k212Operator_of_primeSumEstimate h (fun _ => wp23 h)
+
+include h in
+theorem witnessed :
+    ∃ (E : Type) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E) (_ : CompleteSpace E)
+      (K : E →L[ℂ] E), IsHilbertPolyaCompact K :=
+  ⟨k212Space,inferInstance,inferInstance,inferInstance,k212Operator,compact_statement h⟩
+
+#hp_natural HilbertPolya.K212.k212Operator
+#print axioms compact_statement
+#print axioms witnessed
+
+end HilbertPolya.K1070

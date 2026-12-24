@@ -1,0 +1,19 @@
+{
+  "challenge_source_sha256": "17bf22934909c28bc61d56d826bd1e0f7d6b760b50e5ab295daa366fa1d6730b",
+  "elapsed_seconds": 1864.2,
+  "inputs": {
+    "IbisPrime.lean": "fb4f4280eed4c0359ca5fcda3b5291cefef1c629c885b97a9aaaa50addf31f36",
+    "K1070DirectJoint.lean": "fef35ab004d97f9371abbec26e8b120c497d3cf4975a0fe4fdf741f4fb2abb46",
+    "excluded.json": "520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd",
+    "math.json.gz": "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc",
+    "objects.json": "6f7ae10e58ce2daef2668819cd38fa29cf150851ff5d07b4d5ab3882050c8a48",
+    "proof-only.zip": "55a0131883f20e66e553ca9ae8b84d19fc545a90288a1615f95dc554f77f9f7f",
+    "verify.py": "31db87eeab5a8ca22dd4b5819937b6cd1e252c657eafc2f46664da4b0839c5ee"
+  },
+  "lean_exit": 0,
+  "output_bytes": 567376,
+  "output_sha256": "d2001c265d4200ba2ab55860071c7748b34248d0c6929f71095732eb9fdf895d",
+  "scope": "Application at the compact target type with compiled arithmetic. Dependency traversal over two applied statements, plus a positive control. No fresh replay or release verdict.",
+  "transcript_sha256": "e81535b5f1821a55b258b195ee589b48cf5200d820b8b60063153f12a825744a",
+  "worker_exit": 0
+}

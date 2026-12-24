@@ -1,0 +1,173 @@
+"""Check the recorded local evidence for the Jacobi application. No Lean or network."""
+from hashlib import sha256
+from pathlib import Path
+import json
+import re
+import sys
+
+if not __debug__:
+    sys.exit("Use python3 -B without -O")
+
+root = Path(__file__).resolve().parent
+
+
+def read(name):
+    f = root / name
+    assert f.is_file() and not f.is_symlink(), name
+    return f.read_bytes()
+
+
+def text(name):
+    return read(name).decode("utf-8")
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def unique_dict(pairs):
+    out = dict(pairs)
+    assert len(out) == len(pairs)
+    return out
+
+
+def load(name):
+    return json.loads(read(name), object_pairs_hook=unique_dict)
+
+
+def compare_tree(prefix):
+    lines = text(prefix + "SHA256SUMS").splitlines()
+    seen = set()
+    for line in lines:
+        h, n = line.split("  ", 1)
+        assert re.fullmatch("[a-zA-Z0-9_.-]+", n) and n not in {".", "..", "SHA256SUMS"}
+        assert n not in seen and digest(read(prefix + n)) == h, n
+        seen.add(n)
+    assert seen == {p.name for p in (root / prefix).iterdir() if p.name != "SHA256SUMS"}
+
+
+for folder in ("", "../K365/", "../K1070/"):
+    compare_tree(folder)
+
+pins = {
+    "IbisPrime.lean": "fb4f4280eed4c0359ca5fcda3b5291cefef1c629c885b97a9aaaa50addf31f36",
+    "JacobiJoint.lean": "be43b0987813d044abf43c46fc4f9ea0768789cefb00a7fd0b42bcb41c3a9f44",
+    "excluded.json": "520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd",
+    "math.json.gz": "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc",
+    "objects.json": "c1572ba6a76ca69e39a81bf159d0683165d2d5966a7c0e01306a07799caf87f2",
+    "proof-only.zip": "e5d63e6f8b733b078fe85acf7aa93827199e8da5269de4eda340d5543b336c9e",
+    "verify.py": "651bcce795e51201292687426be1cbdd2dbb54e6258d0794f49f5db5311ada5a"
+}
+index = load("objects.json")
+proof = text("JacobiJoint.lean.txt")
+worker = text("verify.py.txt")
+for n, local in {
+    "JacobiJoint.lean": "JacobiJoint.lean.txt",
+    "verify.py": "verify.py.txt", "objects.json": "objects.json",
+    "IbisPrime.lean": "../K365/IbisPrime.lean.txt",
+    "excluded.json": "../K365/excluded.json", "math.json.gz": "../K365/math.json.gz"
+}.items():
+    assert digest(read(local)) == pins[n], n
+
+assert index["archive_sha256"] == pins["proof-only.zip"]
+assert index["source_sha256"] == pins["JacobiJoint.lean"]
+assert index["archive_bytes"] == 25329277
+assert index["mathlib"] == "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+assert index["lean_commit"] == "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+assert "-DautoImplicit=false" in worker and "-DrelaxedAutoImplicit=false" in worker
+for name in set(pins) - {"verify.py"}:
+    assert pins[name] in worker, name
+
+# Reconstruct all 53 imported object records using the earlier receipts.
+earlier = load("../K365/pins-local.json")
+local = load("../K1070/run3-pins.json")
+rec = load("../K1070/run3-receipt.json")
+prev = load("../K365/proof-outputs.json")
+oldlog = text("../K365/joint.log")
+assert index["r3_revision"] == local["source_commit"] == rec["source_commit"]
+assert rec["all_passed"] and local["order"] == rec["order"] and len(rec["results"]) == 9
+assert all(index[key] == local[key] for key in ("mathlib", "lean_commit"))
+imports = {row["entry"]: row for row in local["modules"].values() if row["entry"].endswith(".olean")}
+assert len(imports) == 40 and len(earlier) == 28
+for n, row in earlier.items():
+    assert all(imports[n][k] == row[k] for k in ("bytes", "sha256", "source_sha256")), n
+expected = {n: dict(bytes=row["bytes"], sha256=row["sha256"], origin="K1210 input 3")
+            for n, row in imports.items()}
+for n, row in rec["results"].items():
+    assert row["exit_code"] == 0 and n + ".olean" not in expected
+    expected[n + ".olean"] = dict(bytes=row["olean_bytes"], sha256=row["olean_sha256"],
+                                  origin="K1210 output 3")
+for n, row in prev.items():
+    if n == "LocalProbe.olean":
+        continue
+    assert n not in expected
+    assert " OK %s %s bytes %s" % (n, row["bytes"], row["sha256"]) in oldlog
+    expected[n] = dict(row, origin="K365 output")
+assert expected == index["objects"] and len(expected) == 53
+assert sum(t["bytes"] for t in expected.values()) == 75349176
+print("Earlier inputs agree. Matched 28 overlaps and 53 object records.")
+
+# Check the literal types as well as the proofs that are applied.
+def statement(src, name):
+    part = src.split("theorem " + name + " :", 1)[1].split(":=", 1)[0]
+    return " ".join(part.split())
+
+
+compact = text("../K1070/K1070Compact.lean.txt")
+signed = text("../K1070/run3-K1070Signed.lean.txt")
+base = text("../K365/JointK357.lean.txt")
+assert proof.splitlines()[:2] == ["import JointK357", "import K1070Signed"]
+assert statement(proof, "both_from_projected") == statement(signed, "both_forms")
+assert statement(proof, "witness_from_projected") == statement(compact, "witnessed")
+assert statement(proof, "witness_from_projected") == statement(base, "compact_from_arithmetic")
+assert statement(base, "projected_estimate") == "PrimeSumEstimate"
+assert ":=\n  witnessed K230.projected_estimate\n" in proof
+assert ":=\n  both_forms K230.projected_estimate\n" in proof
+assert "k212Operator,compact_statement h" in compact
+print("Both application statements match the earlier declarations.")
+
+
+
+# Compare the two public input closures and their full unpacking histories.
+log = text("joint.log")
+report = load("receipt.json")
+checkpoints = (
+    r"public source closure \w+ \w+ \d+ \d+",
+    r"verified Lean compiler [0-9a-f]+",
+    r"Lean \(version 4\.36\.0, [^\n]+\)",
+    r"verified and unpacked \d+ bytes \d+",
+    r"verified compressed bytes \d+"
+)
+for pattern in checkpoints:
+    old = re.findall(pattern, oldlog)
+    assert old and re.findall(pattern, log) == old, pattern
+assert "149237 9117\n" in log
+assert re.findall(r"verified compressed bytes (\d+)", log) == ["460999207", "4369526970"]
+assert log.count("checked proof inputs %s %s 53 files 75349176 bytes" %
+                 (pins["proof-only.zip"], pins["objects.json"])) == 1
+assert re.findall(r"\ds checking ([^\n]+)", log) == ["JacobiJoint.lean " + pins["JacobiJoint.lean"]]
+assert re.findall(r"\ds lean exit (-?\d+) ", log) == ["0"]
+assert "PASS combined Jacobi statements with compiled imports." in log
+assert log.rstrip().endswith("joint worker exit 0") and log.count("joint worker exit") == 1
+assert not re.search(r"\bsorry(?:Ax)?\b|\berror:|\b(?:native_decide|ofReduceBool)\b|\[truncated\]", log)
+assert report['transcript_sha256'] == 'b287eada7f82e0f6c27779657f2f227703fed0b008b565486ccd83d04f564fb5'
+assert report['output_sha256'] == '51ca8fd365309e4f81b0ddb964fefb8714b6565a039bd67d12b3a26ac4538800'
+assert report["inputs"] == pins and digest(read("joint.log")) == report["transcript_sha256"]
+assert report["worker_exit"] == report["lean_exit"] == 0
+assert float(text("closed.txt").strip()) == report["elapsed_seconds"] > 0
+assert report["challenge_source_sha256"] == local["modules"]["Challenge"]["source_sha256"]
+assert report["output_bytes"] == 44848 and re.fullmatch(r"[a-f0-9]{64}", report["output_sha256"])
+assert re.findall(r"OK JacobiJoint\.olean (\d+) bytes ([a-f0-9]{64})", log) == [
+    (str(report["output_bytes"]), report["output_sha256"])]
+print("The public input records, exit lines, transcript and output receipt agree.")
+
+expected_checks = {"k212Operator": "34589", "k212Hamiltonian": "53062"}
+messages = re.findall(r"(?m)^HilbertPolya\.K212\.(\w+): no forbidden dependencies \((\d+) constants checked\)$", log)
+assert len(messages) == 2 and dict(messages) == expected_checks
+axioms = re.findall(r"(?m)^'HilbertPolya\.K1070\.(\w+)' depends on axioms: \[([^\]]*)\]$", log)
+targets = {"both_from_projected", "witness_from_projected"}
+assert len(axioms) == 2 and {n for n, _ in axioms} == targets
+for n, a in axioms:
+    assert sorted(x.strip() for x in a.split(",")) == ["Classical.choice", "Quot.sound", "propext"], n
+print("Two definition checks and two standard axiom lists recorded.")
+print("This is an offline consistency check. No compiled import or theorem was replayed.")

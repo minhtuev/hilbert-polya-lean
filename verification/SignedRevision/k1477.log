@@ -1,0 +1,284 @@
+    0s verified and unpacked 51 oleans + 1 lean source (75152185 bytes)
+   22s verified Lean compiler 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb | Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   26s restored mathlib 300 / 9117 bytes 14586786
+   57s restored mathlib 3800 / 9117 bytes 193461519
+   87s restored mathlib 7300 / 9117 bytes 372215911
+  102s restored mathlib 9117 / 9117 bytes 460999207
+  103s === COMPILING JacobiSigned (58553 B, sha256=34dc0fb3c274) ===
+/tmp/k1477/work/JacobiSigned.lean:93:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/k1477/work/JacobiSigned.lean:93:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/tmp/k1477/work/JacobiSigned.lean:161:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1477/work/JacobiSigned.lean:199:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+HilbertPolya.K1070.Raw.average_raw: no forbidden dependencies (23026 constants checked)
+HilbertPolya.K1070.Raw.grade_form: no forbidden dependencies (52996 constants checked)
+HilbertPolya.K1070.Raw.raw_tail: no forbidden dependencies (53209 constants checked)
+'HilbertPolya.K1070.Raw.average_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.grade_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.raw_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+/tmp/k1477/work/JacobiSigned.lean:281:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/k1477/work/JacobiSigned.lean:281:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/tmp/k1477/work/JacobiSigned.lean:349:11: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/k1477/work/JacobiSigned.lean:356:11: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/k1477/work/JacobiSigned.lean:357:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/tmp/k1477/work/JacobiSigned.lean:357:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/tmp/k1477/work/JacobiSigned.lean:389:21: warning: `ContinuousLinearMap.add_apply` has been deprecated: Use `add_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.add_apply` to `add_apply x`).
+
+Hint: Replace the deprecated name:
+  C̵o̵n̵t̵i̵n̵u̵o̵u̵s̵L̵i̵n̵e̵a̵r̵M̵a̵p̵.̵a̵d̵d̵_̵a̵p̵p̵l̵y̵a̲d̲d̲_̲a̲p̲p̲l̲y̲
+/tmp/k1477/work/JacobiSigned.lean:395:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/k1477/work/JacobiSigned.lean:395:22: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/k1477/work/JacobiSigned.lean:395:32: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/k1477/work/JacobiSigned.lean:396:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/k1477/work/JacobiSigned.lean:396:22: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/k1477/work/JacobiSigned.lean:396:32: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/k1477/work/JacobiSigned.lean:415:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/k1477/work/JacobiSigned.lean:417:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/k1477/work/JacobiSigned.lean:441:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Tendsto ?m.22 atTop (@nhds ?m.17 PseudoMetricSpace.toUniformSpace.toTopologicalSpace ?m.23)
+in the target expression
+  Tendsto (finiteGrades m) atTop (@nhds (Space m →L[ℂ] GradedAmbient) topologicalSpace (factor m))
+
+m : ℕ → ℝ
+⊢ Tendsto (finiteGrades m) atTop (𝓝 (factor m))
+/tmp/k1477/work/JacobiSigned.lean:457:8: error: typeclass instance problem is stuck
+  Module ?m.11 ?m.17
+
+Note: Lean will not try to resolve this typeclass instance problem because the first, second, third, and fourth type arguments to `Module` are metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+HilbertPolya.K1070.Raw.factor: no forbidden dependencies (22564 constants checked)
+HilbertPolya.K1070.Raw.factorization: no forbidden dependencies (23050 constants checked)
+/tmp/k1477/work/JacobiSigned.lean:469:0: error: HilbertPolya.K1070.Raw.graded_properties is NOT natural: depends on non-standard axioms [sorryAx]
+'HilbertPolya.K1070.Raw.factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.graded_properties' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/tmp/k1477/work/JacobiSigned.lean:499:2: error: Tactic `apply` failed: could not unify the conclusion of `(isCompactOperator_iff_image_closedBall_subset_compact ?m.99
+    ?m.107).mpr`
+  IsCompactOperator ⇑?m.99
+with the goal
+  IsCompactOperator ⇑(doubleOp T)
+
+Note: The full type of `(isCompactOperator_iff_image_closedBall_subset_compact ?m.99 ?m.107).mpr` is
+  (∃ K, IsCompact K ∧ ⇑?m.99 '' Metric.closedBall 0 1 ⊆ K) → IsCompactOperator ⇑?m.99
+
+E : Type
+inst✝¹ : NormedAddCommGroup E
+inst✝ : InnerProductSpace ℂ E
+T : E →L[ℂ] E
+hc : IsCompactOperator ⇑T
+K : Set E
+hK : IsCompact K
+hi : ⇑↑T '' Metric.closedBall 0 1 ⊆ K
+ht : Continuous fun p => WithLp.toLp 2 p
+⊢ IsCompactOperator ⇑(doubleOp T)
+/tmp/k1477/work/JacobiSigned.lean:549:8: warning: automatically included section variable(s) unused in theorem `_private.work.JacobiSigned.0.HilbertPolya.K1070.Raw.pair_algebra`:
+  [CompleteSpace E]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace E] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/tmp/k1477/work/JacobiSigned.lean:564:8: warning: automatically included section variable(s) unused in theorem `_private.work.JacobiSigned.0.HilbertPolya.K1070.Raw.double_algebra`:
+  [CompleteSpace E]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [CompleteSpace E] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/tmp/k1477/work/JacobiSigned.lean:596:31: error(lean.unknownIdentifier): Unknown constant `IsSelfAdjoint.one.sub`
+/tmp/k1477/work/JacobiSigned.lean:602:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  star (?r * ?s)
+in the target expression
+  star (K * D) = star X
+
+case refine_1
+m : ℕ → ℝ
+X : GradedSpace (k212J m) (k212B m) →L[ℂ] GradedSpace (k212J m) (k212B m) := gradedX (k212J m) (k212B m)
+K : GradedSpace (k212J m) (k212B m) →L[ℂ] GradedSpace (k212J m) (k212B m) := gradedK0 (k212J m) (k212B m)
+D : GradedSpace (k212J m) (k212B m) →L[ℂ] GradedSpace (k212J m) (k212B m) := 1 - ↑(3 / 4) • X
+hl : D * K = X
+hr : K * D = X
+hu : IsUnit D
+hx : IsSelfAdjoint X
+hq : IsSelfAdjoint ↑(3 / 4)
+hd : IsSelfAdjoint D
+hc : IsCompactOperator ⇑K
+he : star (K * D) = star X
+⊢ D * star K = D * K
+/tmp/k1477/work/JacobiSigned.lean:608:10: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/tmp/k1477/work/JacobiSigned.lean:585:0: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/tmp/k1477/work/JacobiSigned.lean:621:56: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  SMulCommClass ℝ (GradedSpace (k212J m) (k212B m) →L[ℂ] GradedSpace (k212J m) (k212B m))
+    (GradedSpace (k212J m) (k212B m) →L[ℂ] GradedSpace (k212J m) (k212B m))
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+/tmp/k1477/work/JacobiSigned.lean:635:8: error: (kernel) unknown constant 'HilbertPolya.K1070.Raw.half_compact'
+HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)
+HilbertPolya.K212.k212Hamiltonian: no forbidden dependencies (53062 constants checked)
+/tmp/k1477/work/JacobiSigned.lean:745:0: error: HilbertPolya.K1070.Raw.compact_properties is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1477/work/JacobiSigned.lean:746:0: error: HilbertPolya.K1070.Raw.inverse_properties is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1477/work/JacobiSigned.lean:747:0: error: HilbertPolya.K1070.Raw.hamiltonian_properties is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1477/work/JacobiSigned.lean:748:0: error: HilbertPolya.K1070.Raw.inverse_at_zero is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1477/work/JacobiSigned.lean:749:0: error: HilbertPolya.K1070.Raw.inverse_identities is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1477/work/JacobiSigned.lean:750:0: error: HilbertPolya.K1070.Raw.prime_pair is NOT natural: depends on non-standard axioms [sorryAx]
+'HilbertPolya.K1070.Raw.compact_properties' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ compact_properties]
+'HilbertPolya.K1070.Raw.inverse_properties' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.hamiltonian_properties' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.inverse_at_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.inverse_identities' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.prime_pair' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound,
+ compact_properties]
+/tmp/k1477/work/JacobiSigned.lean:869:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1477/work/JacobiSigned.lean:980:0: error: HilbertPolya.K1070.Raw.raw_graph is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1477/work/JacobiSigned.lean:981:0: error: HilbertPolya.K1070.Raw.raw_spectrum is NOT natural: depends on non-standard axioms [sorryAx]
+'HilbertPolya.K1070.Raw.InverseGraph.fibreEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.InverseGraph.shifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Raw.raw_spectrum' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/tmp/k1477/work/JacobiSigned.lean:1157:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/k1477/work/JacobiSigned.lean:1159:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1477/work/JacobiSigned.lean:1163:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/k1477/work/JacobiSigned.lean:1164:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/k1477/work/JacobiSigned.lean:1167:4: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)
+HilbertPolya.K212.k212Hamiltonian: no forbidden dependencies (53062 constants checked)
+/tmp/k1477/work/JacobiSigned.lean:1209:0: error: HilbertPolya.K1070.Direct.graph is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1477/work/JacobiSigned.lean:1210:0: error: HilbertPolya.K1070.Direct.resolvent_pair is NOT natural: depends on non-standard axioms [sorryAx]
+'HilbertPolya.K1070.Direct.signed_hit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Direct.signed_orders' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.Direct.compact_with_raw_proof' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Raw.compact_properties]
+'HilbertPolya.K1070.Direct.both_forms' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound,
+ Raw.compact_properties]
+exact signed type comparison passed
+HilbertPolya.K1070.both_forms old=true visited=70632 unresolved=0 nonstandard=0 CD=67 sample=[HilbertPolya.cdHamiltonian_apply,
+ HilbertPolya.isHilbertPolyaUnboundedStrip_weilCDHamiltonian_of_weilPositivity,
+ HilbertPolya.cdMass_eq_atom_weight,
+ HilbertPolya.K212.k212ToCDUnitary_intertwines,
+ _private.HilbertPolya.WeilUnboundedOperator.0.HilbertPolya.cdHamiltonian_isFormalAdjoint,
+ HilbertPolya.cdResolvent,
+ HilbertPolya.weilCDResolvent_isCompactOperator_of_rh,
+ HilbertPolya.CDHilbert,
+ HilbertPolya.K212.k212ToCDUnitary._proof_1,
+ HilbertPolya.cdResolvent_ker_eq_bot,
+ HilbertPolya.cdResolvent_isCompact_of_discrete._proof_1_1,
+ HilbertPolya.cdMass]
+HilbertPolya.K1070.both_forms signed route check passed
+HilbertPolya.K1070.same_signature old=false visited=70057 unresolved=0 nonstandard=1 CD=0 sample=[]
+/tmp/k1477/work/JacobiSigned.lean:1330:0: error: HilbertPolya.K1070.same_signature nonstandard dependencies [sorryAx]
+HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)
+HilbertPolya.K212.k212Hamiltonian: no forbidden dependencies (53062 constants checked)
+/tmp/k1477/work/JacobiSigned.lean:1333:0: error: HilbertPolya.K1070.Raw.raw_spectrum is NOT natural: depends on non-standard axioms [sorryAx]
+/tmp/k1477/work/JacobiSigned.lean:1334:0: error: HilbertPolya.K1070.Raw.prime_pair is NOT natural: depends on non-standard axioms [sorryAx]
+'HilbertPolya.K1070.both_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.same_signature' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound,
+ Raw.compact_properties]
+  272s FAIL JacobiSigned exit=1 (169.54s)
+  272s DONE all_passed=False failed=['JacobiSigned'] nat=11/24 axioms=20/20 type_cmp=True signed=1/2 raw=0/3 bad_axioms=13 forbidden=46 wall=272.56s
+k1477 worker exit 2

@@ -1,0 +1,44 @@
+    0s disk GiB 511 map limit 2147483647
+    0s fd limit (1048576, 1048576)
+    1s matched 0289e5c3d13cebb1dc45eda64ad73571dcf94fbb5a2b5b1799bd22b8825f4d0a closure 770ee72dff5fa19bd0a230f403b7347b16eb580a783ed4509ca25e8c1b3defd9 modules 149237 9117
+   12s verified Lean compiler 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
+   12s Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   13s verified and unpacked 200 bytes 9434913 free GiB 508
+   30s verified and unpacked 3700 bytes 188839820 free GiB 505
+   49s verified and unpacked 7200 bytes 365581755 free GiB 502
+   88s verified and unpacked 10700 bytes 503641470 free GiB 500
+  149s verified and unpacked 14200 bytes 644074719 free GiB 497
+  208s verified and unpacked 17700 bytes 743697167 free GiB 495
+  275s verified and unpacked 21200 bytes 847269922 free GiB 493
+  340s verified and unpacked 24700 bytes 928205533 free GiB 492
+  403s verified and unpacked 28200 bytes 1003779927 free GiB 490
+  469s verified and unpacked 31700 bytes 1085382462 free GiB 486
+  535s verified and unpacked 35200 bytes 1164998366 free GiB 479
+  597s verified and unpacked 38700 bytes 1239092521 free GiB 475
+  659s verified and unpacked 42200 bytes 1308795104 free GiB 472
+  722s verified and unpacked 45700 bytes 1380577026 free GiB 469
+  784s verified and unpacked 49200 bytes 1454468276 free GiB 465
+  851s verified and unpacked 52700 bytes 1545706986 free GiB 461
+  916s verified and unpacked 56200 bytes 1649828781 free GiB 457
+  980s verified and unpacked 59700 bytes 1739441601 free GiB 452
+ 1043s verified and unpacked 63200 bytes 1843189992 free GiB 448
+ 1107s verified and unpacked 66700 bytes 1939629953 free GiB 443
+ 1171s verified and unpacked 70200 bytes 2042505383 free GiB 439
+ 1236s verified and unpacked 73700 bytes 2158367768 free GiB 435
+ 1301s verified and unpacked 77200 bytes 2270057365 free GiB 431
+ 1360s verified and unpacked 80700 bytes 2370332608 free GiB 428
+ 1418s verified and unpacked 84200 bytes 2482927232 free GiB 425
+ 1481s verified and unpacked 87700 bytes 2582692528 free GiB 421
+ 1541s verified and unpacked 91200 bytes 2689972307 free GiB 417
+ 1596s verified and unpacked 94700 bytes 2790772820 free GiB 413
+ 1641s verified and unpacked 98200 bytes 2937617764 free GiB 404
+ 1658s verified and unpacked 101700 bytes 3073388109 free GiB 399
+ 1674s verified and unpacked 105200 bytes 3174649004 free GiB 395
+ 1689s verified and unpacked 108700 bytes 3270347048 free GiB 390
+ 1704s verified and unpacked 112200 bytes 3357557902 free GiB 386
+ 1719s verified and unpacked 115700 bytes 3439454087 free GiB 382
+ 1733s verified and unpacked 119200 bytes 3517132454 free GiB 378
+ 1747s verified and unpacked 122700 bytes 3594999654 free GiB 374
+ 1761s verified and unpacked 126200 bytes 3677722519 free GiB 371
+ 1777s verified and unpacked 129700 bytes 3810249129 free GiB 366
+worker status 137

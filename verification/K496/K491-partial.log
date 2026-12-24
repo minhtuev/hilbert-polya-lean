@@ -1,0 +1,169 @@
+    0s free GiB 511 map limit 2147483647
+    0s checked local proof inputs 5762197cef8b885c038e41f1f5a98c83f5e92fc580bec2184fcd173adc318102 28 modules 53045544 bytes
+    0s checked joint proof IbisPrime.olean 151864 bytes bbfbb4624ad737735fc0a84f1dae52a8998f74c1960d1822a7c1c9d81c415870
+    0s checked joint proof IbisPrime.olean.private 1526768 bytes 950097b2e3f028b78bc184ab80949e93335ce9685e525d10cbf5431b7c706ffb
+    0s checked joint proof IbisPrime.olean.server 80080 bytes 524461abca454184a043bd9ab0e8dc187c7d7dc0178185c9dd4d1fe484ca3394
+    0s checked joint proof JointK357.olean 41432 bytes 0d132cf5d8bd45d787033045aa22592b291e966f7d03ff4f463359578be5f520
+    1s public source closure 0289e5c3d13cebb1dc45eda64ad73571dcf94fbb5a2b5b1799bd22b8825f4d0a 770ee72dff5fa19bd0a230f403b7347b16eb580a783ed4509ca25e8c1b3defd9 149237 9117
+   12s verified Lean compiler 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
+   12s Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   12s serial leantar, 256-item segments, stack 268435456 worker stack 134217728
+   13s serial restore Mathlib 1 through 200
+   14s verified and unpacked 200 bytes 9434913 free GiB 508
+   16s serial restore Mathlib 201 through 3700
+   44s verified and unpacked 3700 bytes 188839820 free GiB 505
+   47s serial restore Mathlib 3701 through 7200
+   75s verified and unpacked 7200 bytes 365581755 free GiB 502
+   77s serial restore Mathlib 7201 through 9117
+   92s verified and unpacked 9117 bytes 460999207 free GiB 500
+   92s verified compressed bytes 460999207
+   93s serial restore arithmetic 1 through 200
+   94s verified and unpacked 200 bytes 6716766 free GiB 500
+  105s serial restore arithmetic 201 through 3700
+  125s verified and unpacked 3700 bytes 127708699 free GiB 498
+  137s serial restore arithmetic 3701 through 7200
+  156s verified and unpacked 7200 bytes 244397979 free GiB 496
+  167s serial restore arithmetic 7201 through 10700
+  185s verified and unpacked 10700 bytes 344487191 free GiB 494
+  196s serial restore arithmetic 10701 through 14200
+  213s verified and unpacked 14200 bytes 437057362 free GiB 492
+  223s serial restore arithmetic 14201 through 17700
+  238s verified and unpacked 17700 bytes 515775750 free GiB 491
+  250s serial restore arithmetic 17701 through 21200
+  265s verified and unpacked 21200 bytes 591615316 free GiB 489
+  277s serial restore arithmetic 21201 through 24700
+  292s verified and unpacked 24700 bytes 672944858 free GiB 488
+  303s serial restore arithmetic 24701 through 28200
+  318s verified and unpacked 28200 bytes 748673375 free GiB 486
+  328s serial restore arithmetic 28201 through 31700
+  342s verified and unpacked 31700 bytes 815356497 free GiB 485
+  353s serial restore arithmetic 31701 through 35200
+  368s verified and unpacked 35200 bytes 891669883 free GiB 484
+  379s serial restore arithmetic 35201 through 38700
+  393s verified and unpacked 38700 bytes 963700620 free GiB 482
+  404s serial restore arithmetic 38701 through 42200
+  420s verified and unpacked 42200 bytes 1046739480 free GiB 481
+  431s serial restore arithmetic 42201 through 45700
+  449s verified and unpacked 45700 bytes 1149591359 free GiB 479
+  460s serial restore arithmetic 45701 through 49200
+  476s verified and unpacked 49200 bytes 1240765872 free GiB 477
+  487s serial restore arithmetic 49201 through 52700
+  505s verified and unpacked 52700 bytes 1343557622 free GiB 475
+  516s serial restore arithmetic 52701 through 56200
+  534s verified and unpacked 56200 bytes 1442251607 free GiB 473
+  545s serial restore arithmetic 56201 through 59700
+  563s verified and unpacked 59700 bytes 1539335030 free GiB 471
+  573s serial restore arithmetic 59701 through 63200
+  593s verified and unpacked 63200 bytes 1653317645 free GiB 469
+  604s serial restore arithmetic 63201 through 66700
+  623s verified and unpacked 66700 bytes 1767705117 free GiB 466
+  634s serial restore arithmetic 66701 through 70200
+  652s verified and unpacked 70200 bytes 1877164694 free GiB 464
+  663s serial restore arithmetic 70201 through 73700
+  680s verified and unpacked 73700 bytes 1967888710 free GiB 462
+  691s serial restore arithmetic 73701 through 77200
+  710s verified and unpacked 77200 bytes 2083022003 free GiB 460
+  721s serial restore arithmetic 77201 through 80700
+  738s verified and unpacked 80700 bytes 2180770656 free GiB 458
+  749s serial restore arithmetic 80701 through 84200
+  766s verified and unpacked 84200 bytes 2284857251 free GiB 456
+  777s serial restore arithmetic 84201 through 87700
+  797s verified and unpacked 87700 bytes 2411513091 free GiB 454
+  808s serial restore arithmetic 87701 through 91200
+  833s verified and unpacked 91200 bytes 2567432939 free GiB 450
+  844s serial restore arithmetic 91201 through 94700
+  862s verified and unpacked 94700 bytes 2676423315 free GiB 448
+  873s serial restore arithmetic 94701 through 98200
+  891s verified and unpacked 98200 bytes 2775209434 free GiB 446
+  901s serial restore arithmetic 98201 through 101700
+  918s verified and unpacked 101700 bytes 2865119423 free GiB 444
+  929s serial restore arithmetic 101701 through 105200
+  944s verified and unpacked 105200 bytes 2945900864 free GiB 443
+  955s serial restore arithmetic 105201 through 108700
+  970s verified and unpacked 108700 bytes 3026734325 free GiB 441
+  981s serial restore arithmetic 108701 through 112200
+  996s verified and unpacked 112200 bytes 3103802293 free GiB 440
+ 1007s serial restore arithmetic 112201 through 115700
+ 1021s verified and unpacked 115700 bytes 3177677028 free GiB 438
+ 1032s serial restore arithmetic 115701 through 119200
+ 1052s verified and unpacked 119200 bytes 3302751267 free GiB 436
+ 1062s serial restore arithmetic 119201 through 122700
+ 1082s verified and unpacked 122700 bytes 3422609947 free GiB 434
+ 1093s serial restore arithmetic 122701 through 126200
+ 1117s verified and unpacked 126200 bytes 3590298018 free GiB 430
+ 1128s serial restore arithmetic 126201 through 129700
+ 1149s verified and unpacked 129700 bytes 3730033902 free GiB 428
+ 1160s serial restore arithmetic 129701 through 133200
+ 1177s verified and unpacked 133200 bytes 3836931076 free GiB 426
+ 1188s serial restore arithmetic 133201 through 136700
+ 1209s verified and unpacked 136700 bytes 3968586402 free GiB 423
+ 1220s serial restore arithmetic 136701 through 140200
+ 1243s verified and unpacked 140200 bytes 4116867077 free GiB 420
+ 1255s serial restore arithmetic 140201 through 143700
+ 1269s verified and unpacked 143700 bytes 4191752591 free GiB 419
+ 1280s serial restore arithmetic 143701 through 147200
+ 1298s verified and unpacked 147200 bytes 4301275431 free GiB 417
+ 1305s serial restore arithmetic 147201 through 149237
+ 1316s verified and unpacked 149237 bytes 4369526970 free GiB 415
+ 1316s verified compressed bytes 4369526970
+ 1320s command ['lean', '-j4', '--tstack=400000', '-DautoImplicit=false', '-DrelaxedAutoImplicit=false', '--run', 'K390Replay.lean', '--joint'] checker sha256 4db463091a4fb0d6756ba6cb946b7bc0702c4f1eda8325a684f1e38931e95fd6
+ 1440s kernel check in progress {'VmHWM': '87793264 kB', 'VmRSS': '87781708 kB', 'Threads': '7', 'cpu_seconds': 117, 'last_output_bytes': 265}
+K388 begin module=JointK357 targets=#[HilbertPolya.K230.projected_estimate, HilbertPolya.K230.joint_from_arithmetic, HilbertPolya.K230.compact_from_arithmetic]
+K388 modules=160809 import_ms=57201
+K388 collecting 100000
+K388 collecting 200000
+K388 collecting 300000
+ 1560s kernel check in progress {'VmHWM': '88198760 kB', 'VmRSS': '88192016 kB', 'Threads': '7', 'cpu_seconds': 235, 'last_output_bytes': 380}
+K388 collecting 400000
+K388 collecting 500000
+K388 collecting 600000
+K388 collecting 700000
+K388 collecting 800000
+ 1680s kernel check in progress {'VmHWM': '89049116 kB', 'VmRSS': '89049116 kB', 'Threads': '7', 'cpu_seconds': 353, 'last_output_bytes': 475}
+K388 collecting 900000
+K388 collecting 1000000
+K388 collecting 1100000
+K388 collecting 1200000
+ 1800s kernel check in progress {'VmHWM': '90186504 kB', 'VmRSS': '89613992 kB', 'Threads': '7', 'cpu_seconds': 470, 'last_output_bytes': 805}
+K388 collecting 1300000
+K388 collecting 1400000
+K388 reachable=1491858 theorems=1260504 inductives=8027 constructors=8404 recursors=979 quotient=4 axioms=3 #[propext, Quot.sound, Classical.choice]
+K388 closure_ms=399273 open_target=false partial=0 unsafe=0
+K388 equality and quotient checked, replaying 1491852 other declarations
+ 1920s kernel check in progress {'VmHWM': '90186504 kB', 'VmRSS': '89602028 kB', 'Threads': '7', 'cpu_seconds': 588, 'last_output_bytes': 805}
+ 2040s kernel check in progress {'VmHWM': '90783796 kB', 'VmRSS': '89569332 kB', 'Threads': '7', 'cpu_seconds': 706, 'last_output_bytes': 805}
+ 2160s kernel check in progress {'VmHWM': '90783796 kB', 'VmRSS': '89571380 kB', 'Threads': '7', 'cpu_seconds': 824, 'last_output_bytes': 805}
+ 2280s kernel check in progress {'VmHWM': '90783796 kB', 'VmRSS': '89772084 kB', 'Threads': '7', 'cpu_seconds': 942, 'last_output_bytes': 805}
+ 2400s kernel check in progress {'VmHWM': '91459764 kB', 'VmRSS': '89626804 kB', 'Threads': '7', 'cpu_seconds': 1059, 'last_output_bytes': 805}
+ 2520s kernel check in progress {'VmHWM': '91459764 kB', 'VmRSS': '89657524 kB', 'Threads': '7', 'cpu_seconds': 1177, 'last_output_bytes': 805}
+ 2640s kernel check in progress {'VmHWM': '91459764 kB', 'VmRSS': '89618612 kB', 'Threads': '7', 'cpu_seconds': 1295, 'last_output_bytes': 805}
+ 2760s kernel check in progress {'VmHWM': '91459764 kB', 'VmRSS': '89641140 kB', 'Threads': '7', 'cpu_seconds': 1413, 'last_output_bytes': 805}
+ 2880s kernel check in progress {'VmHWM': '91459764 kB', 'VmRSS': '89616564 kB', 'Threads': '7', 'cpu_seconds': 1531, 'last_output_bytes': 805}
+ 3000s kernel check in progress {'VmHWM': '91459764 kB', 'VmRSS': '89663668 kB', 'Threads': '7', 'cpu_seconds': 1649, 'last_output_bytes': 805}
+ 3120s kernel check in progress {'VmHWM': '91459764 kB', 'VmRSS': '89870516 kB', 'Threads': '7', 'cpu_seconds': 1766, 'last_output_bytes': 805}
+ 3240s kernel check in progress {'VmHWM': '93151668 kB', 'VmRSS': '92154292 kB', 'Threads': '7', 'cpu_seconds': 1884, 'last_output_bytes': 805}
+ 3360s kernel check in progress {'VmHWM': '93166004 kB', 'VmRSS': '91419060 kB', 'Threads': '7', 'cpu_seconds': 2002, 'last_output_bytes': 805}
+ 3480s kernel check in progress {'VmHWM': '93166004 kB', 'VmRSS': '92084660 kB', 'Threads': '7', 'cpu_seconds': 2120, 'last_output_bytes': 805}
+ 3600s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '93152308 kB', 'Threads': '7', 'cpu_seconds': 2238, 'last_output_bytes': 805}
+ 3720s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92234804 kB', 'Threads': '7', 'cpu_seconds': 2356, 'last_output_bytes': 805}
+ 3840s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92455988 kB', 'Threads': '7', 'cpu_seconds': 2473, 'last_output_bytes': 805}
+ 3960s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92474420 kB', 'Threads': '7', 'cpu_seconds': 2591, 'last_output_bytes': 805}
+ 4080s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92494900 kB', 'Threads': '7', 'cpu_seconds': 2709, 'last_output_bytes': 805}
+ 4200s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92511284 kB', 'Threads': '7', 'cpu_seconds': 2827, 'last_output_bytes': 805}
+ 4320s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92193844 kB', 'Threads': '7', 'cpu_seconds': 2945, 'last_output_bytes': 805}
+ 4440s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92171316 kB', 'Threads': '7', 'cpu_seconds': 3062, 'last_output_bytes': 805}
+ 4560s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92253236 kB', 'Threads': '7', 'cpu_seconds': 3180, 'last_output_bytes': 805}
+ 4680s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92228664 kB', 'Threads': '7', 'cpu_seconds': 3298, 'last_output_bytes': 805}
+ 4800s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92216376 kB', 'Threads': '7', 'cpu_seconds': 3415, 'last_output_bytes': 805}
+ 4920s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '93185080 kB', 'Threads': '7', 'cpu_seconds': 3533, 'last_output_bytes': 805}
+ 5040s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92595256 kB', 'Threads': '7', 'cpu_seconds': 3651, 'last_output_bytes': 805}
+ 5160s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92593208 kB', 'Threads': '7', 'cpu_seconds': 3769, 'last_output_bytes': 805}
+ 5280s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92032056 kB', 'Threads': '7', 'cpu_seconds': 3886, 'last_output_bytes': 805}
+ 5400s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92044344 kB', 'Threads': '7', 'cpu_seconds': 4004, 'last_output_bytes': 805}
+ 5520s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92591160 kB', 'Threads': '7', 'cpu_seconds': 4122, 'last_output_bytes': 805}
+ 5640s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '93428792 kB', 'Threads': '7', 'cpu_seconds': 4240, 'last_output_bytes': 805}
+ 5760s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '93996088 kB', 'Threads': '7', 'cpu_seconds': 4357, 'last_output_bytes': 805}
+ 5880s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '91761720 kB', 'Threads': '7', 'cpu_seconds': 4475, 'last_output_bytes': 805}
+ 6001s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '92277816 kB', 'Threads': '7', 'cpu_seconds': 4593, 'last_output_bytes': 805}
+ 6121s kernel check in progress {'VmHWM': '97346612 kB', 'VmRSS': '96392248 kB', 'Threads': '7', 'cpu_seconds': 4710, 'last_output_bytes': 805}
+ 6241s kernel check in progress {'VmHWM': '101519032 kB', 'VmRSS': '101519032 kB', 'Threads': '7', 'cpu_seconds': 4828, 'last_output_bytes': 805}

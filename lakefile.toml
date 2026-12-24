@@ -1,0 +1,104 @@
+name = "hilbertPolya"
+defaultTargets = ["HilbertPolya", "Audit"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+# maxHeartbeats is deliberately left at Lean's default (200000). Declarations that need more set it in source
+# with `set_option maxHeartbeats N` (see VERIFICATION.md section 1). Upstream riemann-hypothesis builds with
+# maxHeartbeats = 4000000, but its modules are used here as prebuilt .olean files and are not re-elaborated.
+
+# Matches the Mathlib pin of leanprover-community/riemann-hypothesis (main @ c592e91e)
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# Untouched specification file (sole documented sorry at Challenge.lean:77)
+[[lean_lib]]
+name = "Challenge"
+moreLeanArgs = ["--tstack=400000"]
+roots = ["Challenge"]
+
+# Tier 1: Core direct-coordinate conditional formalization (52 modules, Mathlib only)
+[[lean_lib]]
+name = "HilbertPolya"
+moreLeanArgs = ["--tstack=400000"]
+roots = [
+  "HilbertPolya.PrimeJacobi.Naturality",
+  "HilbertPolya.PrimeJacobi.CompactOperator",
+  "HilbertPolya.PrimeJacobi.Hamiltonian",
+  "HilbertPolya.PrimeJacobi.GradeUnitary",
+  "HilbertPolya.PrimeEstimate.PrimeRamp",
+  "HilbertPolya.PrimeEstimate.ThetaKernel",
+  "HilbertPolya.PrimeEstimate.ThetaODE",
+  "HilbertPolya.PrimeEstimate.ThetaPositive",
+  "HilbertPolya.PrimeEstimate.ThetaTransform",
+  "HilbertPolya.PrimeEstimate.LaplaceIdentity",
+  "HilbertPolya.PrimeEstimate.ElemRect",
+  "HilbertPolya.PrimeEstimate.CrossingIdentity",
+  "HilbertPolya.PrimeEstimate.Commutator",
+  "HilbertPolya.PrimeEstimate.Resolvent",
+  "HilbertPolya.PrimeEstimate.SignedCertified",
+  "HilbertPolya.PrimeEstimate.Assembly",
+  "HilbertPolya.Analytic.ZeroSummability",
+  "HilbertPolya.Analytic.HorizontalBound",
+  "HilbertPolya.Analytic.RectResidue",
+  "HilbertPolya.Analytic.WeilTestTransform",
+  "HilbertPolya.Analytic.WeilExplicitFormula",
+  "HilbertPolya.Analytic.WeilPositivityEquiv",
+  "HilbertPolya.Analytic.TierABridge",
+  "HilbertPolya.Analytic.WeilForm",
+  "HilbertPolya.Analytic.ArchimedeanPositivity",
+  "HilbertPolya.Analytic.ArchKernZetaBounds",
+  "HilbertPolya.Analytic.FiniteLPositivity",
+  "HilbertPolya.Analytic.PrimeEngagingPositivity",
+  "HilbertPolya.Analytic.FormResolvent",
+  "HilbertPolya.Analytic.SchurCertificate",
+  "HilbertPolya.Analytic.WeilGNSOperator",
+  "HilbertPolya.Analytic.WeilUnboundedOperator",
+  "HilbertPolya.DirectSpectrum.Levels",
+  "HilbertPolya.DirectSpectrum.Growth",
+  "HilbertPolya.DirectSpectrum.Contour",
+  "HilbertPolya.DirectSpectrum.Residue",
+  "HilbertPolya.DirectSpectrum.Constant",
+  "HilbertPolya.DirectSpectrum.Samples",
+  "HilbertPolya.DirectSpectrum.Root",
+  "HilbertPolya.DirectSpectrum.Walks",
+  "HilbertPolya.DirectSpectrum.Chain",
+  "HilbertPolya.DirectSpectrum.Cyclic",
+  "HilbertPolya.DirectSpectrum.Basis",
+  "HilbertPolya.DirectSpectrum.Graph",
+  "HilbertPolya.DirectSpectrum.Data",
+  "HilbertPolya.DirectSpectrum.Coordinates",
+  "HilbertPolya.DirectSpectrum.CompactTheorem",
+  "HilbertPolya.DirectSpectrum.Sign",
+  "HilbertPolya.DirectSpectrum.Graded",
+  "HilbertPolya.DirectSpectrum.Pair",
+  "HilbertPolya.DirectSpectrum.Shifts",
+  "HilbertPolya.DirectSpectrum.SignedTheorem",
+]
+
+# Tier 1b: Route-separation audits and legacy Weil--CD positive detection controls (5 modules, Mathlib only)
+[[lean_lib]]
+name = "Audit"
+moreLeanArgs = ["--tstack=400000"]
+roots = [
+  "Audit.LegacyBridge",
+  "Audit.LegacyCompactControl",
+  "Audit.LegacySignedControl",
+  "Audit.CompactAudit",
+  "Audit.SignedAudit",
+]
+
+# Tier 2: Optional applied RH closure (5 modules; requires upstream riemann-hypothesis @ c592e91e on LEAN_PATH)
+[[lean_lib]]
+name = "Applied"
+moreLeanArgs = ["--tstack=400000", "-DmaxSynthPendingDepth=3"]
+roots = [
+  "Applied.RHBridge",
+  "Applied.PrimeEstimateFromRH",
+  "Applied.CompactApplied",
+  "Applied.SignedApplied",
+  "Applied.Solution",
+]

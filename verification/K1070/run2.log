@@ -1,0 +1,140 @@
+    0s verified input bundle & pins for source_commit f36ad5fc08bfff60a9285cd1d87cacd0f3d1e3e4
+    0s verified & unpacked all 49 pinned entries (40 olean + 9 lean)
+   10s verified Lean: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   42s mathlib restored 3500/9117 (178309790 bytes)
+   74s mathlib restored 7000/9117 (353587433 bytes)
+   93s mathlib restored 9117/9117 (460999207 bytes)
+   93s BEGIN K1070Walks (4569 bytes, sha256=e6c2f1a75901)
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:59:29: warning: `if_true` has been deprecated: Use `ite_true` instead
+  [K1070Walks] 
+  [K1070Walks] Hint: Replace the deprecated name:
+  [K1070Walks]   i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:65:47: warning: `if_false` has been deprecated: Use `ite_false` instead
+  [K1070Walks] 
+  [K1070Walks] Hint: Replace the deprecated name:
+  [K1070Walks]   i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:85:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+  [K1070Walks] 
+  [K1070Walks] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+  [K1070Walks] /tmp/k1210/work/K1070Walks.lean:85:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+  [K1070Walks] 
+  [K1070Walks] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+  [K1070Walks] 'HilbertPolya.K1070.walkRow_recur' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Walks] 'HilbertPolya.K1070.cap_of_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+   98s PASS K1070Walks in 4.99s -> K1070Walks.olean (356824 bytes, sha256=52c8734c7c03df6e13877d44a1bab580ab6b589944351df524811a4207e6df0e)
+   98s BEGIN K1070Chain (5965 bytes, sha256=3901fcb5e287)
+  [K1070Chain] 'HilbertPolya.K1070.makeChain' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Chain] 'HilbertPolya.K1070.Chain.orth' depends on axioms: [propext, Classical.choice, Quot.sound]
+  101s PASS K1070Chain in 2.93s -> K1070Chain.olean (638136 bytes, sha256=e0bc4d5e44c5c0f8502aca02281aa719d44870fd210e7d8ae0f591b4be19d4a0)
+  101s BEGIN K1070Basis (5670 bytes, sha256=e7228aa21214)
+  [K1070Basis] /tmp/k1210/work/K1070Basis.lean:114:0: warning: automatically included section variable(s) unused in theorem `HilbertPolya.K1070.Chain.power_coeff`:
+  [K1070Basis]   [CompleteSpace E]
+  [K1070Basis] consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  [K1070Basis]   omit [CompleteSpace E] in theorem ...
+  [K1070Basis] 
+  [K1070Basis] Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+  [K1070Basis] 'HilbertPolya.K1070.Chain.even_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Basis] 'HilbertPolya.K1070.Chain.intertwines' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Basis] 'HilbertPolya.K1070.Chain.even_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+  104s PASS K1070Basis in 2.91s -> K1070Basis.olean (427040 bytes, sha256=da837a261fe3b1ac78ceb442644cdc4d5b26d0c35a781a8237eab3daaba981c7)
+  104s BEGIN K1070Cyclic (7842 bytes, sha256=268391ee66d4)
+  [K1070Cyclic] 'HilbertPolya.K1070.infinite_seq' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Cyclic] 'HilbertPolya.K1070.diag_cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Cyclic] 'HilbertPolya.K1070.Chain.edges_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+  107s PASS K1070Cyclic in 3.49s -> K1070Cyclic.olean (556408 bytes, sha256=b52e8aab8cd20261dfd1757d9ae1ebaa2d4a296983a88f287ddc73599f011e8d)
+  107s BEGIN K1070Data (6173 bytes, sha256=e10e6df7511b)
+  [K1070Data] /tmp/k1210/work/K1070Data.lean:117:16: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+  [K1070Data] 
+  [K1070Data] Hint: Replace the deprecated name:
+  [K1070Data]   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  [K1070Data] 'HilbertPolya.K1070.seed_cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Data] 'HilbertPolya.K1070.actual_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Data] 'HilbertPolya.K1070.wp23' depends on axioms: [propext, Classical.choice, Quot.sound]
+  113s PASS K1070Data in 5.75s -> K1070Data.olean (330168 bytes, sha256=770a84f8a3f5433b595ee13c4f39845da57858786a0388829d459787717f4e5b)
+  113s BEGIN K1070Compact (1057 bytes, sha256=a3b98de9dea1)
+  [K1070Compact] HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)
+  [K1070Compact] 'HilbertPolya.K1070.compact_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Compact] 'HilbertPolya.K1070.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]
+  119s PASS K1070Compact in 5.58s -> K1070Compact.olean (26984 bytes, sha256=a6d25b372917c57107ab0d250add6abcacc5a4a4e86a91227e067a57909b0684)
+  119s BEGIN K1070Graph (6610 bytes, sha256=78c31a9f6d05)
+  [K1070Graph] 'HilbertPolya.K1070.GraphMatch.strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Graph] 'HilbertPolya.K1070.GraphMatch.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+  [K1070Graph] 'HilbertPolya.K1070.unbounded_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+  124s PASS K1070Graph in 5.29s -> K1070Graph.olean (512976 bytes, sha256=add4015681c64b09b65f4a75a02e063587254c2c9610a61d4eff44b5ef0d6db3)
+  124s BEGIN K1070Root (3479 bytes, sha256=d0c7554f6a92)
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:53:6: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+  [K1070Root] 
+  [K1070Root] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:78:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+  [K1070Root] 
+  [K1070Root] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:53:6: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+  [K1070Root] 
+  [K1070Root] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+  [K1070Root] /tmp/k1210/work/K1070Root.lean:78:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+  [K1070Root] 
+  [K1070Root] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+  [K1070Root] 'HilbertPolya.K1070.root_of_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+  127s PASS K1070Root in 2.86s -> K1070Root.olean (392592 bytes, sha256=33d436072bcd491104645a7034adcb6ac8f55c5ef297ee154f1149a4afa71bf3)
+  127s BEGIN K1070Signed (8540 bytes, sha256=b444aff71918)
+  [K1070Signed] /tmp/k1210/work/K1070Signed.lean:73:34: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  [K1070Signed]   ?f (-?a)
+  [K1070Signed] in the target expression
+  [K1070Signed]   ↑((dataOfEstimate h).gradeUnitary (-Y0 ((sumDiffUnitary HalfGraded) p).snd)) ⟨q, k⟩ =
+  [K1070Signed]     ↑(1 / -↑q) * ↑((dataOfEstimate h).gradeUnitary ((sumDiffUnitary HalfGraded) p).snd) ⟨q, k⟩
+  [K1070Signed] 
+  [K1070Signed] case true
+  [K1070Signed] h : K230.PrimeSumEstimate
+  [K1070Signed] p : k212Space
+  [K1070Signed] q : Level
+  [K1070Signed] k : Fin ((dataOfEstimate h).d q)
+  [K1070Signed] ⊢ ↑((dataOfEstimate h).gradeUnitary (-Y0 ((sumDiffUnitary HalfGraded) p).snd)) ⟨q, k⟩ =
+  [K1070Signed]     ↑(1 / -↑q) * ↑((dataOfEstimate h).gradeUnitary ((sumDiffUnitary HalfGraded) p).snd) ⟨q, k⟩
+  [K1070Signed] 
+  [K1070Signed] Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+  [K1070Signed] Full error:
+  [K1070Signed]   Application type mismatch: The argument
+  [K1070Signed]     fun x => x ∈ lp (fun x => ℂ) 2
+  [K1070Signed]   has type
+  [K1070Signed]     (PreLp fun x => ℂ) → Prop
+  [K1070Signed]   but is expected to have type
+  [K1070Signed]     ((i : (dataOfEstimate h).LiftedIndex) → (fun x => ℂ) i) → Prop
+  [K1070Signed]   in the application
+  [K1070Signed]     @Subtype.val ((i : (dataOfEstimate h).LiftedIndex) → (fun x => ℂ) i) fun x => x ∈ lp (fun x => ℂ) 2
+  [K1070Signed] Try this:
+  [K1070Signed]   [apply] ring_nf
+  [K1070Signed]   
+  [K1070Signed]   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+  [K1070Signed]     
+  [K1070Signed]   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+  [K1070Signed] Try this:
+  [K1070Signed]   [apply] ring_nf
+  [K1070Signed]   
+  [K1070Signed]   The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+  [K1070Signed]     
+  [K1070Signed]   Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+  [K1070Signed] /tmp/k1210/work/K1070Signed.lean:151:75: error: unsolved goals
+  [K1070Signed] case left
+  [K1070Signed] h : K230.PrimeSumEstimate
+  [K1070Signed] p : k212Space
+  [K1070Signed] i : CDIndex weilFormZetaFull
+  [K1070Signed] hi : ↑i.fst ≠ 0
+  [K1070Signed] hc : 1 / 4 + ↑i.fst ^ 2 ≠ 0
+  [K1070Signed] ⊢ ↑((signedU h) p) i * ↑i.fst ^ 2 * (1 + ↑i.fst ^ 2 * 4)⁻¹ * 4 + ↑((signedU h) p) i * (1 + ↑i.fst ^ 2 * 4)⁻¹ =
+  [K1070Signed]     ↑((signedU h) p) i
+  [K1070Signed] 
+  [K1070Signed] case right
+  [K1070Signed] h : K230.PrimeSumEstimate
+  [K1070Signed] p : DoubledSpace (k212J k212Moment) (k212B k212Moment)
+  [K1070Signed] i : CDIndex weilFormZetaFull
+  [K1070Signed] hi : ↑i.fst ≠ 0
+  [K1070Signed] hc : 1 / 4 + ↑i.fst ^ 2 ≠ 0
+  [K1070Signed] ⊢ ↑((signedU h) p) i * ↑i.fst ^ 2 * (1 + ↑i.fst ^ 2 * 4)⁻¹ * 4 + ↑((signedU h) p) i * (1 + ↑i.fst ^ 2 * 4)⁻¹ =
+  [K1070Signed]     ↑((signedU h) p) i
+  [K1070Signed] HilbertPolya.K212.k212Hamiltonian: no forbidden dependencies (53062 constants checked)
+  [K1070Signed] 'HilbertPolya.K1070.graph_signed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  [K1070Signed] 'HilbertPolya.K1070.both_forms' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  138s FAIL K1070Signed exit=1 in 11.69s
+  138s DONE all_passed = False total_wall = 138.88 s
+
+worker exit 1

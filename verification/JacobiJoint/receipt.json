@@ -1,0 +1,20 @@
+{
+  "inputs": {
+    "IbisPrime.lean": "fb4f4280eed4c0359ca5fcda3b5291cefef1c629c885b97a9aaaa50addf31f36",
+    "JacobiJoint.lean": "be43b0987813d044abf43c46fc4f9ea0768789cefb00a7fd0b42bcb41c3a9f44",
+    "excluded.json": "520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd",
+    "math.json.gz": "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc",
+    "objects.json": "c1572ba6a76ca69e39a81bf159d0683165d2d5966a7c0e01306a07799caf87f2",
+    "proof-only.zip": "e5d63e6f8b733b078fe85acf7aa93827199e8da5269de4eda340d5543b336c9e",
+    "verify.py": "651bcce795e51201292687426be1cbdd2dbb54e6258d0794f49f5db5311ada5a"
+  },
+  "transcript_sha256": "b287eada7f82e0f6c27779657f2f227703fed0b008b565486ccd83d04f564fb5",
+  "worker_exit": 0,
+  "lean_exit": 0,
+  "elapsed_seconds": 1006.3,
+  "output_bytes": 44848,
+  "output_sha256": "51ca8fd365309e4f81b0ddb964fefb8714b6565a039bd67d12b3a26ac4538800",
+  "challenge_source_sha256": "17bf22934909c28bc61d56d826bd1e0f7d6b760b50e5ab295daa366fa1d6730b",
+  "timestamp_basis": "Launcher elapsed time at closure in seconds",
+  "scope": "Application check against compiled imports only. No replay of the imported theorems."
+}

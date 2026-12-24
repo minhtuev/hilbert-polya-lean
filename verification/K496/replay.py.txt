@@ -1,0 +1,338 @@
+"""K497 one-off proof replay with K496. Run only inside the designated disposable Linux sandbox."""
+import os, sys, json, hashlib, time, re, gzip, concurrent.futures, http.client
+import subprocess, shutil, resource, ssl, threading, random
+from pathlib import Path
+EXCLUDED = '520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd'
+MATH = '601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc'
+MANIFEST = '0289e5c3d13cebb1dc45eda64ad73571dcf94fbb5a2b5b1799bd22b8825f4d0a'
+FILES = '770ee72dff5fa19bd0a230f403b7347b16eb580a783ed4509ca25e8c1b3defd9'
+RELEASE = '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb'
+RH = 'rh-cache.taucetiproject.org'
+ML = 'cache.mathlib.org'
+HERE = Path(__file__).resolve().parent
+T0 = time.monotonic()
+def log(*a):
+    print('%5ds' % (time.monotonic() - T0), *a, flush=True)
+def need(c, msg):
+    if not c:
+        raise RuntimeError(msg)
+def check_bytes(buf, sha):
+    need(hashlib.sha256(buf).hexdigest()==sha, 'checksum mismatch for '+sha)
+    return buf
+def items(manifest):
+    ignore = set(json.loads(check_bytes((HERE/'excluded.json').read_bytes(), EXCLUDED)))
+    ml = json.loads(gzip.decompress(check_bytes((HERE/'math.json.gz').read_bytes(), MATH)))
+    lines = gzip.decompress(check_bytes(manifest, MANIFEST)).splitlines()
+    head = json.loads(lines[0])
+    need(len(lines)==149397 and head['toolchain']=='leanprover/lean4:v4.36.0' and
+         head['source_tree']=='612386007adebbfa6651fdca9b1ab8f560ab2722','metadata mismatch')
+    rows = [row for row in map(json.loads,lines[1:]) if row[0] not in ignore]
+    files = ''.join(sorted('src/'+r[0].replace('.','/')+'.lean\n' for r in rows))
+    check_bytes(files.encode(),FILES)
+    need(len(rows)==149237 and len(ml)==9117,'wrong closure size')
+    return ml,rows
+
+def tool():
+    asset='https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst'
+    subprocess.run(['curl','-fsSL','--retry','2','--connect-timeout','15','--max-time','215',
+                    '--proto','=https','--proto-redir','=https','-o','lean.tar.zst',asset],
+                   check=True,timeout=280)
+    with open('lean.tar.zst','rb') as f:
+        need(hashlib.file_digest(f,'sha256').hexdigest()==RELEASE,'compiler digest mismatch')
+    Path('tool').mkdir()
+    subprocess.run(['tar','--zstd','-xf','lean.tar.zst','--strip-components=1','-C','tool'],
+                   check=True,timeout=240)
+    log('verified Lean compiler',RELEASE)
+    os.environ.update(HOME='/tmp',PATH='/tmp/.elan/bin:'+str(Path('tool/bin').resolve())+
+                     ':/usr/local/bin:/usr/bin:/bin',LEAN_NUM_THREADS='4',RUST_MIN_STACK='8388608')
+    version=subprocess.check_output(['lean','--version'],text=True).strip()
+    need('4.36.0' in version,version)
+    log(version)
+
+tls=threading.local()
+ctx=ssl.create_default_context()
+def fetch(host,path,sha,cap):
+    for retry in range(8):
+        conn=getattr(tls,'conn',None)
+        if not conn or conn.host!=host:
+            if conn: conn.close()
+            conn=tls.conn=http.client.HTTPSConnection(host,context=ctx,timeout=32)
+        try:
+            conn.request('GET',path,headers={'User-Agent':'Lean-public-cache-verification/1.0'})
+            resp=conn.getresponse()
+            if resp.status in (408,425,429,500,502,503,504):
+                raise OSError('HTTP '+str(resp.status))
+            need(resp.status==200, 'HTTP %d %s%s'%(resp.status,host,path))
+            body=resp.read(cap+1)
+            need(len(body)<=cap and not resp.length,'unexpected size '+path)
+            return check_bytes(body,sha)
+        except (http.client.HTTPException,OSError):
+            conn.close()
+            tls.conn=None
+            if retry==7: raise
+            if retry==2: log("slow public artifact, retrying",sha)
+            time.sleep((2**min(retry,4))*(3+random.random()))
+
+def extract_verified(group):
+    """Force serial extraction. Every batch must exit zero with unchanged pins."""
+    segment=256
+    faults=0
+    def run(part,depth):
+        nonlocal faults
+        need(len(part)>0,'empty archive segment')
+        for (_,_,sha,fn),_ in part:
+            need(fn.is_file() and not fn.is_symlink() and fn.stat().st_size<=64*1024**2,'invalid archive')
+            check_bytes(fn.read_bytes(),sha)
+        result=subprocess.run(['leantar','--jobs','1','-f','-x','-j','-'],
+                input=json.dumps([b for _,b in part]),text=True,timeout=180,
+                env=dict(os.environ,RUST_MIN_STACK='134217728',RAYON_NUM_THREADS='1'))
+        if result.returncode==0:
+            return
+        faults+=1
+        log('archive subprocess status',result.returncode,'segment',len(part),
+            'first',part[0][0][2],'last',part[-1][0][2],'depth',depth)
+        need(result.returncode==-11 and faults<=12 and depth<=8,'failed extraction')
+        # Cover the entire region again, including any partially restored outputs.
+        # -f overwrites even if a matching trace already exists. No entry is skipped.
+        if len(part)==1:
+            run(part,9)
+        else:
+            mid=len(part)//2
+            run(part[:mid],depth+1)
+            run(part[mid:],depth+1)
+    for start in range(0,len(group),segment):
+        run(group[start:start+segment],0)
+    if faults: log('all affected segments re-extracted successfully',faults)
+
+def restore(ml,rows):
+    cache=Path('archives')
+    cache.mkdir(exist_ok=True)
+    lib=Path('rh/lib/lean')
+    ir=Path('rh/ir')
+    def job(spec):
+        host,path,sha,fn=spec
+        data=fetch(host,path,sha,64*1024**2)
+        fn.write_bytes(data)
+        return len(data)
+    def seq():
+        for fn,sha in ml:
+            need(bool(re.fullmatch('[0-9a-f]{16}[.]ltar',fn)), 'invalid mathlib key')
+            path=cache/('ml-'+fn)
+            yield (ML,'/mathlib4/f/'+fn,sha,path),str(path)
+        for seqno,(module,dep,fn,sha) in enumerate(rows):
+            need(bool(re.fullmatch('[0-9a-f]{16}[.]ltar',fn)), 'invalid artifact key')
+            rel=Path(*module.split('.')).parent
+            need(not rel.is_absolute() and '..' not in rel.parts, 'invalid module path')
+            bases=[lib/rel,ir/rel]
+            for d in bases: d.mkdir(parents=True,exist_ok=True)
+            path=cache/(str(seqno)+'-'+fn)
+            url='/artifacts/leanprover-community/riemann-hypothesis/'+fn[:-5]+'.art'
+            yield (RH,url,sha,path),dict(file=str(path),hash=dep,base=list(map(str,bases)))
+    total=n=0
+    jobs=[]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=40) as pool:
+        def unpack():
+            nonlocal total,n
+            pending=[pool.submit(job,a) for a,_ in jobs]
+            try:
+                for f in concurrent.futures.as_completed(pending):
+                    total+=f.result()
+            except BaseException:
+                for f in pending: f.cancel()
+                raise
+            log('serial restore', 'arithmetic' if rows else 'Mathlib',n+1,'through',n+len(jobs))
+            extract_verified(jobs)
+            n+=len(jobs)
+            log('verified and unpacked',n,'bytes',total,'free GiB',shutil.disk_usage('.').free>>30)
+        for spec,record in seq():
+            jobs.append((spec,record))
+            if len(jobs)>=3500 or n==0 and len(jobs)==200:
+                unpack()
+                jobs=[]
+        if jobs: unpack()
+    expected=(149237,4369526970) if rows else (9117,460999207)
+    need((n,total)==expected,'phase count or compressed bytes mismatch')
+    log('verified compressed bytes',total)
+    for name,*_ in rows:
+        need((lib/Path(*name.split('.')).with_suffix('.olean')).is_file(),'missing '+name)
+    paths=[lib,Path('.lake/build/lib/lean')]+sorted(Path('.lake/packages').glob('*/.lake/build/lib/lean'))
+    need(len(paths)==9,'dependency lib count '+str(len(paths)))
+    Path('path.txt').write_text(':'.join(str(p.resolve()) for p in paths))
+
+
+import io,zipfile
+FILES_REQUIRED=["Challenge.olean","ChallengeHorizontalBound.olean","ChallengeK230Assembly.olean","ChallengeK230Commutator.olean","ChallengeK230CrossingIdentity.olean","ChallengeK230LaplaceIdentity.olean","ChallengeK230SignedCertified.olean","ChallengeK230ThetaODE.olean","ChallengeK230ThetaPositive.olean","ChallengeK230ThetaTransform.olean","ChallengeRectResidue.olean","ChallengeTierABridge.olean","ChallengeWeilExplicitFormula.olean","ChallengeWeilPositivityEquiv.olean","ChallengeWeilTestTransform.olean","ChallengeZeroSummability.olean","HilbertPolya/ArchKernZetaBounds.olean","HilbertPolya/ArchimedeanPositivity.olean","HilbertPolya/FiniteLPositivity.olean","HilbertPolya/FormResolvent.olean","HilbertPolya/K230PrimeRamp.olean","HilbertPolya/K230ThetaKernel.olean","HilbertPolya/Naturality.olean","HilbertPolya/PrimeEngagingPositivity.olean","HilbertPolya/SchurCertificate.olean","HilbertPolya/WeilForm.olean","HilbertPolya/WeilGNSOperator.olean","HilbertPolya/WeilUnboundedOperator.olean"]
+LEAN_REV=b'611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
+NAMESPACE='HilbertPolya.K230.'
+FINAL_TARGETS=[NAMESPACE+s for s in ('projected_estimate','joint_from_arithmetic','compact_from_arithmetic')]
+def unpack_proof(path,sha,dest):
+    need(re.fullmatch(r'[a-f0-9]{64}',sha) and path.stat().st_size<64*1024**2,'unexpected proof package')
+    raw=check_bytes(path.read_bytes(),sha)
+    count=total=0
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        need(z.namelist()==FILES_REQUIRED and len(FILES_REQUIRED)==28,'unexpected modules')
+        for name in FILES_REQUIRED:
+            info=z.getinfo(name)
+            need(100<info.file_size<24*1024**2 and not info.is_dir(),'size mismatch')
+            buf=z.read(name)
+            need(buf[:7]==b'olean\x02\x01' and buf[7:13]==b'4.36.0' and buf[40:80]==LEAN_REV,'wrong olean version')
+            out=dest/name
+            out.parent.mkdir(parents=True,exist_ok=True)
+            with out.open('xb') as f: f.write(buf)
+            count+=1
+            total+=len(buf)
+            need(total<150*1024**2,'total proof size')
+    log('checked local proof inputs',sha,count,'modules',total,'bytes')
+
+PACKAGE = '5762197cef8b885c038e41f1f5a98c83f5e92fc580bec2184fcd173adc318102'
+CHECKER_SHA = 'e8b846975445d950cf22a1bc8509772dba347c4a98946feb44cac13ff4c3cecb'
+JOINT_PINS = {
+  "IbisPrime.olean": "bbfbb4624ad737735fc0a84f1dae52a8998f74c1960d1822a7c1c9d81c415870",
+  "IbisPrime.olean.private": "950097b2e3f028b78bc184ab80949e93335ce9685e525d10cbf5431b7c706ffb",
+  "IbisPrime.olean.server": "524461abca454184a043bd9ab0e8dc187c7d7dc0178185c9dd4d1fe484ca3394",
+  "JointK357.olean": "0d132cf5d8bd45d787033045aa22592b291e966f7d03ff4f463359578be5f520"
+}
+REPLAY_ARGS = ['--joint']
+
+def validate_schedule(txt,entries,modules,target=768):
+    lines=txt.splitlines()
+    plans=[i for i,s in enumerate(lines) if s.startswith('K496 plan ')]
+    need(len(plans)==1,'missing or duplicate plan')
+    idx=plans[0]
+    need(lines[idx]==f'K496 plan entries={entries} modules={modules} target={target}','wrong plan')
+    need(idx>0 and lines[idx-1]==f'K388 equality and quotient checked, replaying {entries} other declarations','wrong start')
+    j,seq,done=idx+1,0,0
+    while j<len(lines) and lines[j].startswith('K496 begin '):
+        a=re.fullmatch(r'K496 begin batch=(\d+) prev=(\d+) size=(\d+) first=(.+) last=(.+)',lines[j])
+        need(a and j+1<len(lines),'malformed begin')
+        b=re.fullmatch(r'K496 verified batch=(\d+) done=(\d+) total=(\d+) ms=(\d+)',lines[j+1])
+        seq+=1
+        need(b and int(a[1])==int(b[1])==seq and int(a[2])==done,'bad batch sequence')
+        size=int(a[3])
+        done+=size
+        need(size>0 and done==int(b[2])<=entries==int(b[3]),'bad batch coverage')
+        need(done==entries or size>=target,'unexpected early batch break')
+        j+=2
+    need(0<seq and done==entries and j+1<len(lines),'incomplete schedule')
+    need(lines[j]==f'K496 schedule complete batches={seq} entries={entries}','bad schedule seal')
+    need(lines[j+1].startswith('K388 replay_ms='),'missing replay time after schedule')
+    need(sum(x.startswith('K496') for x in lines)==2+2*seq,'extra scheduling records')
+    return seq
+
+def validate_receipt(txt):
+    def one(pattern):
+        m=list(re.finditer('^'+pattern+'$',txt,re.M))
+        need(len(m)==1,'expected one record '+pattern)
+        return m[0]
+    need('K388_FAIL' not in txt and 'error:' not in txt.lower(),'error in replay output')
+    start=one(r'K388 begin module=JointK357 targets=(.+)')
+    loaded=one(r'K388 modules=([0-9]+) import_ms=([0-9]+)')
+    reach=one(r'K388 reachable=(\d+) theorems=(\d+) inductives=(\d+) constructors=(\d+) recursors=(\d+) quotient=4 axioms=3 (.+)')
+    ok=one(r'K388 closure_ms=(\d+) open_target=false partial=0 unsafe=0')
+    eq=one(r'K388 equality and quotient checked, replaying (\d+) other declarations')
+    rep=one(r'K388 replay_ms=(\d+)')
+    neg=one(r'K388 negative type check rejected')
+    end=one(r'K388_PASS module=JointK357 roots=3 checked=(\d+) axioms=3 missing=0 modified=0 open_target=false post_ms=(\d+) total_ms=(\d+)')
+    need([m.start() for m in (start,loaded,reach,ok,eq,rep,neg,end)]==sorted(m.start() for m in (start,loaded,reach,ok,eq,rep,neg,end)),'record order')
+    names=['HilbertPolya.K230.'+s for s in ['projected_estimate','joint_from_arithmetic','compact_from_arithmetic']]
+    need(all(n in start[1] for n in names),'wrong root list')
+    entries=re.findall(r'^K388 type verified (\S+)$',txt,flags=re.M)
+    need(sorted(entries)==sorted(names),'wrong type checks')
+    need(all(n in reach[6] for n in ('propext','Classical.choice','Quot.sound')),'unexpected axioms')
+    need(int(loaded[1])>1000 and int(reach[1])>1000 and int(eq[1])+6==int(reach[1])==int(end[1]),'unexpected replay closure')
+    need(int(end[3])>=int(rep[1])>0,'bad timings')
+    need(start[1]=='#['+', '.join(names)+']','wrong roots or ordering')
+    need(tuple(map(int,(loaded[1],reach[1],reach[2],reach[3],reach[4],reach[5])))==
+         (160809,1491858,1260504,8027,8404,979),'unexpected dependency counts')
+    need(reach[6].startswith('#[') and reach[6].endswith(']') and
+         sorted(reach[6][2:-1].split(', '))==sorted(['propext','Classical.choice','Quot.sound']),'wrong axiom list')
+    need(txt.startswith(start[0]+'\n') and txt.endswith(end[0]+'\n'),'extraneous output')
+    need(txt[rep.end():neg.start()].splitlines()[1:]==['K388 type verified '+n for n in [names[2],names[0],names[1]]],'unexpected type order')
+    seq=validate_schedule(txt,int(eq[1]),int(loaded[1]))
+    log('confirmed ordered schedule',seq,'verified batches')
+    log('confirmed empty-kernel replay receipt',end[1],'declarations;',loaded[1],'imported modules')
+
+def stage_joint(pins,dest):
+    main={'IbisPrime.olean','IbisPrime.olean.server','IbisPrime.olean.private','JointK357.olean'}
+    need(set(pins)==main,'expected precisely 4 proof files')
+    for name,digest in sorted(pins.items()):
+        p=HERE/name
+        need(p.is_file() and not p.is_symlink() and 0<p.stat().st_size<=64*1024**2,'proof '+name)
+        data=check_bytes(p.read_bytes(),digest)
+        with (dest/name).open('xb') as f:
+            f.write(data)
+        log('checked joint proof',name,len(data),'bytes',digest)
+def sample(pid):
+    try:
+        status=(Path('/proc')/str(pid)/'status').read_text()
+        stats={k:v.strip() for k,v in re.findall(r'^(VmRSS|VmPeak|VmHWM|Threads|RssAnon|RssFile|VmSwap):\s*(.+)$',status,re.M)}
+        ticks=(Path('/proc')/str(pid)/'stat').read_text().split()
+        stats['cpu_seconds']=(int(ticks[13])+int(ticks[14]))//os.sysconf('SC_CLK_TCK')
+        stats['last_output_bytes']=Path('checker.log').stat().st_size
+        return stats
+    except (OSError,IndexError,ValueError): return {}
+def run_checker(root,checker,checksha,limit):
+    env={'HOME':'/tmp','LEAN_PATH':str(root.resolve())+':'+Path('path.txt').read_text(),
+        'PATH':os.environ['PATH'],'LEAN_NUM_THREADS':'4','RUST_MIN_STACK':'8388608','LANG':'C.UTF-8'}
+    tool=Path(checker)
+    check_bytes(tool.read_bytes(),checksha)
+    args=['lean','-j4','--tstack=400000','-DautoImplicit=false','-DrelaxedAutoImplicit=false','--run',str(tool)]+REPLAY_ARGS
+    log('command',args,'checker sha256',checksha)
+    begin=time.monotonic()
+    with Path('checker.log').open('xb') as f,Path('checker.log').open('rb') as r:
+        p=subprocess.Popen(args,env=env,stdout=f,stderr=subprocess.STDOUT)
+        try:
+            while p.poll() is None:
+                remaining=limit-(time.monotonic()-T0)-30
+                need(remaining>0,'replay cutoff reached')
+                try: p.wait(timeout=min(remaining,30))
+                except subprocess.TimeoutExpired:
+                    log('kernel check in progress',sample(p.pid))
+                need(r.seek(0,1)<4*1024**2,'unexpected checker output volume')
+                chunk=r.read(4*1024**2)
+                if chunk:
+                    print(chunk.decode('utf-8','replace'),end='',flush=True)
+        finally:
+            if p.poll() is None: p.kill()
+            p.wait()
+        extra=r.read(4*1024**2)
+        if extra: print(extra.decode('utf-8','replace'),end='',flush=True)
+    txt=Path('checker.log').read_bytes()
+    log('checker exit',p.returncode,'wall',round(time.monotonic()-begin,1),
+        'child peak KiB',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        'log bytes',len(txt),'log sha256',hashlib.sha256(txt).hexdigest())
+    need(p.returncode==0 and 1<len(txt)<4*1024**2,'checker did not complete')
+    validate_receipt(txt.decode('utf-8'))
+def main(limit):
+    need(sys.platform=='linux' and 0<limit<=72000,'isolated Linux only')
+    Path('/tmp/k496').mkdir()
+    os.chdir('/tmp/k496')
+    maps=Path('/proc/sys/vm/max_map_count')
+    log('free GiB',shutil.disk_usage('.').free>>30,'map limit',maps.read_text().strip() if maps.exists() else 'unknown')
+    need(shutil.disk_usage('.').free>=195*1024**3,'storage')
+    if maps.exists(): need(int(maps.read_text())>=1048576,'not enough maps')
+    soft,hard=resource.getrlimit(resource.RLIMIT_NOFILE)
+    if soft<65536: resource.setrlimit(resource.RLIMIT_NOFILE,(min(hard,65536),hard))
+    root=Path('proofs')
+    unpack_proof(HERE/'proof-only.zip',PACKAGE,root)
+    stage_joint(JOINT_PINS,root)
+    checker='K496Replay.lean'
+    Path(checker).write_bytes(check_bytes((HERE/checker).read_bytes(),CHECKER_SHA))
+    ml,rows=items(fetch(RH,'/ci/module-manifests/'+MANIFEST+'.jsonl.gz',MANIFEST,16*1024**2))
+    log('public source closure',MANIFEST,FILES,len(rows),len(ml))
+    tool()
+    oldstack=resource.getrlimit(resource.RLIMIT_STACK)
+    bound=256*1024**2
+    newstack=bound if oldstack[1]==resource.RLIM_INFINITY else min(bound,oldstack[1])
+    log('serial leantar, 256-item segments, stack',newstack,'worker stack',134217728)
+    resource.setrlimit(resource.RLIMIT_STACK,(newstack,oldstack[1]))
+    try:
+        restore(ml,[])
+        restore([],rows)
+    finally:
+        resource.setrlimit(resource.RLIMIT_STACK,oldstack)
+    run_checker(root,checker,CHECKER_SHA,limit)
+    log('PASS joint proof dependency replay. No release or milestone decision.')
+if __name__=='__main__':
+    if len(sys.argv)!=2: raise SystemExit('designated replay only')
+    main(int(sys.argv[1]))

@@ -1,0 +1,79 @@
+from pathlib import Path
+import re,sys,subprocess,hashlib
+lib=Path('.lake/build/lib/lean')
+def get_source(module):
+    assert re.fullmatch(r'(?:Challenge|HilbertPolya)[A-Za-z0-9_.]*',module),module
+    p=Path(*module.split('.')).with_suffix('.lean')
+    assert p.is_file() and not p.is_symlink(),p
+    return p
+def imports(module):
+    body=get_source(module).read_text()
+    imps=re.findall(r'^\s*(?:(?:public|meta|private)\s+)*import\s+(?:all\s+)?([\w.]+)\b',body,re.MULTILINE)
+    return list(dict.fromkeys(imps))
+tree={}
+def visit(module):
+    if module in tree: return
+    imps=imports(module)
+    for k in imps:
+        if not k.startswith(('Mathlib','Lean','Std','Batteries','Aesop','Plausible','Qq','Init')):
+            visit(k)
+    tree[module]=imps
+visit("ChallengeK230Assembly")
+def olean(m):
+    return (lib/get_source(m)).with_suffix('.olean')
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+import zipfile,json,os,io
+OUT = Path(__file__).resolve().parent
+approved=["Challenge.olean","ChallengeHorizontalBound.olean","ChallengeK230Assembly.olean","ChallengeK230Commutator.olean","ChallengeK230CrossingIdentity.olean","ChallengeK230LaplaceIdentity.olean","ChallengeK230SignedCertified.olean","ChallengeK230ThetaODE.olean","ChallengeK230ThetaPositive.olean","ChallengeK230ThetaTransform.olean","ChallengeRectResidue.olean","ChallengeTierABridge.olean","ChallengeWeilExplicitFormula.olean","ChallengeWeilPositivityEquiv.olean","ChallengeWeilTestTransform.olean","ChallengeZeroSummability.olean","HilbertPolya/ArchKernZetaBounds.olean","HilbertPolya/ArchimedeanPositivity.olean","HilbertPolya/FiniteLPositivity.olean","HilbertPolya/FormResolvent.olean","HilbertPolya/K230PrimeRamp.olean","HilbertPolya/K230ThetaKernel.olean","HilbertPolya/Naturality.olean","HilbertPolya/PrimeEngagingPositivity.olean","HilbertPolya/SchurCertificate.olean","HilbertPolya/WeilForm.olean","HilbertPolya/WeilGNSOperator.olean","HilbertPolya/WeilUnboundedOperator.olean"]
+co='611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
+pins={}
+blobs={}
+names=sorted(m.replace('.','/')+'.olean' for m in tree)
+assert names==approved
+assert len(names)==28 and len(set(names))==28
+assert Path('lean-toolchain').read_text().strip()=='leanprover/lean4:v4.36.0'
+pkg=json.loads(Path('lake-manifest.json').read_text())['packages']
+assert next(p for p in pkg if p['name']=='mathlib')['rev']=='fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+assert len(pkg)==9
+assert not lib.is_symlink()
+host=Path.home().name.encode()
+badstrings=[b'/Users/',b'/private/',b'/home/',b'/tmp/',b'/.lake/',b'/opt/',b'OPENAI_API_KEY',b'MODAL_TOKEN',b'github_pat_',b'ghp_',b'AKIA',b'-----BEGIN ',b'token_secret',b'Authorization: Bearer ',host]
+for m in tree:
+ src=get_source(m)
+ if m=='ChallengeK230SignedCertified':
+  assert sha(src)=='73ebcdfddff7d576beeabe523628b706f9ffff4c1a962729ee3fce52f6842ddd','expected K396 patch only'
+ p=olean(m)
+ name=p.relative_to(lib).as_posix()
+ assert src.resolve().is_relative_to(Path.cwd().resolve()) and not src.is_symlink()
+ assert p.resolve().is_relative_to(lib.resolve()) and not p.is_symlink()
+ if not p.exists() or src.stat().st_mtime_ns>p.stat().st_mtime_ns:
+  print('awaiting verified compiler output',name)
+  continue
+ b=p.read_bytes()
+ assert 100 < len(b) < 24*1024**2 and b[:7]==b'olean\x02\x01' and b[7:13]==b'4.36.0' and b[40:80]==co.encode(),name
+ assert not any(x in b for x in badstrings), 'sensitive local marker in '+name
+ assert not list(p.parent.glob(p.name+'.private')) and not list(p.parent.glob(p.name+'.server'))
+ pins[name]=dict(sha256=hashlib.sha256(b).hexdigest(),bytes=len(b),source_sha256=sha(src))
+ blobs[name]=b
+print('ready',len(pins),'of',len(names),'bytes',sum(map(len,blobs.values())))
+if sorted(blobs)!=names:
+ if sys.argv[1:]: raise SystemExit('no final bundle until all modules are ready')
+ sys.exit()
+assert sys.argv[1:] in ([],['--pack-only'])
+buf=io.BytesIO()
+with zipfile.ZipFile(buf,'w') as archive:
+ for name in names:
+  z=zipfile.ZipInfo(name,(2026,12,21,0,0,0))
+  z.external_attr=0o100600<<16
+  archive.writestr(z,blobs[name],compress_type=zipfile.ZIP_DEFLATED,compresslevel=6)
+payload=buf.getvalue()
+assert len(payload)<64*1024**2
+with zipfile.ZipFile(io.BytesIO(payload)) as z:
+ assert z.namelist()==names and not z.comment
+ for n in names: assert z.read(n)==blobs[n]
+print('proof-only archive',len(payload),hashlib.sha256(payload).hexdigest())
+if sys.argv[1:]:
+ (OUT/'pins-local.json').write_text(json.dumps(pins,sort_keys=True,indent=2)+'\n')
+ (OUT/'proof-only.zip').write_bytes(payload)

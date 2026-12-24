@@ -1,0 +1,597 @@
+"""Offline consistency check for the three private proof records.
+
+Use python3 -B -I CheckReceipts.py.txt [path to verification or K496].
+With no argument the script may be in the parent, or in K496 if
+listed in its SHA256SUMS. Keep all three directories with their seals.
+For a complete record, copy the unique LF-terminated K497_END line from
+the saved entrypoint.log to K496/K497_END.txt and list this file in
+K496/SHA256SUMS. The excerpt cannot certify the rest of the collector
+output. Python 3.9+.
+
+0  A complete, internally consistent joint replay receipt is present.
+1  Files, pins, contents or records disagree, or input is unreadable.
+2  Joint outcome incomplete. The local trial alone cannot pass.
+3  An interrupted or unsuccessful joint attempt is recorded.
+64 Help or incorrect command line. No verification was performed.
+
+This checks records, without executing any recorded source or fetching
+anything. It does not check proof terms, reproduce the compiler, verify
+the omitted binary archives or authenticate the origin of a transcript.
+Validate the distribution and this script against a trusted copy first.
+Batch counts and selected constraints on seed labels are checked. The
+labels are truncated and the record omits the full declaration list.
+Timing checks assume the 72,000-second launch for this specific run.
+"""
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+
+# SHA-256 of compact, sorted JSON mapping immutable filenames to digests.
+# The guide and new logs have their own entries in each SHA256SUMS.
+STATIC = {
+    "K307": "6a06e0cb23cadabfa5c5b56c21ba7c52e39a5ab0c8337e4b4606c7d7d5613044",
+    "K365": "6add1be3203f1c5c18a719293fffee9dc31e4d644ae93ed763cf0c87f1f5c403",
+    "K496": "b497f30884abb754034f8e7de925b2dc5b93d0610d272353e52f4a05c42df619",
+}
+INDEX = "b39ab2a1d667ac8a429f7e039821232875086cf343c3e78695e825f12028d083"
+# A byte-for-byte prefix observed during the joint run through batch 691.
+PREFIX_LEN = 229143
+PREFIX_SHA = "a5ed8512413182e2e22e1fdf738eab58b42e145c923e67e95608d09363e3eda9"
+OUTCOME = {"checker.log", "replay.log", "closed.txt", "K497_END.txt"}
+HEX = r"[a-f0-9]{64}"
+REV = "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+NS = "HilbertPolya.K230."
+JOINT = ["projected_estimate", "joint_from_arithmetic", "compact_from_arithmetic"]
+LOCAL = ["estimate_of_comparison", "joint_of_window",
+         "exists_hilbertPolyaCompact_of_primeSumEstimate", "compact_from_comparison"]
+FORM = "K388 reachable={} theorems={} inductives={} constructors={} recursors={}"
+AXIOMS = " quotient=4 axioms=3 #[propext, Quot.sound, Classical.choice]"
+LIBRARIES = [("Mathlib", 9117, 460999207), ("arithmetic", 149237, 4369526970)]
+
+
+class Invalid(Exception):
+    pass
+
+
+class Incomplete(Exception):
+    pass
+
+
+class Interrupted(Exception):
+    pass
+
+
+def need(ok, reason):
+    # Do not use assertions. The same checks must run under python -O.
+    if not ok:
+        raise Invalid(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+
+def lines(data, label):
+    text = data.decode("utf-8")
+    result = text.splitlines()
+    need(result and text == "\n".join(result) + "\n", label + " needs complete LF lines")
+    return result
+
+
+def read(path, limit=8 * 1024**2):
+    need(not path.is_symlink() and path.is_file(), "missing or linked file " + path.name)
+    with path.open("rb") as source:
+        data = source.read(limit + 1)
+    need(len(data) <= limit, "oversize file " + path.name)
+    return data
+
+
+def folder(root, label):
+    path = root / label
+    need(not path.is_symlink() and path.is_dir(), "missing or linked folder " + label)
+    sums = read(path / "SHA256SUMS", 16384)
+    pins = {}
+    for line in lines(sums, label + " checksums"):
+        match = re.fullmatch("(" + HEX + r")  ([a-zA-Z0-9][a-zA-Z0-9._-]*)", line)
+        need(match, "malformed entry in " + label + "/SHA256SUMS")
+        digest, name = match.groups()
+        need(name not in pins, "duplicate checksum entry in " + label)
+        pins[name] = digest
+    variable = {"README.md"}
+    if label == "K496":
+        variable.update(OUTCOME | {"CheckReceipts.py.txt"})
+    immutable = {n: h for n, h in pins.items() if n not in variable}
+    need(sha(canonical(immutable)) == STATIC[label], label + " immutable pin list differs")
+    need("README.md" in pins, label + " guide missing from checksums")
+    # Do not open any path named in a manifest before checking the name set.
+    for name in variable:
+        p = path / name
+        need(not p.is_symlink(), "linked file " + name)
+        need(not p.exists() or name in pins, "unsealed file " + label + "/" + name)
+    data = {}
+    for name, digest in pins.items():
+        data[name] = read(path / name)
+        need(sha(data[name]) == digest, "SHA-256 mismatch in " + label + "/" + name)
+    return data
+
+
+def captures(pattern, text, description):
+    found = re.findall(pattern, text, re.M)
+    need(len(found) == 1, "expected one " + description)
+    return found[0]
+
+
+def names_in_source(source):
+    return json.loads(captures(r"^FILES_REQUIRED=(\[.*\])$", source, "module list"))
+
+
+def pinned_inputs(a, b, c):
+    # Read the three worker texts as data. Only literal hash lines and
+    # the two JSON arrays/objects used for the inputs are parsed.
+    sources = [a["check.py.txt"].decode(), b["verify.py.txt"].decode(),
+               c["replay.py.txt"].decode()]
+    keys = ["MANIFEST", "FILES", "RELEASE", "MATH", "EXCLUDED"]
+    pins = {}
+    for key in keys:
+        values = [captures("^" + key + " = '(" + HEX + ")'$", s, key) for s in sources]
+        need(len(set(values)) == 1, "library pin mismatch " + key)
+        pins[key] = values[0]
+    for name, key in [("excluded.json", "EXCLUDED"), ("math.json.gz", "MATH")]:
+        need(a[name] == b[name] and sha(a[name]) == pins[key], "linked " + name)
+    math = json.loads(gzip.decompress(a["math.json.gz"]))
+    excluded = json.loads(a["excluded.json"])
+    need(len(math) == len({row[0] for row in math}) == 9117, "Mathlib count")
+    need(all(re.fullmatch(r"[a-f0-9]{16}\.ltar", k) and re.fullmatch(HEX, h)
+             for k, h in math), "Mathlib digest list")
+    need(len(excluded) == len(set(excluded)) == 159, "exclusion list")
+    need(a["IbisPrime.lean.txt"] == b["IbisPrime.lean.txt"], "adapter differs")
+    for source in sources[:2]:
+        need("ADAPTER = '" + sha(a["IbisPrime.lean.txt"]) + "'" in source, "adapter pin")
+    for field, name in [("PROBE", "LocalProbe"), ("JOIN", "JointK357")]:
+        need(field + "='" + sha(b[name + ".lean.txt"]) + "'" in sources[1], field + " pin")
+    local = json.loads(b["pins-local.json"])
+    need(len(local) == 28 and sum(v["bytes"] for v in local.values()) == 53045544,
+         "local input table size")
+    for source in sources[1:]:
+        need(names_in_source(source) == sorted(local), "local module names")
+        need("LEAN_REV=b'" + REV + "'" in source, "Lean revision")
+    signed = "ChallengeK230SignedCertified"
+    need(local[signed + ".olean"]["source_sha256"] == sha(b[signed + ".lean.txt"]),
+         "signed source pin")
+    outputs = json.loads(b["proof-outputs.json"])
+    worker = sources[2]
+    joint = json.loads(captures(r"^JOINT_PINS = (\{[^{}]+\})$", worker, "joint pins"))
+    need(len(joint) == 4 and set(joint) == set(outputs) - {"LocalProbe.olean"},
+         "four joint objects")
+    need(joint == {n: outputs[n]["sha256"] for n in joint}, "joint object pins")
+    need(sum(outputs[n]["bytes"] for n in joint) == 1800144, "joint object byte counts")
+    need("REPLAY_ARGS = ['--joint']" in worker, "joint mode")
+    package = captures("^PACKAGE = '(" + HEX + ")'$", worker, "project archive pin")
+    checker = sha(c["K496Replay.lean.txt"])
+    need("CHECKER_SHA = '" + checker + "'" in worker, "checker source pin")
+    index = dict(joint)
+    index.update({"K496Replay.lean": checker, "replay.py": sha(c["replay.py.txt"]),
+                  "proof-only.zip": package, "excluded.json": pins["EXCLUDED"],
+                  "math.json.gz": pins["MATH"]})
+    need(c["inputs.json"] == canonical(index) and sha(c["inputs.json"]) == INDEX,
+         "nine joint input digests")
+    return pins, outputs, index
+
+
+def strip_time(line):
+    return re.sub(r"^ *[0-9]+s ", "", line)
+
+
+def check_older(a, b, pins, outputs, index):
+    # The K307 supervisor stopped. A separate supplementary run in
+    # the same environment produced the adapter output that K365 repeated.
+    primary = a["receipt.log"].decode()
+    supplement = a["assist.log"].decode()
+    joint = b["joint.log"].decode()
+    manifest, files = pins["MANIFEST"], pins["FILES"]
+    need(primary.endswith("worker status 137\n"), "original interrupted worker")
+    need(f"matched {manifest} closure {files} modules 149237 9117" in primary,
+         "original library identifiers")
+    need("verified Lean compiler " + pins["RELEASE"] in primary, "K307 compiler")
+    need(sha(a["check.py.txt"]) in a["assist.py.txt"].decode(), "supplement source link")
+    adapter = sha(a["IbisPrime.lean.txt"])
+    need(adapter + " " + manifest + " " + files in supplement, "supplement inputs")
+    need("verified compressed bytes 4830526177\n" in supplement, "supplement archives")
+    need("checking source IbisPrime.lean " + adapter in supplement, "adapter command")
+    lean = a["lean-output.txt"]
+    captured = lean[:42000] + b"\n...\n" + lean[-7000:]
+    need(len(lean) == 48870 and lean.isascii() and a["assist.log"].count(captured) == 1,
+         "adapter overlap recovery")
+    need(lean.count(b": warning:") == 152 and b"error:" not in lean, "adapter output")
+    expected = "depends on axioms: [propext, Classical.choice, Quot.sound]"
+    need(lean.endswith(("'IbisPrime.window' " + expected + "\n").encode()), "adapter axioms")
+    need(re.search(r"lean exit 0 peak KiB \d+ output bytes 48870\n", supplement) and
+         supplement.endswith("PASS adapter relative to verified binary digests. "
+                             "No upstream proof replay.\nsupplement exit 0\n"),
+         "supplement exit")
+    print("K307   First worker interrupted (137). Supplement accepted the adapter on compiled imports.")
+
+    # Pin the literal conclusion text separately from the checker type tests.
+    source = b["JointK357.lean.txt"].decode()
+    goal_hashes = ("726a54d3bef269ecb366cc895cc137304750b5cefc951301a38a0d80eb760ac1",
+                   "27d5084e1eb8c5c675555c01e25d80f003e6763ee9659f51536713d9d4573460",
+                   "0fbe090f1163bb71b39a1076caad45397dd8557c1613a06c3ce96403e0e2aa14")
+    for name, digest in zip(JOINT, goal_hashes):
+        statement = source.split("theorem " + name + " :")[1].split(":=")[0].strip()
+        need(sha(statement.encode()) == digest, "conclusion text " + name)
+    probes = ["LocalProbe", "IbisPrime", "JointK357"]
+    at = re.findall(r"^ *[0-9]+s checking (\S+) (" + HEX + ")$", joint, re.M)
+    need(at == [(n + ".lean", sha(b[n + ".lean.txt"])) for n in probes], "K365 sources")
+    records = re.findall(r"^ *[0-9]+s lean exit 0 elapsed [0-9.]+ child peak KiB \d+ "
+                         r"output bytes (\d+)\n(.*?)\n [ 0-9]+s OK ", joint, re.M | re.S)
+    need(len(records) == 3 and all(int(n) == len(t.encode()) for n, t in records),
+         "K365 three Lean outputs")
+    need(records[1][1].encode() == lean, "adapter output changed on recompilation")
+    for i, goals in [(0, LOCAL[:3]), (2, JOINT)]:
+        report = " ".join(records[i][1].split())
+        natural = ["HilbertPolya.weilCDResolvent: no forbidden dependencies (34568 constants checked)",
+                   "HilbertPolya.weilCDHamiltonian: no forbidden dependencies (33823 constants checked)"]
+        need(report == " ".join(natural + ["'" + NS + n + "' " + expected for n in goals]),
+             "K365 naturality and axiom reports")
+    observed = re.findall(r"^ *[0-9]+s OK (\S+) ([0-9]+) bytes (" + HEX + ")$", joint, re.M)
+    need(sorted(observed) == sorted((n, str(v["bytes"]), v["sha256"]) for n, v in outputs.items()),
+         "K365 five outputs")
+    need(joint.endswith("PASS joint theorem with compiled imports. Full external replay and "
+                        "release gates not checked.\njoint worker exit 0\n"), "K365 final line")
+
+    header = ["checked local proof inputs " + index["proof-only.zip"] + " 28 modules 53045544 bytes",
+              f"public source closure {manifest} {files} 149237 9117",
+              "verified Lean compiler " + pins["RELEASE"],
+              "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit " + REV + ", Release)"]
+    need([strip_time(l) for l in joint.splitlines()[1:5]] == header, "K365 input and compiler")
+    header[1:1] = ["checked joint proof %s %d bytes %s" % (n, outputs[n]["bytes"], index[n])
+                   for n in sorted(index) if ".olean" in n]
+    counts = [(int(n), int(z)) for n, z in re.findall(
+        r"^ *[0-9]+s verified and unpacked (\d+) bytes (\d+) free GiB \d+$", joint, re.M)]
+    expected = []
+    for _, count, size in LIBRARIES:
+        expected.extend(range(200, count, 3500))
+        expected.append(count)
+        need(counts[len(expected) - 1] == (count, size), "archive total")
+    need([n for n, _ in counts] == expected, "K365 restoration batches")
+    print("K365   Three joint conclusions, stock axiom reports and both naturality reports match.")
+    return header, counts
+
+
+def neutral_times(records):
+    return [re.sub(r"((?:import|closure)_ms=)[0-9]+", r"\g<1>*", line) for line in records]
+
+
+def previous_attempts(c, header):
+    attempts = []
+    for name in ["K461-restore.log", "K477-partial.log", "K491-partial.log"]:
+        records = lines(c[name], name)
+        need([strip_time(l) for l in records[1:9]] == header, name + " input header")
+        need(not any(l.startswith("K388_PASS") for l in records), name + " unexpected pass")
+        attempts.append(records)
+    early, partial, full = attempts
+    need("SIGSEGV" in early[-2] and early[-1] == "replay worker exit 1", "K461 stop")
+    need(partial[-1] == "K388 collecting 800000", "K477 stop")
+    prior = [l for l in full if l.startswith("K388")]
+    need(len(prior) == 19 and prior[-1].endswith("replaying 1491852 other declarations"),
+         "K491 stop")
+    need(neutral_times([l for l in partial if l.startswith("K388")]) ==
+         neutral_times(prior[:10]), "K477 and K491 collection mismatch")
+    print("Earlier K461, K477 and K491 records stop before a successful joint receipt.")
+    return prior
+
+
+class RecordStream:
+    """Read in order, rejecting missing, duplicated and out-of-order records."""
+
+    def __init__(self, records, label):
+        self.records = records
+        self.label = label
+        self.pos = 0
+
+    def next(self, description):
+        if self.pos == len(self.records):
+            raise Incomplete(self.label + " stops before " + description)
+        line = self.records[self.pos]
+        self.pos += 1
+        return line
+
+    def exact(self, expected):
+        need(self.next(expected) == expected, f"{self.label} line {self.pos}, expected {expected}")
+
+    def numbers(self, pattern, description):
+        match = re.fullmatch(pattern, self.next(description), re.ASCII)
+        need(match, f"{self.label} line {self.pos}, expected {description}")
+        need(all(v == "0" or not v.startswith("0") for v in match.groups()),
+             f"{self.label} line {self.pos}, noncanonical number")
+        return tuple(map(int, match.groups()))
+
+    def finish(self):
+        need(self.pos == len(self.records), self.label + " has unexpected trailing records")
+
+
+def verify_checker(raw, previous=None):
+    joint = previous is not None
+    module = "JointK357" if joint else "ChallengeK230Assembly"
+    names = [NS + name for name in (JOINT if joint else LOCAL)]
+    modules = 160809 if joint else 11570
+    stats = (1491858, 1260504, 8027, 8404, 979) if joint else (65714, 51382, 1071, 1172, 217)
+    total, entries = stats[0], stats[0] - 6
+    records = lines(raw, module)
+    need(b"K388_FAIL" not in raw and b"error:" not in raw.lower(), "checker error message")
+    need(len(raw) < 4 * 1024**2 and len(records) < 5000, "oversize checker log")
+    r = RecordStream(records, module)
+    r.exact("K388 begin module=" + module + " targets=#[" + ", ".join(names) + "]")
+    imp, = r.numbers(fr"K388 modules={modules} import_ms=(\d+)", "module count")
+    for n in range(100000, total + 1, 100000):
+        r.exact("K388 collecting " + str(n))
+    r.exact(FORM.format(*stats) + AXIOMS)
+    closure, = r.numbers(r"K388 closure_ms=(\d+) open_target=false partial=0 unsafe=0",
+                         "closure safeguards")
+    r.exact(f"K388 equality and quotient checked, replaying {entries} other declarations")
+    if joint:
+        need(neutral_times(previous) == neutral_times(records[:r.pos]), "K491 prefix mismatch")
+    r.exact(f"K496 plan entries={entries} modules={modules} target=768")
+
+    done, batch, elapsed = 0, 0, 0
+    root_seen = False
+    distinct = set()
+    previous_label = None
+    while done < entries:
+        batch += 1
+        begin = r.next("batch " + str(batch))
+        match = re.fullmatch(fr"K496 begin batch={batch} prev={done} size=([1-9][0-9]{{0,6}}) "
+                             r"first=(.{1,160}) last=(.{1,160})", begin)
+        need(match and all(s == s.strip() and s.isprintable() for s in match.groups()[1:]),
+             f"bad batch {batch} at offset {done}")
+        size, first, last = int(match[1]), match[2], match[3]
+        done += size
+        need(done <= entries and (size >= 768 or done == entries),
+             "impossible size for batch " + str(batch))
+        # Names identify the first and last seeds, truncated to 160 characters.
+        # Each root module contributes fresh declarations after its imports.
+        need(size != 1 or first == last, "distinct seeds for one entry")
+        for label in (first, last):
+            need(re.fullmatch(r"[\w.'?!]+", label), "unknown module name format")
+            need(not root_seen or label == module, "seed follows final root module")
+            root_seen = label == module
+            # Each import gets one position. Distinct long names can
+            # have the same 160-character printed prefix.
+            if len(label) < 160:
+                need(label == previous_label or label not in distinct, "revisited seed module")
+                distinct.add(label)
+            previous_label = label
+        need(done != entries or last == module, "wrong final seed module")
+        ms, = r.numbers(fr"K496 verified batch={batch} done={done} total={entries} ms=(\d+)",
+                        "verified batch " + str(batch))
+        elapsed += ms
+
+    r.exact(f"K496 schedule complete batches={batch} entries={entries}")
+    replay, = r.numbers(r"K388 replay_ms=(\d+)", "replay timing")
+    for i in ([2, 0, 1] if joint else [2]):
+        r.exact("K388 type verified " + names[i])
+    r.exact("K388 negative type check rejected")
+    post, wall = r.numbers(
+        f"K388_PASS module={module} roots={len(names)} checked={total} "
+        r"axioms=3 missing=0 modified=0 open_target=false post_ms=(\d+) total_ms=(\d+)",
+        "terminal checker record")
+    r.finish()
+    need(min(imp, closure, replay) > 0 and elapsed <= replay and
+         wall == imp + closure + replay + post, "inconsistent checker timing")
+    return batch, wall
+
+
+def sample(item):
+    # Parse only the fixed key/value format emitted by the monitor.
+    left = "kernel check in progress {"
+    need(item.startswith(left) and item.endswith("}") and len(item) <= 540,
+         "unknown worker status")
+    text = item[len(left):-1]
+    if not text:   # The sampler can return {} as the process disappears.
+        return None
+    values = {}
+    for field in text.split(", "):
+        found = re.fullmatch(
+            r"'(VmRSS|VmPeak|VmHWM|RssAnon|RssFile|VmSwap)': '([0-9]+) kB'"
+            r"|'(Threads)': '([0-9]+)'|'(cpu_seconds|last_output_bytes)': ([0-9]+)", field)
+        need(found, "malformed worker measurement")
+        key, number = [s for s in found.groups() if s is not None]
+        need(key not in values, "duplicate worker measurement")
+        need(number == "0" or not number.startswith("0"), "noncanonical worker number")
+        values[key] = int(number)
+    need(list(values)[-2:] == ["cpu_seconds", "last_output_bytes"], "wrong worker counters")
+    return values["cpu_seconds"], values["last_output_bytes"]
+
+
+def check_timeouts(times, seconds, collected):
+    # The first tick is the command. Each later tick records a timeout.
+    # The launcher reserves 600 s and subtracts floor(setup). The
+    # worker reserves 30 more. An abbreviated wait thus ends no earlier
+    # than 72,000 - 600 - 30 seconds after launch, including setup.
+    deadline = 72000 - 600 - 30
+    need(all(t < deadline for t in times[1:-1]), "nonfinal timeout past worker limit")
+    count = len(times) - 1
+    full = max(0, count - 1) if collected + 5 >= deadline else count
+    need(all(times[j + 1] - times[j] >= 29 for j in range(full)), "early timeout")
+    need(seconds + 0.1 >= 30 * full, "worker wall shorter than its timeout reports")
+
+
+def check_worker(raw, checker, batch, wall, header, counts, index, collected):
+    # A monitor line can land between two fragments of a checker line.
+    # Retain its precise byte offset and compare the reassembled stream.
+    need(len(raw) <= 6 * 1024**2, "oversize worker transfer")
+    records = lines(raw, "replay.log")
+    ticks, body, offsets = {}, [], {}
+    last_tick = 0
+    part = ""
+    progress = re.compile(r"([ 0-9]{5}s kernel check in progress \{[^{}\n]{0,540}\})$")
+    for line in records:
+        need(len(line) <= 2400, "oversize worker record")
+        status = progress.search(line)
+        if status:
+            part += line[:status.start()]
+            need(len(part) <= 1024, "oversize checker fragment")
+            line = status[1]
+            offsets[len(body)] = len(part.encode())
+        elif part:
+            line = part + line
+            part = ""
+        timed = re.fullmatch(r"( *[0-9]{1,5})s (.+)", line)
+        if timed:
+            seconds, message = int(timed[1]), timed[2]
+            need(timed[1] == f"{seconds:5d}" and seconds <= 72000, "bad worker timestamp")
+            need(seconds >= last_tick, "time moved backwards")
+            ticks[len(body)] = last_tick = seconds
+            body.append(message)
+        else:
+            need(line.startswith(("K388 ", "K388_", "K496 ")), "unexpected worker output")
+            body.append(line)
+    need(not part, "trailing checker fragment")
+    r = RecordStream(body, "replay.log")
+    r.exact("free GiB 511 map limit 2147483647")
+    for line in header:
+        r.exact(line)
+    r.exact("serial leantar, 256-item segments, stack 268435456 worker stack 134217728")
+    offset = 0
+    for source, end, volume in LIBRARIES:
+        start = 1
+        while start <= end:
+            count, size = counts[offset]
+            r.exact(f"serial restore {source} {start} through {count}")
+            r.numbers(fr"verified and unpacked {count} bytes {size} free GiB (\d+)", "archive sizes")
+            start = count + 1
+            offset += 1
+        r.exact("verified compressed bytes " + str(volume))
+    need(offset == len(counts) == 48, "restoration coverage")
+    r.exact("command ['lean', '-j4', '--tstack=400000', '-DautoImplicit=false', "
+            "'-DrelaxedAutoImplicit=false', '--run', 'K496Replay.lean', '--joint'] "
+            "checker sha256 " + index["K496Replay.lean"])
+    need(r.pos - 1 in ticks, "untimed checker command")
+    command = ticks[r.pos - 1]
+    lean = []
+    prior = cpu = embedded = 0
+    times = [command]
+    while r.pos < len(records) and not body[r.pos].startswith("checker exit "):
+        pos = r.pos
+        item = r.next("worker output")
+        if pos not in offsets:
+            need(pos not in ticks, "unexpected timed record")
+            lean.append(item)
+            embedded += len(item.encode()) + 1
+        else:
+            times.append(ticks[pos])
+            # Each sample precedes a read to EOF. That read must have
+            # covered the reported bytes by the next sample, even {}.
+            emitted = embedded + offsets[pos]
+            need(prior <= emitted, "missing bytes between samples")
+            observed = sample(item)
+            if observed is not None:
+                seconds, n = observed
+                need(cpu <= seconds and emitted <= n <= len(checker),
+                     "inconsistent status counters")
+                cpu, prior = seconds, n
+    need(("\n".join(lean) + "\n").encode() == checker, "embedded checker text differs")
+    exit_line = r.next("checker exit")
+    duration = re.fullmatch(
+        r"checker exit 0 wall ([1-9][0-9]{0,4}\.[0-9]) child peak KiB [1-9][0-9]* log bytes "
+        + str(len(checker)) + " log sha256 " + sha(checker), exit_line)
+    need(duration, "checker exit, size or digest mismatch")
+    seconds = float(duration[1])
+    check_timeouts(times, seconds, collected)
+    need(r.pos - 1 in ticks, "untimed checker exit")
+    stop = ticks[r.pos - 1]
+    # Supervisor ticks are floored, its wall time rounded to 0.1 s.
+    # Stalls outside that measurement may increase the tick difference.
+    need(wall <= 1000 * seconds + 100 and seconds <= stop - command + 1.1,
+         "worker and kernel times disagree")
+    r.exact(f"confirmed ordered schedule {batch} verified batches")
+    r.exact("confirmed empty-kernel replay receipt 1491858 declarations; 160809 imported modules")
+    r.exact("PASS joint proof dependency replay. No release or milestone decision.")
+    r.finish()
+    need(sha(raw[:PREFIX_LEN]) == PREFIX_SHA, "joint transcript differs from the live snapshot")
+    return seconds, last_tick
+
+
+def check(directory):
+    root = Path(directory)
+    if root.name == "K496":
+        root = root.parent
+    need(root.is_dir() and not root.is_symlink(), "invalid verification directory")
+    a, b, c = (folder(root, label) for label in ("K307", "K365", "K496"))
+    pins, outputs, index = pinned_inputs(a, b, c)
+    print("The sealed 28-entry table matches the worker module names.")
+    print("Four joint object digests and the nine-input index agree.")
+    header, counts = check_older(a, b, pins, outputs, index)
+    prior = previous_attempts(c, header)
+
+    batches, wall = verify_checker(c["K496-local.log"])
+    need((batches, wall) == (86, 124511), "local trial totals")
+    print("Local  65,714 declarations, 86 batches. Only the conditional roots were checked here.")
+
+    if "closed.txt" in c:
+        match = re.fullmatch(rb"((?:0|[1-9][0-9]{0,11})\.[0-9])\nbox exit (0|-?[1-9][0-9]{0,5})\n",
+                             c["closed.txt"])
+        need(match and float(match[1]) > 0, "malformed closure record")
+        elapsed = float(match[1])
+        if int(match[2]) != 0:
+            raise Interrupted("joint sandbox exit " + match[2].decode())
+    if "K497_END.txt" in c:
+        end = re.fullmatch(rb"K497_END " + INDEX.encode() + rb" (0|-?[1-9][0-9]{0,5})\n",
+                           c["K497_END.txt"])
+        need(end, "wrong terminal index or format")
+        if end[1] != b"0":
+            raise Interrupted("nonzero terminal worker status " + end[1].decode())
+    for name in ["checker.log", "replay.log"]:
+        if name in c and re.search(rb"(?m)^(?:K388_FAIL|.*checker exit (?!0 )-?\d+ |Traceback )", c[name]):
+            raise Interrupted("failure recorded in " + name)
+    missing = sorted(OUTCOME - set(c))
+    if missing:
+        raise Incomplete("missing " + ", ".join("K496/" + n for n in missing))
+
+    checker, worker = c["checker.log"], c["replay.log"]
+    batches, wall = verify_checker(checker, previous=prior)
+    seconds, last_tick = check_worker(worker, checker, batches, wall, header, counts, index, elapsed)
+    # Host elapsed time includes setup and the wait for collection.
+    # Allow five seconds of clock skew. A late poll has no upper bound.
+    need(elapsed + 5 >= last_tick, "collector elapsed time shorter than worker log")
+    print("Checker SHA-256", sha(checker))
+    print("Worker  SHA-256", sha(worker))
+    print(f"Joint  1,491,852 scheduled in {batches:,} batches plus six initial declarations.")
+    print(f"       All three type tests and the negative check recorded. Worker wall {seconds:.1f} s.")
+    print("CONSISTENT JOINT RECEIPT. The checker reports that it excluded the open declaration.")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("directory", type=Path, nargs="?", default=Path(__file__).absolute().parent)
+    try:
+        args = parser.parse_args()
+    except SystemExit:
+        return 64
+    print("Offline record check only. This does not run Lean or certify a theorem.")
+    try:
+        return check(args.directory.absolute())
+    except Interrupted as exc:
+        print("INTERRUPTED. No successful joint receipt verified.", exc)
+        return 3
+    except Incomplete as exc:
+        print("INCOMPLETE. No successful joint receipt verified.", exc)
+        return 2
+    except (Invalid, OSError, ValueError, TypeError, LookupError, OverflowError) as exc:
+        print("INVALID. No successful joint receipt verified.", exc)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

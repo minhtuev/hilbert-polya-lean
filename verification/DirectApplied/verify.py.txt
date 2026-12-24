@@ -1,0 +1,234 @@
+"""K1475 one-file application of recorded K365, K1210 and K1466 objects with K1482. Run only inside the designated disposable Linux sandbox."""
+import os, sys, json, hashlib, time, re, gzip, concurrent.futures, http.client
+import subprocess, shutil, resource, ssl, threading, random
+from pathlib import Path
+ADAPTER = 'fb4f4280eed4c0359ca5fcda3b5291cefef1c629c885b97a9aaaa50addf31f36'
+EXCLUDED = '520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd'
+MATH = '601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc'
+MANIFEST = '0289e5c3d13cebb1dc45eda64ad73571dcf94fbb5a2b5b1799bd22b8825f4d0a'
+FILES = '770ee72dff5fa19bd0a230f403b7347b16eb580a783ed4509ca25e8c1b3defd9'
+RELEASE = '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb'
+RH = 'rh-cache.taucetiproject.org'
+ML = 'cache.mathlib.org'
+HERE = Path(__file__).resolve().parent
+T0 = time.monotonic()
+def log(*a):
+    print('%5ds' % (time.monotonic() - T0), *a, flush=True)
+def need(c, msg):
+    if not c:
+        raise RuntimeError(msg)
+def check_bytes(buf, sha):
+    need(hashlib.sha256(buf).hexdigest()==sha, 'checksum mismatch for '+sha)
+    return buf
+def items(manifest):
+    source = check_bytes((HERE/'IbisPrime.lean').read_bytes(), ADAPTER)
+    ignore = set(json.loads(check_bytes((HERE/'excluded.json').read_bytes(), EXCLUDED)))
+    ml = json.loads(gzip.decompress(check_bytes((HERE/'math.json.gz').read_bytes(), MATH)))
+    lines = gzip.decompress(check_bytes(manifest, MANIFEST)).splitlines()
+    head = json.loads(lines[0])
+    need(len(lines)==149397 and head['toolchain']=='leanprover/lean4:v4.36.0' and
+         head['source_tree']=='612386007adebbfa6651fdca9b1ab8f560ab2722','metadata mismatch')
+    rows = [row for row in map(json.loads,lines[1:]) if row[0] not in ignore]
+    files = ''.join(sorted('src/'+r[0].replace('.','/')+'.lean\n' for r in rows))
+    check_bytes(files.encode(),FILES)
+    need(len(rows)==149237 and len(ml)==9117,'wrong closure size')
+    return source, ml, rows
+
+def tool():
+    asset='https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst'
+    subprocess.run(['curl','-fsSL','--retry','2','--connect-timeout','15','--max-time','215',
+                    '--proto','=https','--proto-redir','=https','-o','lean.tar.zst',asset],
+                   check=True,timeout=280)
+    with open('lean.tar.zst','rb') as f:
+        need(hashlib.file_digest(f,'sha256').hexdigest()==RELEASE,'compiler digest mismatch')
+    Path('tool').mkdir()
+    subprocess.run(['tar','--zstd','-xf','lean.tar.zst','--strip-components=1','-C','tool'],
+                   check=True,timeout=240)
+    log('verified Lean compiler',RELEASE)
+    os.environ.update(HOME='/tmp',PATH='/tmp/.elan/bin:'+str(Path('tool/bin').resolve())+
+                     ':/usr/local/bin:/usr/bin:/bin',LEAN_NUM_THREADS='4',RUST_MIN_STACK='8388608')
+    version=subprocess.check_output(['lean','--version'],text=True).strip()
+    need(LEAN_REV.decode() in version and '4.36.0' in version,version)
+    log(version)
+
+tls=threading.local()
+ctx=ssl.create_default_context()
+def fetch(host,path,sha,cap):
+    for retry in range(5):
+        conn=getattr(tls,'conn',None)
+        if not conn or conn.host!=host:
+            if conn: conn.close()
+            conn=tls.conn=http.client.HTTPSConnection(host,context=ctx,timeout=45)
+        try:
+            conn.request('GET',path,headers={'User-Agent':'Lean-public-cache-verification/1.0'})
+            resp=conn.getresponse()
+            if resp.status in (408,425,429,500,502,503,504):
+                raise OSError('HTTP '+str(resp.status))
+            need(resp.status==200, 'HTTP %d %s%s'%(resp.status,host,path))
+            body=resp.read(cap+1)
+            need(len(body)<=cap and not resp.length,'unexpected size '+path)
+            return check_bytes(body,sha)
+        except (http.client.HTTPException,OSError):
+            conn.close()
+            tls.conn=None
+            if retry==4: raise
+            time.sleep((2**retry)*(3+random.random()))
+
+def restore(ml,rows):
+    cache=Path('archives')
+    cache.mkdir(exist_ok=True)
+    lib=Path('rh/lib/lean')
+    ir=Path('rh/ir')
+    def job(spec):
+        host,path,sha,fn=spec
+        data=fetch(host,path,sha,64*1024**2)
+        fn.write_bytes(data)
+        return len(data)
+    def seq():
+        for fn,sha in ml:
+            need(bool(re.fullmatch('[0-9a-f]{16}[.]ltar',fn)), 'invalid mathlib key')
+            path=cache/('ml-'+fn)
+            yield (ML,'/mathlib4/f/'+fn,sha,path),str(path)
+        for module,dep,fn,sha in rows:
+            need(bool(re.fullmatch('[0-9a-f]{16}[.]ltar',fn)), 'invalid artifact key')
+            rel=Path(*module.split('.')).parent
+            need(not rel.is_absolute() and '..' not in rel.parts, 'invalid module path')
+            bases=[lib/rel,ir/rel]
+            for d in bases: d.mkdir(parents=True,exist_ok=True)
+            path=cache/fn
+            url='/artifacts/leanprover-community/riemann-hypothesis/'+fn[:-5]+'.art'
+            yield (RH,url,sha,path),dict(file=str(path),hash=dep,base=list(map(str,bases)))
+    total=n=0
+    jobs=[]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=40) as pool:
+        def unpack():
+            nonlocal total,n
+            pending=[pool.submit(job,a) for a,_ in jobs]
+            try:
+                for f in concurrent.futures.as_completed(pending):
+                    total+=f.result()
+            except BaseException:
+                for f in pending: f.cancel()
+                raise
+            subprocess.run(['leantar','--jobs','6','-f','-x','-j','-'],
+                input=json.dumps([b for _,b in jobs]),text=True,check=True,timeout=180)
+            n+=len(jobs)
+            log('verified and unpacked',n,'bytes',total,'free GiB',shutil.disk_usage('.').free>>30)
+        for spec,record in seq():
+            jobs.append((spec,record))
+            if len(jobs)>=3500 or n==0 and len(jobs)==200:
+                unpack()
+                jobs=[]
+        if jobs: unpack()
+    log('verified compressed bytes',total)
+    for name,*_ in rows:
+        need((lib/Path(*name.split('.')).with_suffix('.olean')).is_file(),'missing '+name)
+    paths=[lib,Path('.lake/build/lib/lean')]+sorted(Path('.lake/packages').glob('*/.lake/build/lib/lean'))
+    need(len(paths)==9,'dependency lib count '+str(len(paths)))
+    Path('path.txt').write_text(':'.join(str(p.resolve()) for p in paths))
+
+
+import io,zipfile
+LEAN_REV=b'611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
+JOINT='fef35ab004d97f9371abbec26e8b120c497d3cf4975a0fe4fdf741f4fb2abb46'
+ARCHIVE='55a0131883f20e66e553ca9ae8b84d19fc545a90288a1615f95dc554f77f9f7f'
+MANIFEST_LOCAL='6f7ae10e58ce2daef2668819cd38fa29cf150851ff5d07b4d5ab3882050c8a48'
+FINAL_TARGETS=['HilbertPolya.K1070.Direct.'+n for n in ('compact_from_projected','witness_from_projected')]
+def unpack_proof(path,sha,dest):
+    need(sha==ARCHIVE and path.stat().st_size<64*1024**2,'unexpected proof package')
+    index=json.loads(check_bytes((HERE/'objects.json').read_bytes(),MANIFEST_LOCAL))
+    need(index['archive_sha256']==sha and index['source_sha256']==JOINT,'pins differ')
+    need(index['lean_commit']==LEAN_REV.decode() and path.stat().st_size==index['archive_bytes'],'inputs differ')
+    files=index['objects']
+    raw=check_bytes(path.read_bytes(),sha)
+    total=0
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        need(z.namelist()==sorted(files) and len(files)==55,'unexpected modules')
+        for n,entry in sorted(files.items()):
+            need(re.fullmatch(r'(HilbertPolya/)?[A-Za-z0-9_]+\.olean(?:\.server|\.private)?',n),'name')
+            info=z.getinfo(n)
+            need(100<info.file_size<24*1024**2 and info.file_size==entry['bytes'],'size '+n)
+            buf=check_bytes(z.read(n),entry['sha256'])
+            need(buf[:13]==b'olean\x02\x014.36.0' and buf[40:80]==LEAN_REV,'version '+n)
+            out=dest/n
+            out.parent.mkdir(parents=True,exist_ok=True)
+            with out.open('xb') as f:f.write(buf)
+            total+=len(buf)
+        need(total==76893776,'total proof size')
+    log('checked proof inputs',sha,MANIFEST_LOCAL,len(files),'files',total,'bytes')
+def check_results(output,targets,naturality):
+    # The command must actually have printed each axiom set and the compact operator check.
+    need(not re.search(r'\bsorry(?:Ax)?\b|\berror[:(]|\b(?:native_decide|ofReduceBool)\b',output),'unexpected checker output')
+    for full in targets:
+        nm=full.split('.')[-1]
+        matches=re.findall(r"'(?:"+re.escape(full)+'|'+re.escape(nm)+r")'\s+depends on axioms:\s*\[([^\]]*)\]",output)
+        exact_none=re.findall(r"'(?:"+re.escape(full)+'|'+re.escape(nm)+r")'\s+does not depend on any axioms",output)
+        need(len(matches)+len(exact_none)==1,'missing or duplicated axiom report for '+full)
+        axs={a.strip() for a in matches[0].split(',') if a.strip()} if matches else set()
+        need(axs=={'propext','Classical.choice','Quot.sound'},'unapproved axiom '+full)
+    if naturality:
+        for n in ('k212Operator',):
+            checks=re.findall(r'HilbertPolya\.K212\.'+n+r': no forbidden dependencies \(([1-9][0-9]*) constants checked\)',output)
+            need(len(checks)==1,'missing or duplicate naturality '+n)
+            need(checks[0]=='34589','changed naturality closure '+n)
+        expected=[
+          "K1474 exact target type passed",
+          "K1474 HilbertPolya.K230.compact_from_arithmetic exact application of HilbertPolya.K230.exists_hilbertPolyaCompact_of_primeSumEstimate to K230.projected_estimate passed",
+          "K1474 HilbertPolya.K1070.Direct.compact_from_projected exact application of HilbertPolya.K1070.Direct.compact_statement to K230.projected_estimate passed",
+          "K1474 HilbertPolya.K1070.Direct.witness_from_projected exact application of HilbertPolya.K1070.Direct.witnessed to K230.projected_estimate passed",
+          "K1482 earlier conditional witness control passed",
+          "K1482 direct applied union with arithmetic passed"
+        ]
+        for line in expected:
+            need(output.splitlines().count(line)==1,'missing or repeated '+line)
+        routes=re.findall(r"^K1482 old=(true|false) visited=(\d+) unresolved=(\d+) nonstandard=(\d+) CD=(\d+) sample=\[([^\n]*)",output,re.M)
+        need(len(routes)==2 and output.count('K1482 old=')==2,'dependency reports')
+        need(routes[0][:5]==('true','66694','0','0','32') and bool(routes[0][5].rstrip('] ')),'earlier detection control')
+        # Screening floor only. K496 had different roots, so its exact count is not expected here.
+        need(routes[1][0]=='false' and routes[1][2:]==('0','0','0',']') and int(routes[1][1])>=1400000,'full direct applied reachability')
+def run(src,sha,targets,paths,naturality=False):
+    code=Path(src).read_bytes()
+    check_bytes(code,sha)
+    env={'HOME':'/tmp','LEAN_PATH':':'.join([*(str(p.resolve()) for p in paths),Path('path.txt').read_text()]),
+        'PATH':os.environ['PATH'],'LEAN_NUM_THREADS':'4','RUST_MIN_STACK':'8388608','LANG':'C.UTF-8'}
+    args=['lean','-j4','--tstack=400000','-DmaxSynthPendingDepth=3',
+          '-DautoImplicit=false','-DrelaxedAutoImplicit=false','-o',src[:-5]+'.olean',src]
+    log('checking',src,sha)
+    started=time.monotonic()
+    p=subprocess.run(args,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=2100)
+    output=p.stdout.decode('utf-8','replace')
+    log('lean exit',p.returncode,'elapsed',round(time.monotonic()-started,1),'child peak KiB',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,'output bytes',len(p.stdout))
+    if len(output)<=180000: print(output,flush=True)
+    else: print(output[:110000]+'\n[truncated]\n'+output[-65000:],flush=True)
+    need(p.returncode==0,'Lean failed on '+src)
+    check_results(output,targets,naturality)
+    out=Path(src[:-5]+'.olean')
+    need(out.is_file() and out.stat().st_size>100,'missing proof object')
+    for artifact in (out,Path(str(out)+'.server'),Path(str(out)+'.private')):
+        if artifact.is_file():
+            need(not artifact.is_symlink() and artifact.stat().st_size<=64*1024**2,'unexpected proof output')
+            log('OK',artifact.name,artifact.stat().st_size,'bytes',hashlib.sha256(artifact.read_bytes()).hexdigest())
+def main(proof_sha):
+    need(sys.platform=='linux','isolated Linux only')
+    Path('/tmp/k1475').mkdir()
+    os.chdir('/tmp/k1475')
+    maps=Path('/proc/sys/vm/max_map_count')
+    log('free GiB',shutil.disk_usage('.').free>>30,'map limit',maps.read_text().strip() if maps.exists() else 'unknown')
+    need(shutil.disk_usage('.').free>=190*1024**3,'storage')
+    if maps.exists(): need(int(maps.read_text())>=1048576,'not enough maps')
+    soft,hard=resource.getrlimit(resource.RLIMIT_NOFILE)
+    if soft<65536: resource.setrlimit(resource.RLIMIT_NOFILE,(min(hard,65536),hard))
+    local=Path('local')
+    unpack_proof(HERE/'proof-only.zip',proof_sha,local)
+    Path('K1070DirectJoint.lean').write_bytes(check_bytes((HERE/'K1070DirectJoint.lean').read_bytes(),JOINT))
+    buf=fetch(RH,'/ci/module-manifests/'+MANIFEST+'.jsonl.gz',MANIFEST,16*1024**2)
+    _,ml,rows=items(buf)
+    log('public source closure',MANIFEST,FILES,len(rows),len(ml))
+    tool()
+    restore(ml,[])
+    restore([],rows)
+    run('K1070DirectJoint.lean',JOINT,FINAL_TARGETS,[local],True)
+    log('PASS direct compact application and dependency checks with compiled imports. Full replay and release gates not checked.')
+if __name__=='__main__':
+    if len(sys.argv)!=2 or sys.argv[1]!=ARCHIVE: raise SystemExit('designated K1475 check only')
+    main(sys.argv[1])

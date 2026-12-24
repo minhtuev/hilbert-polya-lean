@@ -1,0 +1,81 @@
+"""One-use runner for K1510 (Solution.lean via the CD-free direct route) (Kestrel, author-approved remote Lean slot, <= USD 50). Adapted from K365's launch.py."""
+import hashlib, os, sys, re, time, json
+from pathlib import Path
+import modal
+here = Path(__file__).resolve().parent
+fixed = {
+    "IbisPrime.lean": "fb4f4280eed4c0359ca5fcda3b5291cefef1c629c885b97a9aaaa50addf31f36",
+    "excluded.json": "520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd",
+    "math.json.gz": "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc",
+    "verify.py": "083a3492feb68fd9368528450ae7f1dcc93cd4a5ff410976d30dc532f76ad2fc",
+    "K1070DirectJoint.lean": "fef35ab004d97f9371abbec26e8b120c497d3cf4975a0fe4fdf741f4fb2abb46",
+    "Solution.lean": "b0ea158ce5fc23ed876f4cdc6bb319094ab5497aab3ae44e44c5764af8d94e93",
+    "objects.json": "6f7ae10e58ce2daef2668819cd38fa29cf150851ff5d07b4d5ab3882050c8a48",
+    "proof-only.zip": "55a0131883f20e66e553ca9ae8b84d19fc545a90288a1615f95dc554f77f9f7f",
+}
+def require(c, why):
+    if not c:
+        raise SystemExit(why)
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+def read(name, digest):
+    p = here / name
+    require(p.is_file() and not p.is_symlink() and p.stat().st_size <= 64 * 1024**2, name + " bad file")
+    b = p.read_bytes()
+    require(sha(b) == digest, "hash mismatch " + name)
+    return b
+def run():
+    inputs = {}
+    for n, h in fixed.items():
+        inputs[n] = read(n, h)
+    print("Eight pinned inputs OK (K1510).")
+    if sys.argv[1:] != ["--one-launch"]:
+        print("Preflight only, no job.")
+        return
+    start = time.time()
+    with (here / "started.txt").open("x") as f:
+        print(start, file=f)
+    app = modal.App.lookup("hp-k1510-solution-direct-check", create_if_missing=True)
+    im = modal.Image.debian_slim(python_version="3.12").apt_install("ca-certificates", "curl", "tar", "zstd")
+    box = modal.Sandbox.create("/bin/sleep", "3600", image=im, app=app,
+                               cpu=(8.0, 8.0), memory=(131072, 196608), timeout=3600)
+    try:
+        with (here / "started.txt").open("a") as f:
+            print(box.object_id, file=f)
+        print("K1510 live, 3600 s hard cap, 8 cores, 128 GiB request, 192 GiB limit.", flush=True)
+        for n, b in inputs.items():
+            box.filesystem.write_bytes(b, "/input/" + n)
+        verify = ('import sys,json,hashlib,pathlib; d=json.loads(sys.argv[1]); '
+                  'sys.exit(0 if all(hashlib.sha256((pathlib.Path("/input")/n).read_bytes()).hexdigest()==h for n,h in d.items()) else 2)')
+        p0 = box.exec("python3", "-B", "-c", verify, json.dumps(fixed), timeout=60)
+        require(p0.wait() == 0, "remote hash mismatch")
+        proc = box.exec("/bin/bash", "-c", 'exec python3 -B -u /input/verify.py "$1" 2>&1', "verify",
+                        fixed["proof-only.zip"], timeout=3450)
+        with (here / "joint.log").open("x") as f:
+            for line in proc.stdout:
+                print(line, end="", flush=True)
+                f.write(line)
+                f.flush()
+            status = proc.wait()
+            print("joint worker exit", status, file=f, flush=True)
+        print("joint worker exit", status, flush=True)
+        if status == 0:
+            log = (here / "joint.log").read_text()
+            require("PASS direct compact application and dependency checks with compiled imports." in log and "PASS Solution.exists_hilbertPolyaCompact (direct)" in log and log.count("HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)") == 2, "missing result")
+            m = re.search(r"\bOK Solution\.olean (\d+) bytes ([0-9a-f]{64})", log)
+            require(m is not None, "missing output metadata")
+            result = box.filesystem.read_bytes("/tmp/k1510/Solution.olean")
+            require(len(result) == int(m[1]) and sha(result) == m[2], "output digest mismatch")
+            with (here / "Solution.olean.bin").open("xb") as f:
+                f.write(result)
+            print("verified local copy Solution.olean", m[2], flush=True)
+        else:
+            raise SystemExit(status)
+    finally:
+        box.terminate()
+        elapsed = time.time() - start
+        print("sandbox terminated after", round(elapsed, 1), "seconds", flush=True)
+        with (here / "closed.txt").open("x") as f:
+            print(round(elapsed, 1), file=f)
+if __name__ == "__main__":
+    run()

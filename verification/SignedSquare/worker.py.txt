@@ -1,0 +1,375 @@
+"""Bounded Modal CPU-only worker for revised JacobiSigned.lean (d780a3f8, hp-signed-square-jz85rsm9, 51 oleans + 1 source).
+Run ONLY inside the designated disposable Linux sandbox.
+"""
+import concurrent.futures
+import gzip
+import hashlib
+import http.client
+import io
+import json
+import os
+import random
+import re
+import resource
+import ssl
+import subprocess
+import sys
+import threading
+import time
+import zipfile
+from pathlib import Path
+
+PINS_SHA = "c7905a99528dcb8d55cab717627145d1847c7ac4697c469b23c1d2942cf77d31"
+ARCHIVE_SHA = "3ed12249df9bfc5bb03cf55d8c24012fdfd63bd8963297efda855888094f90ca"
+INPUTS_SHA = "49b163db09c4d6c651d83694e6e93d083dce7922e5dd73c86c38dcdc8543d47e"
+MATH_SHA = "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc"
+RELEASE_SHA = "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+LEAN_REV = b"611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9"
+ML_HOST = "cache.mathlib.org"
+EXPECTED_UNCOMPRESSED = 75154393
+
+HERE = Path(__file__).resolve().parent
+T0 = time.monotonic()
+
+
+def log(*args):
+    print("%5ds" % (time.monotonic() - T0), *args, flush=True)
+
+
+def need(cond, msg):
+    if not cond:
+        raise RuntimeError(msg)
+
+
+def sha256_bytes(buf: bytes) -> str:
+    return hashlib.sha256(buf).hexdigest()
+
+
+def check_bytes(buf: bytes, expected_sha: str) -> bytes:
+    got = sha256_bytes(buf)
+    need(got == expected_sha, f"checksum mismatch: expected {expected_sha}, got {got}")
+    return buf
+
+
+def install_lean():
+    asset = "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst"
+    subprocess.run(
+        [
+            "curl", "-fsSL", "--retry", "2", "--connect-timeout", "15", "--max-time", "215",
+            "--proto", "=https", "--proto-redir", "=https", "-o", "lean.tar.zst", asset,
+        ],
+        check=True,
+        timeout=260,
+    )
+    with open("lean.tar.zst", "rb") as f:
+        got = hashlib.file_digest(f, "sha256").hexdigest()
+        need(got == RELEASE_SHA, f"compiler digest mismatch: {got}")
+    Path("tool").mkdir()
+    subprocess.run(
+        ["tar", "--zstd", "-xf", "lean.tar.zst", "--strip-components=1", "-C", "tool"],
+        check=True,
+        timeout=240,
+    )
+    os.environ.update(
+        HOME="/tmp",
+        PATH=str(Path("tool/bin").resolve()) + ":/usr/local/bin:/usr/bin:/bin",
+        LEAN_NUM_THREADS="1",
+        RUST_MIN_STACK="8388608",
+        LANG="C.UTF-8",
+    )
+    version = subprocess.check_output(["lean", "--version"], text=True).strip()
+    need(LEAN_REV.decode() in version and "4.36.0" in version, f"bad lean version: {version}")
+    log("verified Lean compiler", RELEASE_SHA, "|", version)
+    return version
+
+
+tls = threading.local()
+ctx = ssl.create_default_context()
+
+
+def fetch_ml(path: str, sha: str, cap: int = 64 * 1024 * 1024) -> bytes:
+    for retry in range(5):
+        conn = getattr(tls, "conn", None)
+        if not conn or conn.host != ML_HOST:
+            if conn:
+                conn.close()
+            conn = tls.conn = http.client.HTTPSConnection(ML_HOST, context=ctx, timeout=45)
+        try:
+            conn.request("GET", path, headers={"User-Agent": "Lean-public-cache-verification/1.0"})
+            resp = conn.getresponse()
+            if resp.status in (408, 425, 429, 500, 502, 503, 504):
+                raise OSError(f"HTTP {resp.status}")
+            need(resp.status == 200, f"HTTP {resp.status} {ML_HOST}{path}")
+            body = resp.read(cap + 1)
+            need(len(body) <= cap and not resp.length, f"unexpected size {path}")
+            return check_bytes(body, sha)
+        except (http.client.HTTPException, OSError):
+            try:
+                conn.close()
+            except Exception:
+                pass
+            tls.conn = None
+            if retry == 4:
+                raise
+            time.sleep((2 ** retry) * (2 + random.random()))
+
+
+def restore_mathlib(ml_entries):
+    cache = Path("archives")
+    cache.mkdir(exist_ok=True)
+    need(len(ml_entries) == 9117, f"expected 9117 mathlib entries, got {len(ml_entries)}")
+
+    def job(spec):
+        fn, sha = spec
+        need(bool(re.fullmatch(r"[0-9a-f]{16}[.]ltar", fn)), f"invalid mathlib key {fn}")
+        dest = cache / ("ml-" + fn)
+        data = fetch_ml("/mathlib4/f/" + fn, sha)
+        dest.write_bytes(data)
+        return len(data), str(dest)
+
+    total_bytes = 0
+    done = 0
+    batch = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=40) as pool:
+        def flush_batch(items):
+            nonlocal total_bytes, done
+            pending = [pool.submit(job, it) for it in items]
+            paths = []
+            try:
+                for f in concurrent.futures.as_completed(pending):
+                    sz, p = f.result()
+                    total_bytes += sz
+                    paths.append(p)
+            except BaseException:
+                for f in pending:
+                    f.cancel()
+                raise
+            subprocess.run(
+                ["leantar", "--jobs", "6", "-f", "-x", "-j", "-"],
+                input=json.dumps(paths),
+                text=True,
+                check=True,
+                timeout=180,
+            )
+            done += len(paths)
+            log("restored mathlib", done, "/", len(ml_entries), "bytes", total_bytes)
+
+        for entry in ml_entries:
+            batch.append(entry)
+            if len(batch) >= 3500 or (done == 0 and len(batch) == 300):
+                flush_batch(batch)
+                batch = []
+        if batch:
+            flush_batch(batch)
+
+    lib_paths = [Path(".lake/build/lib/lean")] + sorted(Path(".lake/packages").glob("*/.lake/build/lib/lean"))
+    need(len(lib_paths) == 8, f"expected 8 mathlib lib dirs, got {len(lib_paths)}: {lib_paths}")
+    return [str(p.resolve()) for p in lib_paths], total_bytes
+
+
+def unpack_inputs(pins: dict, proof_root: Path, work_dir: Path):
+    proof_root.mkdir(parents=True, exist_ok=True)
+    work_dir.mkdir(parents=True, exist_ok=True)
+
+    inputs_text = check_bytes((HERE / "inputs.sha256").read_bytes(), INPUTS_SHA).decode()
+    sha_map = {}
+    for line in inputs_text.splitlines():
+        if not line.strip():
+            continue
+        h, name = line.split("  ", 1)
+        sha_map[name] = h
+
+    raw = check_bytes((HERE / "proof-inputs.zip").read_bytes(), ARCHIVE_SHA)
+    modules = pins["modules"]
+    expected_entries = {m["entry"]: (mod, m) for mod, m in modules.items()}
+    need(len(expected_entries) == 52, f"expected 52 modules, got {len(expected_entries)}")
+    need(set(sha_map.keys()) == set(expected_entries.keys()), "inputs.sha256 mismatch vs pins.json")
+
+    total = 0
+    n_olean = 0
+    n_lean = 0
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        need(sorted(z.namelist()) == sorted(expected_entries.keys()), "zip entries mismatch")
+        for entry_name, (mod_name, meta) in sorted(expected_entries.items()):
+            need(
+                bool(re.fullmatch(r"(HilbertPolya/)?[A-Za-z0-9_]+\.(?:olean|lean)", entry_name)),
+                f"unsafe zip entry {entry_name}",
+            )
+            buf = check_bytes(z.read(entry_name), meta["sha256"])
+            need(sha_map[entry_name] == meta["sha256"], f"inputs.sha256 vs pins mismatch {entry_name}")
+            need(len(buf) == meta["bytes"], f"byte size mismatch {entry_name}")
+            total += len(buf)
+            if entry_name.endswith(".olean"):
+                need(buf[:13] == b"olean\x02\x014.36.0" and buf[40:80] == LEAN_REV, f"bad olean header {entry_name}")
+                out = proof_root / entry_name
+                out.parent.mkdir(parents=True, exist_ok=True)
+                with out.open("xb") as f:
+                    f.write(buf)
+                n_olean += 1
+            else:
+                out = work_dir / entry_name
+                out.parent.mkdir(parents=True, exist_ok=True)
+                with out.open("xb") as f:
+                    f.write(buf)
+                n_lean += 1
+    need(n_olean == 51 and n_lean == 1, f"expected 51 olean + 1 lean, got {n_olean} + {n_lean}")
+    need(total == EXPECTED_UNCOMPRESSED, f"total uncompressed bytes {total} != {EXPECTED_UNCOMPRESSED}")
+    log(f"verified and unpacked {n_olean} oleans + {n_lean} lean source ({total} bytes)")
+
+
+def main():
+    need(sys.platform == "linux", "isolated Linux sandbox only")
+    root = Path("/tmp/k_signed_square")
+    root.mkdir(parents=True, exist_ok=False)
+    os.chdir(root)
+
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    if soft < 65536:
+        resource.setrlimit(resource.RLIMIT_NOFILE, (min(hard, 65536), hard))
+
+    pins = json.loads(check_bytes((HERE / "pins.json").read_bytes(), PINS_SHA))
+    need(pins["archive_sha256"] == ARCHIVE_SHA, "pins archive_sha256 mismatch")
+    need(pins["math_index_sha256"] == MATH_SHA, "pins math_index_sha256 mismatch")
+    need(pins["lean_commit"] == LEAN_REV.decode(), "pins lean_commit mismatch")
+    need(pins["linux_release_sha256"] == RELEASE_SHA, "pins linux_release_sha256 mismatch")
+
+    ml_entries = json.loads(gzip.decompress(check_bytes((HERE / "math.json.gz").read_bytes(), MATH_SHA)))
+    proof_root = root / "proof_root"
+    work_dir = root / "work"
+    unpack_inputs(pins, proof_root, work_dir)
+    lean_version_str = install_lean()
+    ml_paths, ml_bytes = restore_mathlib(ml_entries)
+
+    lean_path = ":".join([str(work_dir.resolve()), str(proof_root.resolve()), *ml_paths])
+    env = {
+        "HOME": "/tmp",
+        "PATH": os.environ["PATH"],
+        "LEAN_PATH": lean_path,
+        "LEAN_NUM_THREADS": "1",
+        "RUST_MIN_STACK": "8388608",
+        "LANG": "C.UTF-8",
+    }
+
+    order = pins["order"]
+    need(order == ["JacobiSigned"], f"unexpected order {order}")
+    results = {}
+    failed = []
+    all_outputs = []
+
+    for mod in order:
+        meta = pins["modules"][mod]
+        src = work_dir / meta["entry"]
+        out_olean = work_dir / f"{mod}.olean"
+        cmd = [
+            "lean", "-j1", "--tstack=400000",
+            "-DautoImplicit=false", "-DrelaxedAutoImplicit=false",
+            "-o", str(out_olean), str(src),
+        ]
+        log(f"=== COMPILING {mod} ({meta['bytes']} B, sha256={meta['sha256'][:12]}) ===")
+        t_start = time.monotonic()
+        proc = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+        elapsed = round(time.monotonic() - t_start, 2)
+        out_text = proc.stdout.decode("utf-8", "replace")
+        all_outputs.append((mod, out_text))
+        print(out_text, end="" if out_text.endswith("\n") else "\n", flush=True)
+
+        rec = {
+            "exit_code": proc.returncode,
+            "wall_seconds": elapsed,
+            "source_sha256": meta["sha256"],
+            "source_blob": meta.get("source_blob"),
+            "source_path": meta.get("source"),
+            "output": out_text,
+            "olean_bytes": None,
+            "olean_sha256": None,
+        }
+        if proc.returncode == 0 and out_olean.is_file() and out_olean.stat().st_size > 100:
+            obytes = out_olean.read_bytes()
+            rec["olean_bytes"] = len(obytes)
+            rec["olean_sha256"] = sha256_bytes(obytes)
+            log(f"OK {mod}.olean {len(obytes)} bytes {rec['olean_sha256']} ({elapsed}s)")
+        else:
+            failed.append(mod)
+            log(f"FAIL {mod} exit={proc.returncode} ({elapsed}s)")
+        results[mod] = rec
+
+    joined_out = "\n".join(txt for _, txt in all_outputs)
+    forbidden_re = re.compile(r"\bsorry(?:Ax)?\b|\berror[:(]|\b(?:native_decide|ofReduceBool)\b")
+    forbidden_hits = forbidden_re.findall(joined_out)
+
+    nat_lines = re.findall(r"^.+: no forbidden dependencies \([0-9]+ constants checked\)$", joined_out, re.M)
+    axiom_lines = re.findall(r"^'[^']+' (?:depends on axioms: \[[^\]]*\]|does not depend on any axioms)$", joined_out, re.M)
+    bad_axioms = []
+    allowed_axioms = {"propext", "Classical.choice", "Quot.sound"}
+    for line in axiom_lines:
+        m = re.search(r"depends on axioms:\s*\[([^\]]*)\]", line)
+        if m:
+            axs = {a.strip() for a in m.group(1).split(",") if a.strip()}
+            if not axs.issubset(allowed_axioms):
+                bad_axioms.append(line)
+
+    route_lines = [
+        line for line in joined_out.splitlines()
+        if (
+            "route check passed" in line
+            or "raw check passed" in line
+            or "exact signed type comparison passed" in line
+            or "CD=" in line
+        )
+    ]
+    n_signed_route = sum(1 for l in route_lines if "signed route check passed" in l)
+    n_raw_route = sum(1 for l in route_lines if "raw check passed" in l)
+    has_type_cmp = any("exact signed type comparison passed" in l for l in route_lines)
+
+    all_passed = (
+        len(failed) == 0
+        and len(forbidden_hits) == 0
+        and len(bad_axioms) == 0
+        and len(nat_lines) == 24
+        and len(axiom_lines) == 20
+        and has_type_cmp
+        and n_signed_route == 2
+        and n_raw_route == 3
+    )
+
+    receipt = {
+        "source_commit": pins["source_commit"],
+        "archive_sha256": ARCHIVE_SHA,
+        "pins_sha256": PINS_SHA,
+        "inputs_sha256": INPUTS_SHA,
+        "math_index_sha256": MATH_SHA,
+        "linux_release_sha256": RELEASE_SHA,
+        "lean_version": pins["lean_version"],
+        "lean_commit": pins["lean_commit"],
+        "lean_version_output": lean_version_str,
+        "mathlib": pins["mathlib"],
+        "mathlib_compressed_bytes": ml_bytes,
+        "lean_flags": ["-j1", "--tstack=400000", "-DautoImplicit=false", "-DrelaxedAutoImplicit=false"],
+        "order": order,
+        "all_passed": all_passed,
+        "failed": failed,
+        "forbidden_hits": forbidden_hits,
+        "bad_axioms": bad_axioms,
+        "naturality_count": len(nat_lines),
+        "axiom_count": len(axiom_lines),
+        "has_type_cmp": has_type_cmp,
+        "signed_route_passed_count": n_signed_route,
+        "raw_check_passed_count": n_raw_route,
+        "route_lines": route_lines,
+        "wall_total_seconds": round(time.monotonic() - T0, 2),
+        "child_peak_kib": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        "results": results,
+    }
+    (root / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    log(
+        f"DONE all_passed={all_passed} failed={failed} nat={len(nat_lines)}/24 "
+        f"axioms={len(axiom_lines)}/20 type_cmp={has_type_cmp} signed={n_signed_route}/2 "
+        f"raw={n_raw_route}/3 bad_axioms={len(bad_axioms)} forbidden={len(forbidden_hits)} "
+        f"wall={receipt['wall_total_seconds']}s"
+    )
+    if not all_passed:
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

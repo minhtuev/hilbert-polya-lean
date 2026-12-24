@@ -1,0 +1,18 @@
+import Challenge
+import JacobiJoint
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace Solution
+
+/-- Challenge.lean:77, proved. `type_of%` makes Lean check that this statement is
+literally the type of `HilbertPolya.exists_hilbertPolyaCompact`. -/
+theorem exists_hilbertPolyaCompact : type_of% @HilbertPolya.exists_hilbertPolyaCompact :=
+  HilbertPolya.K1070.witness_from_projected
+
+#hp_natural HilbertPolya.K212.k212Operator
+#hp_natural HilbertPolya.K212.k212Hamiltonian
+#print axioms exists_hilbertPolyaCompact
+
+end Solution

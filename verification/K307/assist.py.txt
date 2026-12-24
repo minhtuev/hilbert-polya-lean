@@ -1,0 +1,28 @@
+"""K307 manual assistance. Resolves only the existing K307 sandbox, never creates one."""
+import sys,time
+from pathlib import Path
+import modal
+src="# For use inside only the running K307 sandbox under the same deadline.\nimport os,hashlib,sys,shutil\nfrom pathlib import Path\nsys.path.insert(0,'/input')\nimport check as c\nbase=Path('/tmp/k302')\nc.need(hashlib.sha256(Path('/input/check.py').read_bytes()).hexdigest()=='8c59447666e44ff327742361eb6233f31fb5ff4e34d551db9ee8dc532edea145','wrong worker')\nc.need((base/'tool/bin/lean').is_file() and (base/'archives').is_dir(),'missing prefix')\nbuf=c.fetch(c.RH,'/ci/module-manifests/'+c.MANIFEST+'.jsonl.gz',c.MANIFEST,16*1024**2)\nsource,ml,rows=c.items(buf)\ndest=base/'parallel-check'\ndest.mkdir()\nos.chdir(dest)\n(dest/'tool').symlink_to(base/'tool',target_is_directory=True)\nos.environ.update(HOME='/tmp',PATH='/tmp/.elan/bin:'+str(base/'tool/bin')+':/usr/local/bin:/usr/bin:/bin',\n                 LEAN_NUM_THREADS='4',RUST_MIN_STACK='8388608')\nPath('IbisPrime.lean').write_bytes(source)\nc.check_bytes((base/'IbisPrime.lean').read_bytes(),c.ADAPTER)\nc.log('same sandbox, reverse-order suffix, verified digests, separate output',c.ADAPTER,c.MANIFEST,c.FILES)\nold=c.fetch\ndef obtain(host,path,sha,cap):\n    key=path.rsplit('/',1)[-1]\n    if host==c.ML:\n        name='ml-'+key\n    else:\n        c.need(host==c.RH and key.endswith('.art'),'unexpected cache')\n        name=key[:-4]+'.ltar'\n    prior=base/'archives'/name\n    if prior.is_file():\n        data=prior.read_bytes()\n        if hashlib.sha256(data).hexdigest()==sha: return data\n    c.need(host!=c.ML,'unexpected missing pinned mathlib artifact')\n    return old(host,path,sha,cap)\nc.fetch=obtain\nc.restore(ml,rows[::-1])\nc.log('ready',len(rows),len(ml))\nraise SystemExit(c.elab('IbisPrime.lean'))\n"
+here=Path(__file__).resolve().parent
+info=(here/'started.txt').read_text().splitlines()
+if len(info)!=2 or not info[1].startswith('sb-'): raise SystemExit('no K307 sandbox')
+compile(src,'<supplement>','exec')
+if sys.argv[1:]!=['--same-sandbox']:
+    print('preflight only')
+    sys.exit()
+(here/'assist-started.txt').open('x').close()
+sb=modal.Sandbox.from_id(info[1])
+if sb.poll() is not None: raise SystemExit('the sandbox stopped')
+seconds=max(0,min(1900,int(2560-(time.time()-float(info[0])))))
+if seconds<840: raise SystemExit('not enough time')
+print('using the same sandbox, existing caps, at most',seconds,'s',flush=True)
+proc=sb.exec('/bin/bash','-c','exec python3 -B -u -c "$1" 2>&1','verify',src,timeout=seconds)
+with (here/'assist.log').open('x') as f:
+    for line in proc.stdout:
+        print(line,end='',flush=True)
+        f.write(line)
+        f.flush()
+    rc=proc.wait()
+    print('supplement exit',rc,file=f)
+    print('supplement exit',rc,flush=True)
+raise SystemExit(rc)

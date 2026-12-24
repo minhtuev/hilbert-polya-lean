@@ -1,0 +1,120 @@
+"""Read the K1070 packet locally. This checks consistency, not Lean proofs."""
+from hashlib import sha256, sha1
+from pathlib import Path
+import json
+import re
+import sys
+
+root = Path(__file__).resolve().parent
+if not __debug__:
+    sys.exit("Use python3 -B without -O")
+
+def read(name):
+    p = root / name
+    assert p.is_file() and not p.is_symlink(), name
+    return p.read_bytes()
+
+def dig(buf):
+    return sha256(buf).hexdigest()
+
+def pins(file):
+    out = {}
+    for line in read(file).decode().splitlines():
+        h, name = line.split("  ", 1)
+        assert name not in out and re.fullmatch(r"[a-f0-9]{64}", h)
+        out[name] = h
+    return out
+
+def get(name):
+    return json.loads(read(name))
+
+for file, h in pins("SHA256SUMS").items():
+    assert Path(file).name == file and dig(read(file)) == h, file
+
+prior = get("../K365/pins-local.json")
+assert len(prior) == 28
+base = get("pins.json")
+seq = ["K1070" + n for n in "Walks Chain Basis Cyclic Data Compact Graph Root Signed".split()]
+predictions = [(3, 3, 3, 7, 0), (8, 1, 0, 19, 1), (9, 0, 0, 21, 2)]
+changed = [set(), {"Basis", "Cyclic", "Root"}, {"Basis", "Cyclic", "Root", "Signed"}]
+sites = {"K1070Compact": ("k212Operator", 34589), "K1070Signed": ("k212Hamiltonian", 53062)}
+assert seq == base["order"]
+
+for run in range(1, 4):
+    prefix = f"run{run}-"
+    before = "" if run == 1 else prefix
+    meta = get(before + "pins.json")
+    hashes = pins(before + "inputs.sha256")
+    rec = get(prefix + "receipt.json")
+    log = read(f"run{run}.log").decode()
+    assert set(rec["results"]) == set(seq)
+    assert rec["source_commit"] in log and "49 pinned entries" in log
+    for key in ["source_commit", "archive_sha256", "lean_version", "mathlib", "order"]:
+        assert meta[key] == rec[key], key
+    for key in ["lean_version", "mathlib", "lean_commit", "linux_release_sha256",
+                "math_cache_entries", "math_index_sha256", "order"]:
+        assert meta[key] == base[key], key
+    mods = meta["modules"]
+    assert set(mods) == set(base["modules"]) and len(mods) == 49
+    assert hashes == {r["entry"]: r["sha256"] for r in mods.values()} and len(hashes) == 49
+    assert {n[5:] for n in mods if mods[n] != base["modules"][n]} == changed[run-1]
+    sources = {}
+    for n, item in mods.items():
+        ent = item["entry"]
+        assert ent.endswith(".lean" if n in seq else ".olean")
+        if n.startswith("K1070"):
+            name = (prefix if n[5:] in changed[run-1] else "") + n + ".lean.txt"
+            buf = read(name)
+            assert dig(buf) == item["source_sha256"], name
+            blob = b"blob %d\0" % len(buf) + buf
+            assert sha1(blob).hexdigest() == item["source_blob"]
+            if n in seq:
+                assert len(buf) == item["bytes"] and item["sha256"] == dig(buf)
+            sources[n] = buf.decode()
+    assert len(sources) == 15
+    by_entry = {v["entry"]: v for v in mods.values()}
+    for name, previous in prior.items():
+        for key in ("bytes", "sha256", "source_sha256"):
+            assert previous[key] == by_entry[name][key], (name, key)
+    passed, failed, skipped, names, checks = [], [], [], [], []
+    for n in seq:
+        row = rec["results"][n]
+        deps = set(seq).intersection(mods[n]["local_imports"])
+        if "exit_code" not in row:
+            assert set(row["failed_deps"]) == deps - set(passed) and row["failed_deps"]
+            skipped.append(n)
+            continue
+        assert deps.issubset(passed)
+        assert row["source_sha256"] == mods[n]["sha256"]
+        rep = row["output"]
+        if row["exit_code"]:
+            assert "error" in rep and f"FAIL {n} " in log
+            failed.append(n)
+            continue
+        line = f"{n}.olean ({row['olean_bytes']} bytes, sha256={row['olean_sha256']})"
+        assert line in log and f"PASS {n} " in log
+        assert "sorryAx" not in rep and "error:" not in rep
+        found = re.findall(r"'HilbertPolya\.K1070\.([^']+)' depends on axioms: \[([^\]]+)\]", rep)
+        want = re.findall(r"(?m)^#print axioms (\S+)", sources[n])
+        if "namespace HilbertPolya.K1070.Chain\n" in sources[n]:
+            want = ["Chain." + w for w in want]
+        assert [t for t, _ in found] == want and len(want) > 0, (n, found, want)
+        for t, deps0 in found:
+            assert set(deps0.split(", ")) == {"propext", "Classical.choice", "Quot.sound"}
+            assert f"'HilbertPolya.K1070.{t}' depends on axioms: [{deps0}]" in log
+            names.append(t)
+        if n in sites:
+            d, count = sites[n]
+            msg = f"HilbertPolya.K212.{d}: no forbidden dependencies ({count} constants checked)"
+            assert msg in rep and msg in log
+            checks.append(d)
+        passed.append(n)
+    assert set(rec["failed"]) == set(failed + skipped)
+    assert rec["all_passed"] is (run == 3)
+    assert log.rstrip().endswith("worker exit " + str(int(run != 3)))
+    facts = tuple(map(len, (passed, failed, skipped, names, checks)))
+    assert facts == predictions[run-1] and len(set(names)) == len(names)
+    print(f"Run {run}, {rec['source_commit'][:7]}: %d passed, %d failed, %d skipped, "
+          "%d axiom lists on successes, %d definition checks" % facts)
+assert {"compact_statement", "witnessed", "graph_signed", "both_forms"}.issubset(names)
+print("The recorded conditional checks agree. No imported object was replayed.")

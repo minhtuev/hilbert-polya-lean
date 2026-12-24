@@ -1,0 +1,121 @@
+/- UNVERIFIED DRAFT for a standalone K1070SignedAudit.lean.
+K1313. Both proofs are available here. Check the direct statement against
+the exact older type. Rooted tests use declaration bodies, including proofs.
+Checks of known names cannot rule out renamed constructions or prove
+independence of mathematical ideas. No fresh replay is performed here.
+-/
+import K1070Signed
+import K1070DirectSigned
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open Lean Elab Command
+
+namespace HilbertPolya.K1070
+open K212 K230Resolvent
+
+theorem same_signature (h : K230.PrimeSumEstimate) :
+    IsHilbertPolyaCompact k212Operator ∧
+    ResolventPair k212Hamiltonian k212Operator ∧
+    IsHilbertPolyaUnboundedStrip k212Hamiltonian ∧
+    (∀ z, z ∈ fullSpectrum k212Hamiltonian ↔ IsNontrivialZero (1/2 + z * Complex.I)) ∧
+    (∀ z, z ∉ fullSpectrum k212Hamiltonian →
+      ∃ R : k212Space →L[ℂ] k212Space,
+        ShiftInverse k212Hamiltonian z R ∧ IsCompactOperator R) ∧
+    (∃ R : k212Space →L[ℂ] k212Space,
+      ShiftInverse k212Hamiltonian Complex.I R ∧ IsCompactOperator R) :=
+  Direct.both_forms h
+
+elab "#k1070_signed_routes" : command => do
+  let env ← getEnv
+  let some (.thmInfo original) := env.find? ``HilbertPolya.K1070.both_forms
+    | throwError "earlier signed theorem missing"
+  let some (.thmInfo fresh) := env.find? ``HilbertPolya.K1070.same_signature
+    | throwError "direct signed theorem missing"
+  unless original.type == fresh.type do
+    throwError "signed conclusions disagree at the expression level"
+  logInfo "exact signed type comparison passed"
+  let oldNames : List Name :=
+    [``HilbertPolya.K1070.graph_signed,
+     ``HilbertPolya.K1070.unbounded_transfer,
+     ``HilbertPolya.K212.k212ToCDUnitary,
+     ``HilbertPolya.weilCDResolvent,
+     ``HilbertPolya.weilCDHamiltonian]
+  let directNames : List Name :=
+    [``HilbertPolya.K1070.Direct.both_forms,
+     ``HilbertPolya.K1070.Direct.compact_with_raw_proof,
+     ``HilbertPolya.K1070.Direct.signed_hit,
+     ``HilbertPolya.K1070.Direct.signed_orders,
+     ``HilbertPolya.K1070.Direct.signed_inverse,
+     ``HilbertPolya.K1070.Direct.signed_fibre,
+     ``HilbertPolya.K1070.Direct.orders,
+     ``HilbertPolya.K1070.Coordinates.dimension,
+     ``HilbertPolya.K1070.Raw.InverseGraph.fibreEquiv,
+     ``HilbertPolya.K1070.Raw.raw_spectrum,
+     ``HilbertPolya.K1070.Raw.compact_properties,
+     ``HilbertPolya.K1070.Raw.inverse_identities]
+  let fragments : List String :=
+    ["weilCDResolvent", "weilCDHamiltonian", "CDIndex", "CDHilbert",
+     "k212ToCDUnitary", "cdMass", "cdResolvent", "cdHamiltonian"]
+  let roots : List (Name × Bool) :=
+    [(``HilbertPolya.K1070.both_forms,true),
+     (``HilbertPolya.K1070.same_signature,false)]
+  for (root, old) in roots do
+    let (seen, _, bad) := HilbertPolya.reachable env root
+    let mut hits : Array Name := #[]
+    let mut missing : Array Name := #[]
+    for c in seen do
+      if (env.find? c).isNone then missing := missing.push c
+      let s := c.toString
+      if fragments.any (fun f => (s.splitOn f).length > 1) then
+        hits := hits.push c
+    logInfo m!"{root} old={old} visited={seen.size} unresolved={missing.size} nonstandard={bad.size} CD={hits.size} sample={hits.toList.take 12}"
+    unless missing.isEmpty do
+      throwError m!"{root} unresolved names {missing.toList.take 10}"
+    unless bad.isEmpty do
+      throwError m!"{root} nonstandard dependencies {bad.toList.take 10}"
+    let common : List Name :=
+      [``HilbertPolya.K212.k212Operator, ``HilbertPolya.K212.k212Hamiltonian,
+       ``HilbertPolya.K230.PrimeSumEstimate, ``HilbertPolya.IsHilbertPolyaCompact,
+       ``HilbertPolya.IsHilbertPolyaUnboundedStrip,
+       ``HilbertPolya.K230Resolvent.fullSpectrum, ``HilbertPolya.K1070.ResolventPair]
+    let required := common ++ (if old then oldNames else directNames)
+    for marker in required do
+      unless seen.contains marker do
+        throwError m!"{root} missing required marker {marker}"
+    let forbidden := if old then directNames else oldNames
+    for marker in forbidden do
+      if seen.contains marker then
+        throwError m!"{root} reached excluded marker {marker}"
+    if old then
+      if hits.isEmpty then throwError m!"{root} failed detection control"
+    else
+      unless hits.isEmpty do
+        throwError m!"{root} reached excluded route {hits.toList.take 12}"
+    logInfo m!"{root} signed route check passed"
+  let rawRoots : List Name :=
+    [``HilbertPolya.K1070.Raw.raw_spectrum,
+     ``HilbertPolya.K1070.Raw.prime_pair,
+     ``HilbertPolya.K1070.Direct.resolvent_pair]
+  for root in rawRoots do
+    let (seen, taint, bad) := HilbertPolya.reachable env root
+    unless taint.isEmpty && bad.isEmpty do
+      throwError m!"{root} raw taint {taint.toList.take 8} nonstandard {bad.toList.take 8}"
+    for c in seen do
+      if (env.find? c).isNone then throwError m!"{root} unresolved {c}"
+      let s := c.toString
+      if (fragments ++ ["PrimeSumEstimate", "dataOfEstimate"]).any
+          (fun f => (s.splitOn f).length > 1) then
+        throwError m!"{root} unexpected comparison dependency {c}"
+    logInfo m!"{root} raw check passed on {seen.size} names"
+
+#k1070_signed_routes
+#hp_natural HilbertPolya.K212.k212Operator
+#hp_natural HilbertPolya.K212.k212Hamiltonian
+#hp_natural HilbertPolya.K1070.Raw.raw_spectrum
+#hp_natural HilbertPolya.K1070.Raw.prime_pair
+#print axioms HilbertPolya.K1070.both_forms
+#print axioms HilbertPolya.K1070.same_signature
+
+end HilbertPolya.K1070

@@ -1,0 +1,170 @@
+"""One-shot K269 public-cache check. Disposable Linux container only."""
+import os, sys, json, hashlib, time, re, gzip, concurrent.futures, http.client
+import subprocess, shutil, resource, ssl, threading, random
+from pathlib import Path
+ADAPTER = 'fb4f4280eed4c0359ca5fcda3b5291cefef1c629c885b97a9aaaa50addf31f36'
+EXCLUDED = '520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd'
+MATH = '601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc'
+MANIFEST = '0289e5c3d13cebb1dc45eda64ad73571dcf94fbb5a2b5b1799bd22b8825f4d0a'
+FILES = '770ee72dff5fa19bd0a230f403b7347b16eb580a783ed4509ca25e8c1b3defd9'
+RELEASE = '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb'
+RH = 'rh-cache.taucetiproject.org'
+ML = 'cache.mathlib.org'
+HERE = Path(__file__).resolve().parent
+T0 = time.monotonic()
+def log(*a):
+    print('%5ds' % (time.monotonic() - T0), *a, flush=True)
+def need(c, msg):
+    if not c:
+        raise RuntimeError(msg)
+def check_bytes(buf, sha):
+    need(hashlib.sha256(buf).hexdigest()==sha, 'checksum mismatch for '+sha)
+    return buf
+def items(manifest):
+    source = check_bytes((HERE/'IbisPrime.lean').read_bytes(), ADAPTER)
+    ignore = set(json.loads(check_bytes((HERE/'excluded.json').read_bytes(), EXCLUDED)))
+    ml = json.loads(gzip.decompress(check_bytes((HERE/'math.json.gz').read_bytes(), MATH)))
+    lines = gzip.decompress(check_bytes(manifest, MANIFEST)).splitlines()
+    head = json.loads(lines[0])
+    need(len(lines)==149397 and head['toolchain']=='leanprover/lean4:v4.36.0' and
+         head['source_tree']=='612386007adebbfa6651fdca9b1ab8f560ab2722','metadata mismatch')
+    rows = [row for row in map(json.loads,lines[1:]) if row[0] not in ignore]
+    files = ''.join(sorted('src/'+r[0].replace('.','/')+'.lean\n' for r in rows))
+    check_bytes(files.encode(),FILES)
+    need(len(rows)==149237 and len(ml)==9117,'wrong closure size')
+    return source, ml, rows
+
+def tool():
+    asset='https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst'
+    subprocess.run(['curl','-fsSL','--retry','2','--connect-timeout','15','--max-time','215',
+                    '--proto','=https','--proto-redir','=https','-o','lean.tar.zst',asset],
+                   check=True,timeout=280)
+    with open('lean.tar.zst','rb') as f:
+        need(hashlib.file_digest(f,'sha256').hexdigest()==RELEASE,'compiler digest mismatch')
+    Path('tool').mkdir()
+    subprocess.run(['tar','--zstd','-xf','lean.tar.zst','--strip-components=1','-C','tool'],
+                   check=True,timeout=240)
+    log('verified Lean compiler',RELEASE)
+    os.environ.update(HOME='/tmp',PATH='/tmp/.elan/bin:'+str(Path('tool/bin').resolve())+
+                     ':/usr/local/bin:/usr/bin:/bin',LEAN_NUM_THREADS='4',RUST_MIN_STACK='8388608')
+    version=subprocess.check_output(['lean','--version'],text=True).strip()
+    need('4.36.0' in version,version)
+    log(version)
+
+tls=threading.local()
+ctx=ssl.create_default_context()
+def fetch(host,path,sha,cap):
+    for retry in range(4):
+        conn=getattr(tls,'conn',None)
+        if not conn or conn.host!=host:
+            if conn: conn.close()
+            conn=tls.conn=http.client.HTTPSConnection(host,context=ctx,timeout=45)
+        try:
+            conn.request('GET',path,headers={'User-Agent':'Lean-public-cache-verification/1.0'})
+            resp=conn.getresponse()
+            if resp.status in (429,503):
+                raise OSError('HTTP '+str(resp.status))
+            need(resp.status==200, 'HTTP %d %s%s'%(resp.status,host,path))
+            body=resp.read(cap+1)
+            need(len(body)<=cap and not resp.length,'unexpected size '+path)
+            return check_bytes(body,sha)
+        except (http.client.HTTPException,OSError):
+            conn.close()
+            tls.conn=None
+            if retry==3: raise
+            time.sleep((2**retry)*(3+random.random()))
+
+def restore(ml,rows):
+    cache=Path('archives')
+    cache.mkdir()
+    lib=Path('rh/lib/lean')
+    ir=Path('rh/ir')
+    def job(spec):
+        host,path,sha,fn=spec
+        data=fetch(host,path,sha,64*1024**2)
+        fn.write_bytes(data)
+        return len(data)
+    def seq():
+        for fn,sha in ml:
+            need(bool(re.fullmatch('[0-9a-f]{16}[.]ltar',fn)), 'invalid mathlib key')
+            path=cache/('ml-'+fn)
+            yield (ML,'/mathlib4/f/'+fn,sha,path),str(path)
+        for module,dep,fn,sha in rows:
+            need(bool(re.fullmatch('[0-9a-f]{16}[.]ltar',fn)), 'invalid artifact key')
+            rel=Path(*module.split('.')).parent
+            need(not rel.is_absolute() and '..' not in rel.parts, 'invalid module path')
+            bases=[lib/rel,ir/rel]
+            for d in bases: d.mkdir(parents=True,exist_ok=True)
+            path=cache/fn
+            url='/artifacts/leanprover-community/riemann-hypothesis/'+fn[:-5]+'.art'
+            yield (RH,url,sha,path),dict(file=str(path),hash=dep,base=list(map(str,bases)))
+    total=n=0
+    jobs=[]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
+        def unpack():
+            nonlocal total,n
+            pending=[pool.submit(job,a) for a,_ in jobs]
+            try:
+                for f in concurrent.futures.as_completed(pending):
+                    total+=f.result()
+            except BaseException:
+                for f in pending: f.cancel()
+                raise
+            subprocess.run(['leantar','--jobs','6','-f','-x','-j','-'],
+                input=json.dumps([b for _,b in jobs]),text=True,check=True,timeout=180)
+            n+=len(jobs)
+            log('verified and unpacked',n,'bytes',total,'free GiB',shutil.disk_usage('.').free>>30)
+        for spec,record in seq():
+            jobs.append((spec,record))
+            if len(jobs)>=3500 or n==0 and len(jobs)==200:
+                unpack()
+                jobs=[]
+        if jobs: unpack()
+    log('verified compressed bytes',total)
+    for name,*_ in rows:
+        need((lib/Path(*name.split('.')).with_suffix('.olean')).is_file(),'missing '+name)
+    paths=[lib,Path('.lake/build/lib/lean')]+sorted(Path('.lake/packages').glob('*/.lake/build/lib/lean'))
+    need(len(paths)==9,'dependency lib count '+str(len(paths)))
+    Path('path.txt').write_text(':'.join(str(p.resolve()) for p in paths))
+
+def elab(src):
+    code=Path(src).read_bytes()
+    log('checking source',src,hashlib.sha256(code).hexdigest())
+    env={'HOME':'/tmp','LEAN_PATH':Path('path.txt').read_text(),
+         'PATH':'/tmp/.elan/bin:'+str(Path('tool/bin').resolve())+':/usr/local/bin:/usr/bin:/bin',
+         'LEAN_NUM_THREADS':'4','LANG':'C.UTF-8'}
+    p=subprocess.run(['lean','-j4','--tstack=400000','-DmaxSynthPendingDepth=3',
+                      '-DautoImplicit=false','-DrelaxedAutoImplicit=false','-o',src[:-5]+'.olean',src],
+           env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=620)
+    output=p.stdout.decode('utf-8','replace')
+    log('lean exit',p.returncode,'peak KiB',resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        'output bytes',len(p.stdout))
+    print(output[:42000]+(('\n...\n'+output[-7000:]) if len(output)>42000 else ''),flush=True)
+    if p.returncode or re.search(r'\bsorry(Ax)?\b',output):
+        return 2
+    match=re.search(r"IbisPrime[.]window'?\s+depends on axioms:\s*\[([^\]]*)\]",output)
+    if not match or not set(a.strip() for a in match[1].split(','))<=set(('propext','Classical.choice','Quot.sound')):
+        return 3
+    log('PASS adapter relative to verified binary digests. No upstream proof replay.')
+    return 0
+
+def main():
+    need(sys.platform=='linux','disposable Linux only')
+    Path('/tmp/k302').mkdir()
+    os.chdir('/tmp/k302')
+    maps=Path('/proc/sys/vm/max_map_count')
+    log('disk GiB',shutil.disk_usage('.').free>>30, 'map limit',maps.read_text().strip() if maps.exists() else 'unknown')
+    soft,hard=resource.getrlimit(resource.RLIMIT_NOFILE)
+    if soft<65536: resource.setrlimit(resource.RLIMIT_NOFILE,(min(hard,65536),hard))
+    log('fd limit',resource.getrlimit(resource.RLIMIT_NOFILE))
+    buf=fetch(RH,'/ci/module-manifests/'+MANIFEST+'.jsonl.gz',MANIFEST,16*1024**2)
+    source,ml,rows=items(buf)
+    Path('IbisPrime.lean').write_bytes(source)
+    log('matched',MANIFEST,'closure',FILES,'modules',len(rows),len(ml))
+    fetch(RH,'/artifacts/leanprover-community/riemann-hypothesis/'+rows[0][2][:-5]+'.art',rows[0][3],67108864)
+    fetch(ML,'/mathlib4/f/'+ml[0][0],ml[0][1],67108864)
+    tool()
+    restore(ml,rows)
+    return elab('IbisPrime.lean')
+if __name__=='__main__':
+    raise SystemExit(main())

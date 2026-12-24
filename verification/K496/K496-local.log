@@ -1,0 +1,183 @@
+K388 begin module=ChallengeK230Assembly targets=#[HilbertPolya.K230.estimate_of_comparison, HilbertPolya.K230.joint_of_window, HilbertPolya.K230.exists_hilbertPolyaCompact_of_primeSumEstimate, HilbertPolya.K230.compact_from_comparison]
+K388 modules=11570 import_ms=44216
+K388 reachable=65714 theorems=51382 inductives=1071 constructors=1172 recursors=217 quotient=4 axioms=3 #[propext, Quot.sound, Classical.choice]
+K388 closure_ms=22592 open_target=false partial=0 unsafe=0
+K388 equality and quotient checked, replaying 65708 other declarations
+K496 plan entries=65708 modules=11570 target=768
+K496 begin batch=1 prev=0 size=770 first=Init.Prelude last=Init.Core
+K496 verified batch=1 done=770 total=65708 ms=38
+K496 begin batch=2 prev=770 size=768 first=Init.Core last=Init.Data.Nat.Basic
+K496 verified batch=2 done=1538 total=65708 ms=48
+K496 begin batch=3 prev=1538 size=768 first=Init.Data.Nat.Basic last=Init.PropLemmas
+K496 verified batch=3 done=2306 total=65708 ms=85
+K496 begin batch=4 prev=2306 size=768 first=Init.PropLemmas last=Init.Data.Order.Lemmas
+K496 verified batch=4 done=3074 total=65708 ms=109
+K496 begin batch=5 prev=3074 size=768 first=Init.Data.Order.Lemmas last=Init.Data.Nat.Lemmas
+K496 verified batch=5 done=3842 total=65708 ms=154
+K496 begin batch=6 prev=3842 size=768 first=Init.Data.Nat.Lemmas last=Init.Data.List.Lemmas
+K496 verified batch=6 done=4610 total=65708 ms=213
+K496 begin batch=7 prev=4610 size=768 first=Init.Data.List.Lemmas last=Init.Data.Int.Linear
+K496 verified batch=7 done=5378 total=65708 ms=285
+K496 begin batch=8 prev=5378 size=776 first=Init.Data.Int.Linear last=Init.Data.Order.LemmasExtra
+K496 verified batch=8 done=6154 total=65708 ms=244
+K496 begin batch=9 prev=6154 size=768 first=Init.Data.Order.LemmasExtra last=Init.Grind.Ring.CommSolver
+K496 verified batch=9 done=6922 total=65708 ms=334
+K496 begin batch=10 prev=6922 size=771 first=Init.Grind.Ring.CommSolver last=Mathlib.Algebra.Group.Semigroup
+K496 verified batch=10 done=7693 total=65708 ms=343
+K496 begin batch=11 prev=7693 size=768 first=Mathlib.Algebra.Group.Semigroup last=Mathlib.Data.Set.Defs
+K496 verified batch=11 done=8461 total=65708 ms=54
+K496 begin batch=12 prev=8461 size=769 first=Mathlib.Data.Set.Defs last=Mathlib.Logic.Equiv.Defs
+K496 verified batch=12 done=9230 total=65708 ms=91
+K496 begin batch=13 prev=9230 size=774 first=Mathlib.Logic.Equiv.Defs last=Mathlib.Algebra.Group.InjSurj
+K496 verified batch=13 done=10004 total=65708 ms=169
+K496 begin batch=14 prev=10004 size=768 first=Mathlib.Algebra.Group.InjSurj last=Mathlib.Order.BoundedOrder.Basic
+K496 verified batch=14 done=10772 total=65708 ms=101
+K496 begin batch=15 prev=10772 size=768 first=Mathlib.Order.BoundedOrder.Basic last=Mathlib.Data.Set.Basic
+K496 verified batch=15 done=11540 total=65708 ms=89
+K496 begin batch=16 prev=11540 size=769 first=Mathlib.Data.Set.Basic last=Mathlib.Order.Heyting.Basic
+K496 verified batch=16 done=12309 total=65708 ms=159
+K496 begin batch=17 prev=12309 size=769 first=Mathlib.Order.Heyting.Basic last=Mathlib.Logic.Embedding.Basic
+K496 verified batch=17 done=13078 total=65708 ms=208
+K496 begin batch=18 prev=13078 size=773 first=Mathlib.Logic.Embedding.Basic last=Mathlib.Data.Finset.Empty
+K496 verified batch=18 done=13851 total=65708 ms=154
+K496 begin batch=19 prev=13851 size=768 first=Mathlib.Data.Finset.Empty last=Mathlib.Data.Fintype.OfMap
+K496 verified batch=19 done=14619 total=65708 ms=152
+K496 begin batch=20 prev=14619 size=768 first=Mathlib.Data.Fintype.OfMap last=Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+K496 verified batch=20 done=15387 total=65708 ms=134
+K496 begin batch=21 prev=15387 size=770 first=Mathlib.Algebra.BigOperators.Group.Multiset.Basic last=Mathlib.Data.Set.Finite.Basic
+K496 verified batch=21 done=16157 total=65708 ms=188
+K496 begin batch=22 prev=16157 size=769 first=Mathlib.Data.Set.Finite.Basic last=Mathlib.Algebra.GroupWithZero.Units.Basic
+K496 verified batch=22 done=16926 total=65708 ms=174
+K496 begin batch=23 prev=16926 size=769 first=Mathlib.Algebra.GroupWithZero.Units.Basic last=Mathlib.Order.WithBot
+K496 verified batch=23 done=17695 total=65708 ms=143
+K496 begin batch=24 prev=17695 size=779 first=Mathlib.Order.WithBot last=Mathlib.Algebra.Ring.Defs
+K496 verified batch=24 done=18474 total=65708 ms=146
+K496 begin batch=25 prev=18474 size=768 first=Mathlib.Algebra.Ring.Defs last=Mathlib.Data.Set.Lattice.Bounded
+K496 verified batch=25 done=19242 total=65708 ms=229
+K496 begin batch=26 prev=19242 size=770 first=Mathlib.Data.Set.Lattice.Bounded last=Mathlib.Algebra.Order.GroupWithZero.Defs
+K496 verified batch=26 done=20012 total=65708 ms=207
+K496 begin batch=27 prev=20012 size=770 first=Mathlib.Algebra.Order.GroupWithZero.Defs last=Mathlib.Algebra.Group.Invertible.Basic
+K496 verified batch=27 done=20782 total=65708 ms=197
+K496 begin batch=28 prev=20782 size=768 first=Mathlib.Algebra.Group.Invertible.Basic last=Mathlib.Tactic.NormNum.Basic
+K496 verified batch=28 done=21550 total=65708 ms=243
+K496 begin batch=29 prev=21550 size=780 first=Mathlib.Tactic.NormNum.Inv last=Mathlib.Algebra.Module.LinearMap.Defs
+K496 verified batch=29 done=22330 total=65708 ms=202
+K496 begin batch=30 prev=22330 size=768 first=Mathlib.Algebra.Module.LinearMap.Defs last=Mathlib.Order.Bounds.OrderIso
+K496 verified batch=30 done=23098 total=65708 ms=268
+K496 begin batch=31 prev=23098 size=794 first=Mathlib.Order.Bounds.OrderIso last=Mathlib.Algebra.Order.CauSeq.Completion
+K496 verified batch=31 done=23892 total=65708 ms=592
+K496 begin batch=32 prev=23892 size=771 first=Mathlib.Algebra.Order.CauSeq.Completion last=Mathlib.Order.Filter.Defs
+K496 verified batch=32 done=24663 total=65708 ms=269
+K496 begin batch=33 prev=24663 size=782 first=Mathlib.Order.Filter.Defs last=Mathlib.Order.Filter.Bases.Basic
+K496 verified batch=33 done=25445 total=65708 ms=134
+K496 begin batch=34 prev=25445 size=768 first=Mathlib.Order.Filter.Bases.Basic last=Mathlib.Order.ConditionallyCompleteLattice.WithTop
+K496 verified batch=34 done=26213 total=65708 ms=217
+K496 begin batch=35 prev=26213 size=768 first=Mathlib.Order.ConditionallyCompleteLattice.WithTop last=Mathlib.Topology.Defs.Filter
+K496 verified batch=35 done=26981 total=65708 ms=160
+K496 begin batch=36 prev=26981 size=768 first=Mathlib.Topology.Defs.Filter last=Mathlib.Topology.Homeomorph.Defs
+K496 verified batch=36 done=27749 total=65708 ms=115
+K496 begin batch=37 prev=27749 size=768 first=Mathlib.Topology.Homeomorph.Defs last=Mathlib.Topology.EMetricSpace.Defs
+K496 verified batch=37 done=28517 total=65708 ms=196
+K496 begin batch=38 prev=28517 size=769 first=Mathlib.Topology.EMetricSpace.Defs last=Mathlib.Order.Interval.Finset.Defs
+K496 verified batch=38 done=29286 total=65708 ms=176
+K496 begin batch=39 prev=29286 size=769 first=Mathlib.Order.Interval.Finset.Defs last=Mathlib.Topology.Separation.Basic
+K496 verified batch=39 done=30055 total=65708 ms=212
+K496 begin batch=40 prev=30055 size=768 first=Mathlib.Topology.Separation.Basic last=Mathlib.Algebra.Module.Equiv.Defs
+K496 verified batch=40 done=30823 total=65708 ms=226
+K496 begin batch=41 prev=30823 size=775 first=Mathlib.Algebra.Module.Equiv.Defs last=Mathlib.Algebra.BigOperators.Finsupp.Basic
+K496 verified batch=41 done=31598 total=65708 ms=243
+K496 begin batch=42 prev=31598 size=773 first=Mathlib.Algebra.BigOperators.Finsupp.Basic last=Mathlib.Topology.MetricSpace.Pseudo.Constructions
+K496 verified batch=42 done=32371 total=65708 ms=241
+K496 begin batch=43 prev=32371 size=768 first=Mathlib.Topology.MetricSpace.Pseudo.Constructions last=Mathlib.Algebra.Group.Subgroup.Defs
+K496 verified batch=43 done=33139 total=65708 ms=287
+K496 begin batch=44 prev=33139 size=768 first=Mathlib.Algebra.Group.Subgroup.Defs last=Mathlib.Algebra.Ring.Subring.Defs
+K496 verified batch=44 done=33907 total=65708 ms=270
+K496 begin batch=45 prev=33907 size=792 first=Mathlib.Algebra.Ring.Subring.Defs last=Mathlib.GroupTheory.Congruence.Defs
+K496 verified batch=45 done=34699 total=65708 ms=331
+K496 begin batch=46 prev=34699 size=768 first=Mathlib.GroupTheory.Congruence.Defs last=Mathlib.Topology.Algebra.Monoid
+K496 verified batch=46 done=35467 total=65708 ms=250
+K496 begin batch=47 prev=35467 size=771 first=Mathlib.Topology.Algebra.Monoid last=Mathlib.Topology.Algebra.Ring.Basic
+K496 verified batch=47 done=36238 total=65708 ms=443
+K496 begin batch=48 prev=36238 size=771 first=Mathlib.Topology.Algebra.Ring.Basic last=Mathlib.Analysis.Normed.Field.Basic
+K496 verified batch=48 done=37009 total=65708 ms=515
+K496 begin batch=49 prev=37009 size=776 first=Mathlib.Analysis.Normed.Field.Basic last=Mathlib.SetTheory.Cardinal.Order
+K496 verified batch=49 done=37785 total=65708 ms=185
+K496 begin batch=50 prev=37785 size=768 first=Mathlib.SetTheory.Cardinal.Order last=Mathlib.Topology.Algebra.Field
+K496 verified batch=50 done=38553 total=65708 ms=261
+K496 begin batch=51 prev=38553 size=772 first=Mathlib.Topology.Algebra.Field last=Mathlib.Topology.Instances.ENNReal.Lemmas
+K496 verified batch=51 done=39325 total=65708 ms=434
+K496 begin batch=52 prev=39325 size=768 first=Mathlib.Topology.Instances.ENNReal.Lemmas last=Mathlib.Analysis.Asymptotics.Lemmas
+K496 verified batch=52 done=40093 total=65708 ms=273
+K496 begin batch=53 prev=40093 size=805 first=Mathlib.Analysis.Asymptotics.Lemmas last=Mathlib.LinearAlgebra.TensorProduct.Defs
+K496 verified batch=53 done=40898 total=65708 ms=374
+K496 begin batch=54 prev=40898 size=787 first=Mathlib.LinearAlgebra.TensorProduct.Defs last=Mathlib.Data.Nat.Prime.Defs
+K496 verified batch=54 done=41685 total=65708 ms=517
+K496 begin batch=55 prev=41685 size=769 first=Mathlib.Data.Nat.Prime.Defs last=Mathlib.Data.Matrix.Basic
+K496 verified batch=55 done=42454 total=65708 ms=366
+K496 begin batch=56 prev=42454 size=768 first=Mathlib.Data.Matrix.Basic last=Mathlib.Algebra.Order.Field.Power
+K496 verified batch=56 done=43222 total=65708 ms=766
+K496 begin batch=57 prev=43222 size=772 first=Mathlib.Topology.Order.Lattice last=Mathlib.NumberTheory.ArithmeticFunction.Defs
+K496 verified batch=57 done=43994 total=65708 ms=384
+K496 begin batch=58 prev=43994 size=768 first=Mathlib.NumberTheory.ArithmeticFunction.Defs last=Mathlib.Analysis.Asymptotics.TVS
+K496 verified batch=58 done=44762 total=65708 ms=587
+K496 begin batch=59 prev=44762 size=769 first=Mathlib.Analysis.Asymptotics.TVS last=Mathlib.Analysis.LocallyConvex.WithSeminorms
+K496 verified batch=59 done=45531 total=65708 ms=572
+K496 begin batch=60 prev=45531 size=771 first=Mathlib.Analysis.LocallyConvex.WithSeminorms last=Mathlib.Data.Fintype.Inv
+K496 verified batch=60 done=46302 total=65708 ms=1349
+K496 begin batch=61 prev=46302 size=768 first=Mathlib.Data.Fintype.Inv last=Mathlib.Analysis.Calculus.FDeriv.Add
+K496 verified batch=61 done=47070 total=65708 ms=1530
+K496 begin batch=62 prev=47070 size=769 first=Mathlib.Analysis.Calculus.FDeriv.Add last=Mathlib.LinearAlgebra.Alternating.Basic
+K496 verified batch=62 done=47839 total=65708 ms=2189
+K496 begin batch=63 prev=47839 size=768 first=Mathlib.LinearAlgebra.Alternating.Basic last=Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
+K496 verified batch=63 done=48607 total=65708 ms=2129
+K496 begin batch=64 prev=48607 size=795 first=Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries last=Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+K496 verified batch=64 done=49402 total=65708 ms=2785
+K496 begin batch=65 prev=49402 size=770 first=Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno last=Mathlib.Topology.Instances.AddCircle.Real
+K496 verified batch=65 done=50172 total=65708 ms=1409
+K496 begin batch=66 prev=50172 size=807 first=Mathlib.Analysis.Normed.Group.AddCircle last=Mathlib.SetTheory.Ordinal.Basic
+K496 verified batch=66 done=50979 total=65708 ms=637
+K496 begin batch=67 prev=50979 size=769 first=Mathlib.SetTheory.Ordinal.Basic last=Mathlib.RingTheory.Adjoin.FG
+K496 verified batch=67 done=51748 total=65708 ms=585
+K496 begin batch=68 prev=51748 size=769 first=Mathlib.RingTheory.Adjoin.FG last=Mathlib.MeasureTheory.MeasurableSpace.Constructions
+K496 verified batch=68 done=52517 total=65708 ms=716
+K496 begin batch=69 prev=52517 size=768 first=Mathlib.MeasureTheory.MeasurableSpace.Constructions last=Mathlib.MeasureTheory.Measure.Sum
+K496 verified batch=69 done=53285 total=65708 ms=271
+K496 begin batch=70 prev=53285 size=770 first=Mathlib.MeasureTheory.Measure.Sum last=Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+K496 verified batch=70 done=54055 total=65708 ms=221
+K496 begin batch=71 prev=54055 size=792 first=Mathlib.MeasureTheory.Constructions.BorelSpace.Real last=Mathlib.Topology.MetricSpace.PiNat
+K496 verified batch=71 done=54847 total=65708 ms=323
+K496 begin batch=72 prev=54847 size=804 first=Mathlib.Topology.MetricSpace.PiNat last=Mathlib.Topology.ContinuousMap.Algebra
+K496 verified batch=72 done=55651 total=65708 ms=394
+K496 begin batch=73 prev=55651 size=769 first=Mathlib.Topology.ContinuousMap.Algebra last=Mathlib.MeasureTheory.Function.LpSpace.Basic
+K496 verified batch=73 done=56420 total=65708 ms=631
+K496 begin batch=74 prev=56420 size=768 first=Mathlib.MeasureTheory.Function.LpSpace.Basic last=Mathlib.MeasureTheory.Integral.SetToL1.ChangeMeasure
+K496 verified batch=74 done=57188 total=65708 ms=1922
+K496 begin batch=75 prev=57188 size=774 first=Mathlib.MeasureTheory.Integral.SetToL1.ChangeMeasure last=Mathlib.Analysis.InnerProductSpace.LinearMap
+K496 verified batch=75 done=57962 total=65708 ms=897
+K496 begin batch=76 prev=57962 size=779 first=Mathlib.Analysis.InnerProductSpace.LinearMap last=Mathlib.Analysis.Calculus.FDeriv.Measurable
+K496 verified batch=76 done=58741 total=65708 ms=1081
+K496 begin batch=77 prev=58741 size=778 first=Mathlib.Analysis.Calculus.FDeriv.Measurable last=Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
+K496 verified batch=77 done=59519 total=65708 ms=1226
+K496 begin batch=78 prev=59519 size=768 first=Mathlib.MeasureTheory.Function.Jacobian last=Mathlib.CategoryTheory.NatIso
+K496 verified batch=78 done=60287 total=65708 ms=1418
+K496 begin batch=79 prev=60287 size=774 first=Mathlib.CategoryTheory.NatIso last=Mathlib.Analysis.BoxIntegral.Partition.Filter
+K496 verified batch=79 done=61061 total=65708 ms=362
+K496 begin batch=80 prev=61061 size=768 first=Mathlib.Analysis.BoxIntegral.Partition.Filter last=Mathlib.MeasureTheory.Integral.CircleIntegral
+K496 verified batch=80 done=61829 total=65708 ms=933
+K496 begin batch=81 prev=61829 size=770 first=Mathlib.MeasureTheory.Integral.CircleIntegral last=Mathlib.Analysis.Complex.Circle
+K496 verified batch=81 done=62599 total=65708 ms=1709
+K496 begin batch=82 prev=62599 size=770 first=Mathlib.Analysis.Complex.Circle last=Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
+K496 verified batch=82 done=63369 total=65708 ms=1487
+K496 begin batch=83 prev=63369 size=772 first=Mathlib.Analysis.InnerProductSpace.Harmonic.Basic last=Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+K496 verified batch=83 done=64141 total=65708 ms=1941
+K496 begin batch=84 prev=64141 size=778 first=Mathlib.Analysis.LocallyConvex.AbsConvexOpen last=Mathlib.NumberTheory.LSeries.HurwitzZetaOdd
+K496 verified batch=84 done=64919 total=65708 ms=1667
+K496 begin batch=85 prev=64919 size=777 first=Mathlib.NumberTheory.LSeries.HurwitzZetaOdd last=ChallengeK230ThetaTransform
+K496 verified batch=85 done=65696 total=65708 ms=3994
+K496 begin batch=86 prev=65696 size=12 first=ChallengeK230Assembly last=ChallengeK230Assembly
+K496 verified batch=86 done=65708 total=65708 ms=27
+K496 schedule complete batches=86 entries=65708
+K388 replay_ms=57433
+K388 type verified HilbertPolya.K230.exists_hilbertPolyaCompact_of_primeSumEstimate
+K388 negative type check rejected
+K388_PASS module=ChallengeK230Assembly roots=4 checked=65714 axioms=3 missing=0 modified=0 open_target=false post_ms=270 total_ms=124511

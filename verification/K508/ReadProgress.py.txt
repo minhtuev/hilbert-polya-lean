@@ -1,0 +1,93 @@
+"""Check three archived logs of one interrupted run. No Lean execution.
+
+Exit 3 confirms the pinned partial records and interruption. Exit 1
+indicates an inconsistency. This program has no success verdict on Lean.
+"""
+from hashlib import sha256
+from pathlib import Path
+import re
+import sys
+
+
+def need(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def read_file(path, size, digest):
+    need(path.is_file() and not path.is_symlink(), "missing or linked " + path.name)
+    with path.open("rb") as source:
+        data = source.read(size + 1)
+    need(len(data) == size and sha256(data).hexdigest() == digest,
+         "wrong length or SHA-256 for " + path.name)
+    return data
+
+
+def check():
+    here = Path(__file__).resolve().parent
+    other = here.parent / "K496"
+    need(other.is_dir() and not other.is_symlink(), "missing or linked K496 folder")
+    worker = read_file(other / "replay.log", 312114,
+                       "5f7b416b1c87b68deeaf20949451441b674591eafc325d140b1ae27243360b5e")
+    box = read_file(other / "closed.txt", 21,
+                    "e8ac54cc39bc262dc7c4c713b60b1e4d5bc0fd99f068c681beb0c735f2426cd6")
+    output = read_file(here / "entrypoint.log", 313825,
+                       "675b77e183f0a1ebcc7f23028e7811c5143dbe8282c91d6de1f30c7385a3dee6")
+    need(box == b"24294.3\nbox exit 137\n", "collector status")
+    index = b"b39ab2a1d667ac8a429f7e039821232875086cf343c3e78695e825f12028d083"
+    header = (b"K497 waiting for input verification " + index + b"\n"
+              b"K497 input verification complete " + index + b"\n")
+    need(len(header) == 199 and output.startswith(header + worker), "header or prefix")
+    body = output[len(header):]
+    tick = re.compile(rb"[ 0-9]{5}s kernel check in progress \{[^{}\n]{0,540}\}\n")
+    extra = body[len(worker):]
+    need(len(extra) == 1512 and len(tick.findall(extra)) == 9
+         and not tick.sub(b"", extra), "extra output")
+    need(len(tick.findall(body)) == 734 and len(tick.findall(worker)) == 725,
+         "heartbeat counts")
+    need(body.splitlines()[-1].startswith(b"23893s kernel check in progress ")
+         and b"'VmRSS': '414770864 kB'" in body.splitlines()[-1], "last sample")
+    need(not any(token in output for token in
+                 [b"K497_END", b"K497_META", b"K497_CHUNK", b"checker exit "]),
+         "unexpected terminal record")
+    # Heartbeats can interrupt a checker line at a read boundary.
+    raw = tick.sub(b"", body)
+    stream = b"".join(s for s in raw.splitlines(keepends=True)
+                      if s.startswith((b"K388 ", b"K388_", b"K496 ")))
+    need(len(stream) == 184586 and sha256(stream).hexdigest() ==
+         "d9258f1ee037abc5c9e025c3c828d06b2abf46210bb56c3832d2852325565ac3",
+         "embedded partial checker text")
+    lines = stream.decode("utf-8").splitlines()
+    need(lines[0].startswith("K388 begin module=JointK357")
+         and lines[18] == "K388 equality and quotient checked, replaying 1491852 other declarations"
+         and lines[19] == "K496 plan entries=1491852 modules=160809 target=768",
+         "replay plan")
+    need(len(lines) == 20 + 2 * 768 + 1, "batch lines")
+    done = 0
+    for j in range(1, 770):
+        pos = 20 + 2 * (j - 1)
+        m = re.fullmatch(rf"K496 begin batch={j} prev={done} size=([1-9]\d*) first=.+ last=.+",
+                         lines[pos])
+        need(m, "batch start " + str(j))
+        size = int(m[1])
+        if j == 769:
+            need(size == 769 and done == 597981, "interrupted batch")
+            break
+        done += size
+        need(re.fullmatch(rf"K496 verified batch={j} done={done} total=1491852 ms=\d+",
+                          lines[pos + 1]), "batch end " + str(j))
+    print("768 completed batches, 597981 of 1491852 scheduled declarations.")
+    print("Batch 769 started. No completion line. Nine additional heartbeats in stdout.")
+    print("Last sampled RSS 414770864 kB at 23893 worker seconds.")
+    print("INTERRUPTED. Sandbox exit 137. No recorded verdict or cause.")
+    return 3
+
+
+if __name__ == "__main__":
+    try:
+        if len(sys.argv) != 1:
+            raise ValueError("run without arguments")
+        sys.exit(check())
+    except (ValueError, OSError, IndexError) as exc:
+        print("Cannot verify partial records.", exc, file=sys.stderr)
+        sys.exit(1)

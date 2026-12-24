@@ -1,0 +1,72 @@
+/- UNVERIFIED DRAFT for local review. Planned module K1070DirectAudit.lean.
+K1239. Examine declaration closures even when BOTH comparison routes are imported.
+The older compact proof and witness serve as detection controls. The comparison
+theorems are expected to mention zeros. The operator test stays separate.
+A finite name filter tests the listed route, and cannot exclude renamed copies
+or certify mathematical independence. Keep the exact positive checks as well.
+-/
+import K1070Direct
+import K1070Compact
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open Lean Elab Command
+
+namespace HilbertPolya.K1070
+
+elab "#k1070_check_routes" : command => do
+  let env ← getEnv
+  let fragments : List String :=
+    ["weilCDResolvent", "weilCDHamiltonian", "CDIndex", "CDHilbert",
+     "k212ToCDUnitary", "cdMass", "cdResolvent", "cdHamiltonian"]
+  let viaBridge : List Name :=
+    [``HilbertPolya.K212.k212ToCDUnitary, ``HilbertPolya.weilCDResolvent]
+  let viaCoordinates : List Name :=
+    [``HilbertPolya.K1070.Coordinates.compact,
+     ``HilbertPolya.K1070.Coordinates.selfAdjoint,
+     ``HilbertPolya.K1070.Coordinates.kernel,
+     ``HilbertPolya.K1070.Coordinates.eigen,
+     ``HilbertPolya.K1070.Coordinates.dimension,
+     ``HilbertPolya.K1070.Direct.action,
+     ``HilbertPolya.K1070.Direct.rank_node,
+     ``HilbertPolya.K1070.Direct.orders]
+  let roots : List (Name × Bool) :=
+    [(``HilbertPolya.K1070.compact_statement, true),
+     (``HilbertPolya.K1070.witnessed, true),
+     (``HilbertPolya.K1070.Direct.compact_statement, false),
+     (``HilbertPolya.K1070.Direct.witnessed, false)]
+  for (root, old) in roots do
+    let (seen, _, bad) := HilbertPolya.reachable env root
+    let mut hits : Array Name := #[]
+    let mut missing : Array Name := #[]
+    for c in seen do
+      if (env.find? c).isNone then missing := missing.push c
+      let s := c.toString
+      if fragments.any (fun f => (s.splitOn f).length > 1) then
+        hits := hits.push c
+    logInfo m!"{root} old={old} visited={seen.size} unresolved={missing.size} nonstandard={bad.size} CD={hits.size} sample={hits.toList.take 20}"
+    unless missing.isEmpty do
+      throwError m!"{root} unresolved names {missing.toList.take 10}"
+    unless bad.isEmpty do
+      throwError m!"{root} nonstandard dependencies {bad.toList.take 10}"
+    unless seen.contains ``HilbertPolya.K212.k212Operator do
+      throwError m!"{root} missing K212 operator"
+    let required := if old then viaBridge else viaCoordinates
+    for marker in required do
+      unless seen.contains marker do
+        throwError m!"{root} missing expected marker {marker}"
+    if old then
+      if hits.isEmpty then throwError m!"{root} failed detection control"
+    else
+      unless hits.isEmpty do
+        throwError m!"{root} reached excluded route {hits.toList.take 20}"
+    logInfo m!"{root} route check passed"
+
+#k1070_check_routes
+
+#hp_natural HilbertPolya.K212.k212Operator
+#print axioms HilbertPolya.K1070.Direct.compact_statement
+#print axioms HilbertPolya.K1070.Direct.witnessed
+
+end HilbertPolya.K1070

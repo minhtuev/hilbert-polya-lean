@@ -1,0 +1,515 @@
+Seven pinned inputs OK (K508T).
+K508T live, 9000 s hard cap, 4 cores, 64 GiB request, 256 GiB limit.
+    1s K1632 boundary rows 2232 mathlib 9117
+   11s verified Lean compiler 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
+   11s Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   12s verified and unpacked 200 bytes 9434913 free GiB 508
+   39s verified and unpacked 3700 bytes 188839820 free GiB 505
+   65s verified and unpacked 7200 bytes 365581755 free GiB 502
+   79s verified and unpacked 9117 bytes 460999207 free GiB 500
+   79s verified compressed bytes 460999207
+   80s verified and unpacked 200 bytes 5381101 free GiB 500
+   93s verified and unpacked 2232 bytes 89623637 free GiB 499
+   93s verified compressed bytes 89623637
+   93s K508T launching lean 14b5a9835e070881bacd360e3ce6bdcf62c128bcf19cc00fe75ecfd9f585e090
+   93s K508T rss_kb 300 hwm_kb 300
+  118s K508T base-absent 74/74
+  118s K508T start 0 GlobalTheory.SmGL.Segment.nu.congr_simp
+  118s K508T rss_at start 0 21024220
+  118s K508T ok 0 GlobalTheory.SmGL.Segment.nu.congr_simp ms=0
+  118s K508T rss_at ok 0 21024220
+  118s K508T start 1 GlobalTheory.SmGL.BlockRename.leviProj_rename
+  118s K508T rss_at start 1 21024220
+  118s K508T ok 1 GlobalTheory.SmGL.BlockRename.leviProj_rename ms=6
+  118s K508T rss_at ok 1 21024220
+  118s K508T start 2 GlobalTheory.SmGL.BlockRename.modExp_rename
+  118s K508T rss_at start 2 21024220
+  118s K508T ok 2 GlobalTheory.SmGL.BlockRename.modExp_rename ms=2
+  118s K508T rss_at ok 2 21024220
+  118s K508T start 3 GlobalTheory.SmGL.BlockRename.deltaHalf_rename
+  118s K508T rss_at start 3 21024220
+  118s K508T ok 3 GlobalTheory.SmGL.BlockRename.deltaHalf_rename ms=6
+  118s K508T rss_at ok 3 21024220
+  118s K508T start 4 GlobalTheory.SmGL.BlockRename.blk_rename
+  118s K508T rss_at start 4 21024220
+  118s K508T ok 4 GlobalTheory.SmGL.BlockRename.blk_rename ms=1
+  118s K508T rss_at ok 4 21024220
+  118s K508T start 5 _private.Development.AbelianVarietyTheory.Proofs.SatakeParameters.ParabolicInductionProductBlockRenamingEquiv.0.GlobalTheory.SmGL.BlockRename.mem_parab_rename._simp_1_1
+  118s K508T rss_at start 5 21024220
+  118s K508T ok 5 _private.Development.AbelianVarietyTheory.Proofs.SatakeParameters.ParabolicInductionProductBlockRenamingEquiv.0.GlobalTheory.SmGL.BlockRename.mem_parab_rename._simp_1_1 ms=1
+  118s K508T rss_at ok 5 21024220
+  118s K508T start 6 GlobalTheory.SmGL.BlockRename.mem_parab_rename
+  118s K508T rss_at start 6 21024220
+  118s K508T ok 6 GlobalTheory.SmGL.BlockRename.mem_parab_rename ms=1
+  118s K508T rss_at ok 6 21024220
+  118s K508T start 7 GlobalTheory.SmGL.BlockRename.kappa._proof_1
+  118s K508T rss_at start 7 21024220
+  118s K508T ok 7 GlobalTheory.SmGL.BlockRename.kappa._proof_1 ms=1
+  118s K508T rss_at ok 7 21024220
+  118s K508T start 8 GlobalTheory.SmGL.BlockRename.kappa
+  118s K508T rss_at start 8 21024220
+  118s K508T ok 8 GlobalTheory.SmGL.BlockRename.kappa ms=1
+  118s K508T rss_at ok 8 21024220
+  118s K508T start 9 GlobalTheory.SmGL.BlockRename.kappa_tprod
+  118s K508T rss_at start 9 21024220
+  118s K508T ok 9 GlobalTheory.SmGL.BlockRename.kappa_tprod ms=3
+  118s K508T rss_at ok 9 21024220
+  118s K508T start 10 GlobalTheory.SmGL.BlockRename.piTensor_rename
+  118s K508T rss_at start 10 21024220
+  118s K508T ok 10 GlobalTheory.SmGL.BlockRename.piTensor_rename ms=16
+  118s K508T rss_at ok 10 21024220
+  118s K508T start 11 GlobalTheory.SmGL.BlockRename.multiProd_rename
+  118s K508T rss_at start 11 21024220
+  118s K508T ok 11 GlobalTheory.SmGL.BlockRename.multiProd_rename ms=161
+  118s K508T rss_at ok 11 21044700
+  118s K508T start 12 GlobalTheory.T.parabolicInductionProduct_block_renaming_equiv
+  118s K508T rss_at start 12 21044700
+  118s K508T ok 12 GlobalTheory.T.parabolicInductionProduct_block_renaming_equiv ms=42
+  118s K508T rss_at ok 12 21044700
+  118s K508T start 13 GlobalTheory.EmptyProd.lineEquiv._proof_1
+  118s K508T rss_at start 13 21044700
+  118s K508T ok 13 GlobalTheory.EmptyProd.lineEquiv._proof_1 ms=22
+  118s K508T rss_at ok 13 21044700
+  118s K508T start 14 GlobalTheory.EmptyProd.lineEquiv._proof_4
+  118s K508T rss_at start 14 21044700
+  118s K508T ok 14 GlobalTheory.EmptyProd.lineEquiv._proof_4 ms=1
+  118s K508T rss_at ok 14 21044700
+  118s K508T start 15 GlobalTheory.EmptyProd.lineEquiv._proof_5
+  118s K508T rss_at start 15 21044700
+  118s K508T ok 15 GlobalTheory.EmptyProd.lineEquiv._proof_5 ms=0
+  118s K508T rss_at ok 15 21044700
+  118s K508T start 16 GlobalTheory.EmptyProd.lineEquiv._proof_2
+  118s K508T rss_at start 16 21044700
+  118s K508T ok 16 GlobalTheory.EmptyProd.lineEquiv._proof_2 ms=12
+  118s K508T rss_at ok 16 21044700
+  118s K508T start 17 GlobalTheory.EmptyProd.lineEquiv._proof_7
+  118s K508T rss_at start 17 21044700
+  118s K508T ok 17 GlobalTheory.EmptyProd.lineEquiv._proof_7 ms=23
+  118s K508T rss_at ok 17 21044700
+  118s K508T start 18 GlobalTheory.EmptyProd.lineEquiv._proof_3
+  118s K508T rss_at start 18 21044700
+  118s K508T ok 18 GlobalTheory.EmptyProd.lineEquiv._proof_3 ms=1
+  118s K508T rss_at ok 18 21044700
+  118s K508T start 19 GlobalTheory.EmptyProd.lineEquiv._proof_6
+  118s K508T rss_at start 19 21044700
+  118s K508T ok 19 GlobalTheory.EmptyProd.lineEquiv._proof_6 ms=0
+  118s K508T rss_at ok 19 21044700
+  118s K508T start 20 GlobalTheory.EmptyProd.lineEquiv
+  118s K508T rss_at start 20 21044700
+  118s K508T ok 20 GlobalTheory.EmptyProd.lineEquiv ms=22
+  118s K508T rss_at ok 20 21044700
+  118s K508T start 21 GlobalTheory.EmptyProd.multiProd_equiv_of_isEmpty
+  118s K508T rss_at start 21 21044700
+  118s K508T ok 21 GlobalTheory.EmptyProd.multiProd_equiv_of_isEmpty ms=44
+  118s K508T rss_at ok 21 21044700
+  118s K508T start 22 GlobalTheory.T.parabolicInductionProduct_equiv_of_no_blocks
+  118s K508T rss_at start 22 21044700
+  118s K508T ok 22 GlobalTheory.T.parabolicInductionProduct_equiv_of_no_blocks ms=17
+  118s K508T rss_at ok 22 21044700
+  118s K508T start 23 GlobalTheory.SmGL.StagesTwo.midChar
+  118s K508T rss_at start 23 21044700
+  118s K508T ok 23 GlobalTheory.SmGL.StagesTwo.midChar ms=2
+  118s K508T rss_at ok 23 21044700
+  118s K508T start 24 GlobalTheory.SmGL.StagesTwo.prod_lex
+  118s K508T rss_at start 24 21044700
+  118s K508T ok 24 GlobalTheory.SmGL.StagesTwo.prod_lex ms=1
+  118s K508T rss_at ok 24 21044700
+  118s K508T start 25 GlobalTheory.SmGL.StagesTwo.midSnd._proof_1
+  118s K508T rss_at start 25 21044700
+  118s K508T ok 25 GlobalTheory.SmGL.StagesTwo.midSnd._proof_1 ms=0
+  118s K508T rss_at ok 25 21044700
+  118s K508T start 26 GlobalTheory.SmGL.StagesTwo.sum_lex
+  118s K508T rss_at start 26 21044700
+  118s K508T ok 26 GlobalTheory.SmGL.StagesTwo.sum_lex ms=1
+  118s K508T rss_at ok 26 21044700
+  118s K508T start 27 GlobalTheory.SmGL.StagesTwo.modExp_inr
+  118s K508T rss_at start 27 21044700
+  118s K508T ok 27 GlobalTheory.SmGL.StagesTwo.modExp_inr ms=5
+  118s K508T rss_at ok 27 21044700
+  118s K508T start 28 GlobalTheory.SmGL.StagesTwo.modExp_inl
+  118s K508T rss_at start 28 21044700
+  118s K508T ok 28 GlobalTheory.SmGL.StagesTwo.modExp_inl ms=5
+  118s K508T rss_at ok 28 21044700
+  118s K508T start 29 GlobalTheory.SmGL.StagesTwo.deltaHalf_lex
+  118s K508T rss_at start 29 21044700
+  118s K508T ok 29 GlobalTheory.SmGL.StagesTwo.deltaHalf_lex ms=27
+  118s K508T rss_at ok 29 21044700
+  118s K508T start 30 GlobalTheory.SmGL.StagesTwo.parab_lex_le
+  118s K508T rss_at start 30 21044700
+  118s K508T ok 30 GlobalTheory.SmGL.StagesTwo.parab_lex_le ms=3
+  118s K508T rss_at ok 30 21044700
+  118s K508T start 31 GlobalTheory.SmGL.StagesTwo.blocks._proof_1
+  118s K508T rss_at start 31 21044700
+  118s K508T ok 31 GlobalTheory.SmGL.StagesTwo.blocks._proof_1 ms=0
+  118s K508T rss_at ok 31 21044700
+  118s K508T start 32 GlobalTheory.SmGL.StagesTwo.blocks
+  118s K508T rss_at start 32 21044700
+  118s K508T ok 32 GlobalTheory.SmGL.StagesTwo.blocks ms=3
+  118s K508T rss_at ok 32 21044700
+  118s K508T start 33 GlobalTheory.SmGL.StagesTwo.blocks_fst
+  118s K508T rss_at start 33 21044700
+  118s K508T ok 33 GlobalTheory.SmGL.StagesTwo.blocks_fst ms=3
+  118s K508T rss_at ok 33 21044700
+  118s K508T start 34 GlobalTheory.SmGL.StagesTwo.blocks_snd
+  118s K508T rss_at start 34 21044700
+  118s K508T ok 34 GlobalTheory.SmGL.StagesTwo.blocks_snd ms=4
+  118s K508T rss_at ok 34 21044700
+  118s K508T start 35 GlobalTheory.SmGL.StagesTwo.mem_parab_lex_iff
+  118s K508T rss_at start 35 21044700
+  118s K508T ok 35 GlobalTheory.SmGL.StagesTwo.mem_parab_lex_iff ms=9
+  118s K508T rss_at ok 35 21044700
+  118s K508T start 36 GlobalTheory.SmGL.StagesTwo.mid
+  118s K508T rss_at start 36 21044700
+  118s K508T ok 36 GlobalTheory.SmGL.StagesTwo.mid ms=4
+  118s K508T rss_at ok 36 21044700
+  118s K508T start 37 GlobalTheory.SmGL.StagesTwo.mid_le
+  118s K508T rss_at start 37 21044700
+  118s K508T ok 37 GlobalTheory.SmGL.StagesTwo.mid_le ms=6
+  118s K508T rss_at ok 37 21044700
+  118s K508T start 38 GlobalTheory.SmGL.StagesTwo.coe_mem_mid
+  118s K508T rss_at start 38 21044700
+  118s K508T ok 38 GlobalTheory.SmGL.StagesTwo.coe_mem_mid ms=7
+  118s K508T rss_at ok 38 21044700
+  118s K508T start 39 GlobalTheory.SmGL.StagesTwo.stage_one
+  118s K508T rss_at start 39 21044700
+  118s K508T ok 39 GlobalTheory.SmGL.StagesTwo.stage_one ms=172
+  118s K508T rss_at ok 39 21044700
+  118s K508T start 40 GlobalTheory.SmGL.StagesTwo.midSnd._proof_2
+  118s K508T rss_at start 40 21044700
+  118s K508T ok 40 GlobalTheory.SmGL.StagesTwo.midSnd._proof_2 ms=0
+  118s K508T rss_at ok 40 21044700
+  118s K508T start 41 GlobalTheory.SmGL.StagesTwo.midIncl
+  118s K508T rss_at start 41 21044700
+  118s K508T ok 41 GlobalTheory.SmGL.StagesTwo.midIncl ms=6
+  118s K508T rss_at ok 41 21044700
+  118s K508T start 42 GlobalTheory.SmGL.StagesTwo.midSnd._proof_3
+  118s K508T rss_at start 42 21044700
+  118s K508T ok 42 GlobalTheory.SmGL.StagesTwo.midSnd._proof_3 ms=9
+  118s K508T rss_at ok 42 21044700
+  118s K508T start 43 GlobalTheory.SmGL.StagesTwo.midSnd
+  118s K508T rss_at start 43 21044700
+  118s K508T ok 43 GlobalTheory.SmGL.StagesTwo.midSnd ms=7
+  118s K508T rss_at ok 43 21044700
+  118s K508T start 44 GlobalTheory.SmGL.StagesTwo.midProj
+  118s K508T rss_at start 44 21044700
+  118s K508T ok 44 GlobalTheory.SmGL.StagesTwo.midProj ms=5
+  118s K508T rss_at ok 44 21044700
+  118s K508T start 45 GlobalTheory.SmGL.StagesTwo.midChar_midProj
+  118s K508T rss_at start 45 21044700
+  118s K508T ok 45 GlobalTheory.SmGL.StagesTwo.midChar_midProj ms=24
+  118s K508T rss_at ok 45 21044700
+  118s K508T start 46 GlobalTheory.SmGL.StagesTwo.midRep
+  118s K508T rss_at start 46 21044700
+  118s K508T ok 46 GlobalTheory.SmGL.StagesTwo.midRep ms=7
+  118s K508T rss_at ok 46 21044700
+  118s K508T start 47 GlobalTheory.SmGL.StagesTwo.stage_two
+  118s K508T rss_at start 47 21044700
+  119s K508T ok 47 GlobalTheory.SmGL.StagesTwo.stage_two ms=240
+  119s K508T rss_at ok 47 21052892
+  119s K508T start 48 GlobalTheory.SmGL.StagesTwo.ind₂_parInd_parInd_equiv_of
+  119s K508T rss_at start 48 21052892
+  119s K508T ok 48 GlobalTheory.SmGL.StagesTwo.ind₂_parInd_parInd_equiv_of ms=388
+  119s K508T rss_at ok 48 21069276
+  119s K508T start 49 GlobalTheory.SmGL.StagesTwo.ind₂_parInd_parInd_equiv
+  119s K508T rss_at start 49 21069276
+  119s K508T ok 49 GlobalTheory.SmGL.StagesTwo.ind₂_parInd_parInd_equiv ms=112
+  119s K508T rss_at ok 49 21069276
+  119s K508T start 50 GlobalTheory.T.inductionInStages_twoFactors_equiv
+  119s K508T rss_at start 50 21069276
+  119s K508T ok 50 GlobalTheory.T.inductionInStages_twoFactors_equiv ms=104
+  119s K508T rss_at ok 50 21069276
+  119s K508T start 51 GlobalTheory.lexSumSplit_strictMono
+  119s K508T rss_at start 51 21069276
+  119s K508T ok 51 GlobalTheory.lexSumSplit_strictMono ms=8
+  119s K508T rss_at ok 51 21069276
+  119s K508T start 52 GlobalTheory.T.lexSum_splitFirstBlock_strictMono
+  119s K508T rss_at start 52 21069276
+  119s K508T ok 52 GlobalTheory.T.lexSum_splitFirstBlock_strictMono ms=0
+  119s K508T rss_at ok 52 21069276
+  119s K508T start 53 GlobalTheory.SmGL.Stages.splitEquiv._proof_2
+  119s K508T rss_at start 53 21069276
+  119s K508T ok 53 GlobalTheory.SmGL.Stages.splitEquiv._proof_2 ms=2
+  119s K508T rss_at ok 53 21069276
+  119s K508T start 54 GlobalTheory.SmGL.Stages.splitEquiv._proof_3
+  119s K508T rss_at start 54 21069276
+  119s K508T ok 54 GlobalTheory.SmGL.Stages.splitEquiv._proof_3 ms=1
+  119s K508T rss_at ok 54 21069276
+  119s K508T start 55 GlobalTheory.SmGL.Stages.splitEquiv._proof_1
+  119s K508T rss_at start 55 21069276
+  119s K508T ok 55 GlobalTheory.SmGL.Stages.splitEquiv._proof_1 ms=2
+  119s K508T rss_at ok 55 21069276
+  119s K508T start 56 GlobalTheory.SmGL.Stages.splitEquiv
+  119s K508T rss_at start 56 21069276
+  119s K508T ok 56 GlobalTheory.SmGL.Stages.splitEquiv ms=1
+  119s K508T rss_at ok 56 21069276
+  119s K508T start 57 GlobalTheory.SmGL.Stages.ind₂_equiv_right
+  119s K508T rss_at start 57 21069276
+  119s K508T ok 57 GlobalTheory.SmGL.Stages.ind₂_equiv_right ms=111
+  119s K508T rss_at ok 57 21069276
+  119s K508T start 58 GlobalTheory.SmGL.Stages.piTensor_tmulEquivDep
+  119s K508T rss_at start 58 21069276
+  119s K508T ok 58 GlobalTheory.SmGL.Stages.piTensor_tmulEquivDep ms=46
+  119s K508T rss_at ok 58 21069276
+  119s K508T start 59 GlobalTheory.SmGL.Stages.stages_equiv
+  119s K508T rss_at start 59 21069276
+  123s K508T rss_kb 21425692 hwm_kb 21425692
+  125s K508T ok 59 GlobalTheory.SmGL.Stages.stages_equiv ms=5785
+  125s K508T rss_at ok 59 21597724
+  125s K508T start 60 GlobalTheory.ProdReorder.multiProd_placing
+  125s K508T rss_at start 60 21597724
+  125s K508T ok 60 GlobalTheory.ProdReorder.multiProd_placing ms=28
+  125s K508T rss_at ok 60 21597724
+  125s K508T start 61 _private.Development.AbelianVarietyTheory.Proofs.InertiaEigenvalues.ParabolicInductionInStagesProductOfProductsStatement.0.flat_strictMono._proof_1_1
+  125s K508T rss_at start 61 21597724
+  125s K508T ok 61 _private.Development.AbelianVarietyTheory.Proofs.InertiaEigenvalues.ParabolicInductionInStagesProductOfProductsStatement.0.flat_strictMono._proof_1_1 ms=9
+  125s K508T rss_at ok 61 21597724
+  125s K508T start 62 _private.Development.AbelianVarietyTheory.Proofs.InertiaEigenvalues.ParabolicInductionInStagesProductOfProductsStatement.0.flat_strictMono._proof_1_2
+  125s K508T rss_at start 62 21597724
+  125s K508T ok 62 _private.Development.AbelianVarietyTheory.Proofs.InertiaEigenvalues.ParabolicInductionInStagesProductOfProductsStatement.0.flat_strictMono._proof_1_2 ms=13
+  125s K508T rss_at ok 62 21597724
+  125s K508T start 63 _private.Development.AbelianVarietyTheory.Proofs.InertiaEigenvalues.ParabolicInductionInStagesProductOfProductsStatement.0.flat_strictMono
+  125s K508T rss_at start 63 21597724
+  125s K508T ok 63 _private.Development.AbelianVarietyTheory.Proofs.InertiaEigenvalues.ParabolicInductionInStagesProductOfProductsStatement.0.flat_strictMono ms=3
+  125s K508T rss_at ok 63 21597724
+  125s K508T start 64 GlobalTheory.T.parabolicInduction_in_stages_product_of_products
+  125s K508T rss_at start 64 21597724
+  127s K508T ok 64 GlobalTheory.T.parabolicInduction_in_stages_product_of_products ms=1692
+  127s K508T rss_at ok 64 21216796
+  127s K508T start 65 GlobalTheory.SmGL.Segment.Precedes.congr_simp
+  127s K508T rss_at start 65 21216796
+  127s K508T ok 65 GlobalTheory.SmGL.Segment.Precedes.congr_simp ms=0
+  127s K508T rss_at ok 65 21216796
+  127s K508T start 66 GlobalTheory.segment_nu_nu
+  127s K508T rss_at start 66 21216796
+  153s K508T rss_kb 22120028 hwm_kb 22120028
+  183s K508T rss_kb 23351068 hwm_kb 23351068
+  213s K508T rss_kb 24557532 hwm_kb 24557532
+  243s K508T rss_kb 25739484 hwm_kb 25739484
+  273s K508T rss_kb 26933596 hwm_kb 26933596
+  303s K508T rss_kb 28092956 hwm_kb 28092956
+  333s K508T rss_kb 29250204 hwm_kb 29250204
+  363s K508T rss_kb 30380828 hwm_kb 30380828
+  393s K508T rss_kb 31515548 hwm_kb 31515548
+  423s K508T rss_kb 32730140 hwm_kb 32754716
+  453s K508T rss_kb 33916124 hwm_kb 33916124
+  483s K508T rss_kb 35120476 hwm_kb 35120476
+  513s K508T rss_kb 36304412 hwm_kb 36304412
+  543s K508T rss_kb 37445276 hwm_kb 37445276
+  573s K508T rss_kb 38592284 hwm_kb 38592284
+  603s K508T rss_kb 39688092 hwm_kb 39688092
+  633s K508T rss_kb 40753180 hwm_kb 40753180
+  663s K508T rss_kb 41832604 hwm_kb 41832604
+  693s K508T rss_kb 42932508 hwm_kb 42932508
+  723s K508T rss_kb 44466652 hwm_kb 44466652
+  753s K508T rss_kb 45320796 hwm_kb 45320796
+  783s K508T rss_kb 46443228 hwm_kb 46443228
+  813s K508T rss_kb 47575964 hwm_kb 47575964
+  843s K508T rss_kb 48684060 hwm_kb 48684060
+  873s K508T rss_kb 49743004 hwm_kb 49743004
+  903s K508T rss_kb 50828572 hwm_kb 50828572
+  933s K508T rss_kb 51867036 hwm_kb 51867036
+  963s K508T rss_kb 52942364 hwm_kb 52942364
+  993s K508T rss_kb 53991068 hwm_kb 53991068
+ 1023s K508T rss_kb 55086876 hwm_kb 55086876
+ 1053s K508T rss_kb 56129436 hwm_kb 56129436
+ 1083s K508T rss_kb 57192476 hwm_kb 57192476
+ 1113s K508T rss_kb 58206364 hwm_kb 58206364
+ 1143s K508T rss_kb 59259164 hwm_kb 59259164
+ 1173s K508T rss_kb 60289436 hwm_kb 60289436
+ 1203s K508T rss_kb 61360668 hwm_kb 61360668
+ 1233s K508T rss_kb 62421724 hwm_kb 62421724
+ 1263s K508T rss_kb 63499164 hwm_kb 63499164
+ 1293s K508T rss_kb 64564252 hwm_kb 64564252
+ 1323s K508T rss_kb 66376860 hwm_kb 66376860
+ 1353s K508T rss_kb 66772252 hwm_kb 66772252
+ 1383s K508T rss_kb 67933596 hwm_kb 67933596
+ 1413s K508T rss_kb 68988444 hwm_kb 68988444
+ 1443s K508T rss_kb 70033052 hwm_kb 70033052
+ 1473s K508T rss_kb 71110492 hwm_kb 71110492
+ 1503s K508T rss_kb 72224732 hwm_kb 72224732
+ 1533s K508T rss_kb 73334876 hwm_kb 73334876
+ 1563s K508T rss_kb 74447068 hwm_kb 74447068
+ 1593s K508T rss_kb 75561372 hwm_kb 75561372
+ 1623s K508T rss_kb 76667420 hwm_kb 76667420
+ 1653s K508T rss_kb 77695644 hwm_kb 77695644
+ 1683s K508T rss_kb 78619420 hwm_kb 78619420
+ 1713s K508T rss_kb 79555548 hwm_kb 79555548
+ 1743s K508T rss_kb 80647260 hwm_kb 80647260
+ 1773s K508T rss_kb 81753308 hwm_kb 81753308
+ 1803s K508T rss_kb 82834780 hwm_kb 82834780
+ 1833s K508T rss_kb 83910108 hwm_kb 83910108
+ 1863s K508T rss_kb 84934236 hwm_kb 84934236
+ 1893s K508T rss_kb 85974748 hwm_kb 85974748
+ 1923s K508T rss_kb 87019356 hwm_kb 87019356
+ 1953s K508T rss_kb 88068124 hwm_kb 88068124
+ 1983s K508T rss_kb 89096348 hwm_kb 89096348
+ 2013s K508T rss_kb 90167580 hwm_kb 90167580
+ 2043s K508T rss_kb 91263452 hwm_kb 91263452
+ 2073s K508T rss_kb 92324444 hwm_kb 92324444
+ 2103s K508T rss_kb 93391580 hwm_kb 93391580
+ 2133s K508T rss_kb 94493532 hwm_kb 94493532
+ 2163s K508T rss_kb 95564764 hwm_kb 95564764
+ 2193s K508T rss_kb 96634076 hwm_kb 96634076
+ 2223s K508T rss_kb 97654108 hwm_kb 97654108
+ 2253s K508T rss_kb 98698716 hwm_kb 98698716
+ 2283s K508T rss_kb 99753564 hwm_kb 99753564
+ 2313s K508T rss_kb 100835036 hwm_kb 100835036
+ 2343s K508T rss_kb 101865308 hwm_kb 101865308
+ 2373s K508T rss_kb 102909916 hwm_kb 102909916
+ 2403s K508T rss_kb 103960668 hwm_kb 103960668
+ 2433s K508T rss_kb 104999132 hwm_kb 104999132
+ 2463s K508T rss_kb 105990492 hwm_kb 105990492
+ 2493s K508T rss_kb 107020764 hwm_kb 107020764
+ 2523s K508T rss_kb 107989596 hwm_kb 107989596
+ 2553s K508T rss_kb 109003484 hwm_kb 109003484
+ 2583s K508T rss_kb 109986652 hwm_kb 109986652
+ 2613s K508T rss_kb 111229788 hwm_kb 111715164
+ 2643s K508T rss_kb 112243676 hwm_kb 112243676
+ 2673s K508T rss_kb 114748508 hwm_kb 114748508
+ 2703s K508T rss_kb 114472092 hwm_kb 114748508
+ 2733s K508T rss_kb 115496220 hwm_kb 115496220
+ 2763s K508T rss_kb 116516252 hwm_kb 116516252
+ 2793s K508T rss_kb 117550620 hwm_kb 117550620
+ 2823s K508T rss_kb 118564508 hwm_kb 118564508
+ 2853s K508T rss_kb 119557916 hwm_kb 119557916
+ 2883s K508T rss_kb 120581980 hwm_kb 120733532
+ 2913s K508T rss_kb 121612380 hwm_kb 121612380
+ 2943s K508T rss_kb 122654940 hwm_kb 122654940
+ 2973s K508T rss_kb 123699548 hwm_kb 123699548
+ 3003s K508T rss_kb 124707292 hwm_kb 124707292
+ 3033s K508T rss_kb 125737564 hwm_kb 125737564
+ 3063s K508T rss_kb 126733020 hwm_kb 126733020
+ 3093s K508T rss_kb 127767388 hwm_kb 127767388
+ 3123s K508T rss_kb 128732124 hwm_kb 128732124
+ 3153s K508T rss_kb 129690780 hwm_kb 129690780
+ 3183s K508T rss_kb 130651420 hwm_kb 130651420
+ 3213s K508T rss_kb 131593628 hwm_kb 131593628
+ 3243s K508T rss_kb 132572636 hwm_kb 132572636
+ 3273s K508T rss_kb 133578332 hwm_kb 133578332
+ 3303s K508T rss_kb 134569692 hwm_kb 134569692
+ 3333s K508T rss_kb 135532380 hwm_kb 135532380
+ 3363s K508T rss_kb 136544220 hwm_kb 136544220
+ 3393s K508T rss_kb 137476188 hwm_kb 137476188
+ 3423s K508T rss_kb 138426588 hwm_kb 138426588
+ 3453s K508T rss_kb 139405660 hwm_kb 139405660
+ 3483s K508T rss_kb 140425692 hwm_kb 140425692
+ 3513s K508T rss_kb 141398620 hwm_kb 141398620
+ 3543s K508T rss_kb 142412508 hwm_kb 142412508
+ 3573s K508T rss_kb 143424284 hwm_kb 143424284
+ 3603s K508T rss_kb 144466844 hwm_kb 144466844
+ 3633s K508T rss_kb 145458204 hwm_kb 145458204
+ 3663s K508T rss_kb 146468124 hwm_kb 146468124
+ 3693s K508T rss_kb 147465628 hwm_kb 147465628
+ 3723s K508T rss_kb 148434460 hwm_kb 148434460
+ 3753s K508T rss_kb 149403228 hwm_kb 149403228
+ 3783s K508T rss_kb 150386396 hwm_kb 150386396
+ 3813s K508T rss_kb 151383900 hwm_kb 151383900
+ 3843s K508T rss_kb 152354780 hwm_kb 152354780
+ 3873s K508T rss_kb 153274460 hwm_kb 153274460
+ 3903s K508T rss_kb 154239196 hwm_kb 154239196
+ 3933s K508T rss_kb 155193628 hwm_kb 155193628
+ 3963s K508T rss_kb 156146076 hwm_kb 156146076
+ 3993s K508T rss_kb 157075996 hwm_kb 157075996
+ 4023s K508T rss_kb 158032540 hwm_kb 158032540
+ 4053s K508T rss_kb 158987036 hwm_kb 158987036
+ 4083s K508T rss_kb 159951772 hwm_kb 159951772
+ 4113s K508T rss_kb 160918492 hwm_kb 160918492
+ 4143s K508T rss_kb 161922140 hwm_kb 161922140
+ 4173s K508T rss_kb 162931932 hwm_kb 162931932
+ 4203s K508T rss_kb 163943836 hwm_kb 163943836
+ 4233s K508T rss_kb 164951580 hwm_kb 164951580
+ 4263s K508T rss_kb 165961372 hwm_kb 165961372
+ 4293s K508T rss_kb 166928092 hwm_kb 166928092
+ 4323s K508T rss_kb 167913308 hwm_kb 167913308
+ 4353s K508T rss_kb 168880092 hwm_kb 168880092
+ 4383s K508T rss_kb 169879644 hwm_kb 169879644
+ 4413s K508T rss_kb 170875100 hwm_kb 170875100
+ 4443s K508T rss_kb 171837788 hwm_kb 171837788
+ 4473s K508T rss_kb 172800476 hwm_kb 172800476
+ 4503s K508T rss_kb 173767260 hwm_kb 173767260
+ 4533s K508T rss_kb 174758556 hwm_kb 174758556
+ 4563s K508T rss_kb 175733532 hwm_kb 175733532
+ 4593s K508T rss_kb 176726940 hwm_kb 176726940
+ 4623s K508T rss_kb 177699868 hwm_kb 177699868
+ 4653s K508T rss_kb 178648220 hwm_kb 178648220
+ 4683s K508T rss_kb 179586332 hwm_kb 179586332
+ 4713s K508T rss_kb 180542876 hwm_kb 180542876
+ 4743s K508T rss_kb 181480988 hwm_kb 181480988
+ 4773s K508T rss_kb 182435484 hwm_kb 182435484
+ 4803s K508T rss_kb 183385884 hwm_kb 183385884
+ 4833s K508T rss_kb 184336220 hwm_kb 184336220
+ 4863s K508T rss_kb 185270236 hwm_kb 185270236
+ 4893s K508T rss_kb 186206300 hwm_kb 186206300
+ 4923s K508T rss_kb 187093212 hwm_kb 187093212
+ 4953s K508T rss_kb 187992348 hwm_kb 187992348
+ 4983s K508T rss_kb 188893596 hwm_kb 188893596
+ 5013s K508T rss_kb 189788700 hwm_kb 189788700
+ 5043s K508T rss_kb 190667420 hwm_kb 190667420
+ 5073s K508T rss_kb 191544028 hwm_kb 191544028
+ 5103s K508T rss_kb 192437084 hwm_kb 192437084
+ 5133s K508T rss_kb 193340380 hwm_kb 193340380
+ 5163s K508T rss_kb 194233372 hwm_kb 194233372
+ 5193s K508T rss_kb 195097756 hwm_kb 195097756
+ 5223s K508T rss_kb 195968284 hwm_kb 195968284
+ 5253s K508T rss_kb 196877788 hwm_kb 196877788
+ 5283s K508T rss_kb 197754460 hwm_kb 197754460
+ 5313s K508T rss_kb 198622876 hwm_kb 198622876
+ 5343s K508T rss_kb 202393308 hwm_kb 202393308
+ 5373s K508T rss_kb 200865500 hwm_kb 202393308
+ 5403s K508T rss_kb 201768796 hwm_kb 202393308
+ 5433s K508T rss_kb 202626972 hwm_kb 202626972
+ 5463s K508T rss_kb 203599836 hwm_kb 203599836
+ 5493s K508T rss_kb 204566620 hwm_kb 204566620
+ 5523s K508T rss_kb 208453852 hwm_kb 208453852
+ 5553s K508T rss_kb 206926044 hwm_kb 208453852
+ 5583s K508T rss_kb 207901020 hwm_kb 208453852
+ 5613s K508T rss_kb 208857500 hwm_kb 208857500
+ 5643s K508T rss_kb 209850908 hwm_kb 209850908
+ 5673s K508T rss_kb 210870940 hwm_kb 210870940
+ 5703s K508T rss_kb 211854108 hwm_kb 211854108
+ 5733s K508T rss_kb 212798364 hwm_kb 212798364
+ 5763s K508T rss_kb 213744604 hwm_kb 213744604
+ 5793s K508T rss_kb 214713436 hwm_kb 214713436
+ 5823s K508T rss_kb 215669980 hwm_kb 215669980
+ 5853s K508T rss_kb 216649052 hwm_kb 216649052
+ 5883s K508T rss_kb 217554396 hwm_kb 217554396
+ 5913s K508T rss_kb 218488412 hwm_kb 218488412
+ 5943s K508T rss_kb 219440796 hwm_kb 219440796
+ 5973s K508T rss_kb 220595996 hwm_kb 220595996
+ 6003s K508T rss_kb 221630364 hwm_kb 221630364
+ 6033s K508T rss_kb 222634012 hwm_kb 222634012
+ 6063s K508T rss_kb 223660188 hwm_kb 223660188
+ 6093s K508T rss_kb 224719132 hwm_kb 224719132
+ 6123s K508T rss_kb 225724828 hwm_kb 225724828
+ 6153s K508T rss_kb 226771484 hwm_kb 226771484
+ 6183s K508T rss_kb 227840668 hwm_kb 227840668
+ 6213s K508T rss_kb 228903708 hwm_kb 228903708
+ 6243s K508T rss_kb 229968796 hwm_kb 229968796
+ 6273s K508T rss_kb 231052316 hwm_kb 231052316
+ 6303s K508T rss_kb 232144028 hwm_kb 232144028
+ 6333s K508T rss_kb 233184540 hwm_kb 233184540
+ 6363s K508T rss_kb 234206620 hwm_kb 234206620
+ 6393s K508T rss_kb 235251228 hwm_kb 235251228
+ 6423s K508T rss_kb 236297884 hwm_kb 236297884
+ 6453s K508T rss_kb 237367132 hwm_kb 237367132
+ 6483s K508T rss_kb 238399452 hwm_kb 238399452
+ 6513s K508T rss_kb 239417436 hwm_kb 239417436
+ 6543s K508T rss_kb 240480476 hwm_kb 240480476
+ 6573s K508T rss_kb 241549660 hwm_kb 241549660
+ 6603s K508T rss_kb 242631132 hwm_kb 242631132
+ 6633s K508T rss_kb 243675740 hwm_kb 243675740
+ 6663s K508T rss_kb 244744924 hwm_kb 244744924
+ 6693s K508T rss_kb 245793628 hwm_kb 245793628
+ 6723s K508T rss_kb 246795228 hwm_kb 246795228
+ 6753s K508T rss_kb 247772252 hwm_kb 247772252
+ 6783s K508T rss_kb 248734940 hwm_kb 248734940
+ 6813s K508T rss_kb 249705820 hwm_kb 249705820
+ 6843s K508T rss_kb 250693084 hwm_kb 250693084
+ 6873s K508T rss_kb 251692636 hwm_kb 251692636
+ 6903s K508T rss_kb 252663452 hwm_kb 252663452
+ 6933s K508T rss_kb 253650780 hwm_kb 253650780
+ 6963s K508T rss_kb 254621660 hwm_kb 254621660
+ 6993s K508T rss_kb 255576156 hwm_kb 255576156
+ 7023s K508T rss_kb 256585948 hwm_kb 256585948
+joint worker exit 128
+sandbox terminated after 7055.9 seconds

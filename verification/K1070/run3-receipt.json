@@ -1,0 +1,94 @@
+{
+  "source_commit": "6456e71b49cad1d2df97316e23574e5bcb79bc0a",
+  "archive_sha256": "347575f27dfee434eb39276075cf2a5d77ad5440dfb1a6327f80bdf5da734b2f",
+  "lean_version": "4.36.0",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "order": [
+    "K1070Walks",
+    "K1070Chain",
+    "K1070Basis",
+    "K1070Cyclic",
+    "K1070Data",
+    "K1070Compact",
+    "K1070Graph",
+    "K1070Root",
+    "K1070Signed"
+  ],
+  "all_passed": true,
+  "failed": [],
+  "wall_total_seconds": 145.7,
+  "results": {
+    "K1070Walks": {
+      "exit_code": 0,
+      "wall_seconds": 3.87,
+      "source_sha256": "e6c2f1a7590100d2ba55cbe75573752ee8838cb34f2e7f8f47a39ada9ad143e3",
+      "output": "/tmp/k1210/work/K1070Walks.lean:59:29: warning: `if_true` has been deprecated: Use `ite_true` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335t\u0335r\u0335u\u0335e\u0335i\u0332t\u0332e\u0332_\u0332t\u0332r\u0332u\u0332e\u0332\n/tmp/k1210/work/K1070Walks.lean:65:47: warning: `if_false` has been deprecated: Use `ite_false` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335f\u0335a\u0335l\u0335s\u0335e\u0335i\u0332t\u0332e\u0332_\u0332f\u0332a\u0332l\u0332s\u0332e\u0332\n/tmp/k1210/work/K1070Walks.lean:85:2: warning: Unused tactic linter: `<;>` can be replaced with `;`.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\n/tmp/k1210/work/K1070Walks.lean:85:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\n'HilbertPolya.K1070.walkRow_recur' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.cap_of_walk' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 356824,
+      "olean_sha256": "52c8734c7c03df6e13877d44a1bab580ab6b589944351df524811a4207e6df0e"
+    },
+    "K1070Chain": {
+      "exit_code": 0,
+      "wall_seconds": 3.57,
+      "source_sha256": "3901fcb5e287c6f7730eb2f53571218f4f20a7ab15804499fa274afffd944d92",
+      "output": "'HilbertPolya.K1070.makeChain' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Chain.orth' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 638136,
+      "olean_sha256": "e0bc4d5e44c5c0f8502aca02281aa719d44870fd210e7d8ae0f591b4be19d4a0"
+    },
+    "K1070Basis": {
+      "exit_code": 0,
+      "wall_seconds": 3.52,
+      "source_sha256": "e7228aa21214d119502f9224ac65b3b44e9350b7900eb8ba33dce8d26fdf3af8",
+      "output": "/tmp/k1210/work/K1070Basis.lean:114:0: warning: automatically included section variable(s) unused in theorem `HilbertPolya.K1070.Chain.power_coeff`:\n  [CompleteSpace E]\nconsider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:\n  omit [CompleteSpace E] in theorem ...\n\nNote: This linter can be disabled with `set_option linter.unusedSectionVars false`\n'HilbertPolya.K1070.Chain.even_dense' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Chain.intertwines' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Chain.even_power' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 427040,
+      "olean_sha256": "da837a261fe3b1ac78ceb442644cdc4d5b26d0c35a781a8237eab3daaba981c7"
+    },
+    "K1070Cyclic": {
+      "exit_code": 0,
+      "wall_seconds": 4.03,
+      "source_sha256": "268391ee66d44d8d1fa56b1dc3bf69539d7f4e89e22bddc4e6905611e1cdc66e",
+      "output": "'HilbertPolya.K1070.infinite_seq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.diag_cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.Chain.edges_le' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 556408,
+      "olean_sha256": "b52e8aab8cd20261dfd1757d9ae1ebaa2d4a296983a88f287ddc73599f011e8d"
+    },
+    "K1070Data": {
+      "exit_code": 0,
+      "wall_seconds": 6.29,
+      "source_sha256": "e10e6df7511bcfd5e226ac2c95c21f755bb6ccf132c623f5a07aa3fbad65e9e3",
+      "output": "/tmp/k1210/work/K1070Data.lean:117:16: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332\n'HilbertPolya.K1070.seed_cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.actual_cap' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.wp23' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 330168,
+      "olean_sha256": "770a84f8a3f5433b595ee13c4f39845da57858786a0388829d459787717f4e5b"
+    },
+    "K1070Compact": {
+      "exit_code": 0,
+      "wall_seconds": 7.02,
+      "source_sha256": "a3b98de9dea152d200458e8c1a8fa660956e90044a0f7baa6306c71d740b589c",
+      "output": "HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)\n'HilbertPolya.K1070.compact_statement' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 26984,
+      "olean_sha256": "a6d25b372917c57107ab0d250add6abcacc5a4a4e86a91227e067a57909b0684"
+    },
+    "K1070Graph": {
+      "exit_code": 0,
+      "wall_seconds": 7.38,
+      "source_sha256": "78c31a9f6d05dd0b12961198cc1dc9e6786dba3ed8d0f4235ce08ce3cc42926c",
+      "output": "'HilbertPolya.K1070.GraphMatch.strip' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.GraphMatch.full' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.unbounded_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 512976,
+      "olean_sha256": "add4015681c64b09b65f4a75a02e063587254c2c9610a61d4eff44b5ef0d6db3"
+    },
+    "K1070Root": {
+      "exit_code": 0,
+      "wall_seconds": 3.74,
+      "source_sha256": "d0c7554f6a9256d6d9a472b44bdcbdd3c45b05dc8fcd9dace9b9fad0e14bddcb",
+      "output": "/tmp/k1210/work/K1070Root.lean:53:6: warning: Unused tactic linter: `<;>` can be replaced with `;`.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\n/tmp/k1210/work/K1070Root.lean:78:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\n/tmp/k1210/work/K1070Root.lean:53:6: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\n/tmp/k1210/work/K1070Root.lean:78:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\n'HilbertPolya.K1070.root_of_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 392592,
+      "olean_sha256": "33d436072bcd491104645a7034adcb6ac8f55c5ef297ee154f1149a4afa71bf3"
+    },
+    "K1070Signed": {
+      "exit_code": 0,
+      "wall_seconds": 14.06,
+      "source_sha256": "ceb339bc5432710cd16e0b9e9c9bdc4fc9f0c00d46f9bc027d5ffa2c3d1b9b05",
+      "output": "/tmp/k1210/work/K1070Signed.lean:172:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice\n\nNote: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`\n/tmp/k1210/work/K1070Signed.lean:172:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.\n\nNote: This linter can be disabled with `set_option linter.unusedTactic false`\nHilbertPolya.K212.k212Hamiltonian: no forbidden dependencies (53062 constants checked)\n'HilbertPolya.K1070.graph_signed' depends on axioms: [propext, Classical.choice, Quot.sound]\n'HilbertPolya.K1070.both_forms' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "olean_bytes": 477848,
+      "olean_sha256": "6dedf5dc35a383752390b62109bdba0ae5f2e6be999cc9305d97d0ed8a0cd7c1"
+    }
+  }
+}

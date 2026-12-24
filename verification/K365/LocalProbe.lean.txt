@@ -1,0 +1,27 @@
+import ChallengeK230Assembly
+
+namespace HilbertPolya.K230
+
+example (h : PrimeSumEstimate) :
+    IsHilbertPolyaCompact weilCDResolvent ∧
+    IsHilbertPolyaUnboundedStrip weilCDHamiltonian ∧
+    (∀ x : CDHilbert weilFormZetaFull,
+      weilCDHamiltonian
+        ⟨weilCDHamiltonian ⟨weilCDResolvent x, cdResolvent_mem_cdHamiltonianDomain _ x⟩,
+          cdHamiltonian_cdResolvent_mem_cdHamiltonianDomain _ x⟩ +
+        ((1 / 4 : ℝ) : ℂ) • weilCDResolvent x = x) ∧
+    (∀ f : ℝ → ℂ, IsCc2Test f → 0 ≤ (weilFormZetaFull f).re) :=
+  joint_of_window (window_of_estimate h)
+
+example (h : PrimeSumEstimate) :
+    ∃ (E : Type) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E) (_ : CompleteSpace E)
+      (K : E →L[ℂ] E), IsHilbertPolyaCompact K :=
+  exists_hilbertPolyaCompact_of_primeSumEstimate h
+
+#hp_natural HilbertPolya.weilCDResolvent
+#hp_natural HilbertPolya.weilCDHamiltonian
+#print axioms estimate_of_comparison
+#print axioms joint_of_window
+#print axioms exists_hilbertPolyaCompact_of_primeSumEstimate
+
+end HilbertPolya.K230

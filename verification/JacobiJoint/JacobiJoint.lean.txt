@@ -1,0 +1,33 @@
+import JointK357
+import K1070Signed
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open scoped Classical InnerProductSpace
+namespace HilbertPolya.K1070
+open K212 K230Resolvent
+
+theorem both_from_projected :
+    IsHilbertPolyaCompact k212Operator ∧
+    ResolventPair k212Hamiltonian k212Operator ∧
+    IsHilbertPolyaUnboundedStrip k212Hamiltonian ∧
+    (∀ z, z ∈ fullSpectrum k212Hamiltonian ↔ IsNontrivialZero (1/2 + z * Complex.I)) ∧
+    (∀ z, z ∉ fullSpectrum k212Hamiltonian →
+      ∃ R : k212Space →L[ℂ] k212Space,
+        ShiftInverse k212Hamiltonian z R ∧ IsCompactOperator R) ∧
+    (∃ R : k212Space →L[ℂ] k212Space,
+      ShiftInverse k212Hamiltonian Complex.I R ∧ IsCompactOperator R) :=
+  both_forms K230.projected_estimate
+
+theorem witness_from_projected :
+    ∃ (E : Type) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E) (_ : CompleteSpace E)
+      (K : E →L[ℂ] E), IsHilbertPolyaCompact K :=
+  witnessed K230.projected_estimate
+
+#hp_natural HilbertPolya.K212.k212Operator
+#hp_natural HilbertPolya.K212.k212Hamiltonian
+#print axioms both_from_projected
+#print axioms witness_from_projected
+
+end HilbertPolya.K1070

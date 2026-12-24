@@ -1,0 +1,73 @@
+    0s free GiB 511 map limit 2147483647
+    0s checked proof inputs e5d63e6f8b733b078fe85acf7aa93827199e8da5269de4eda340d5543b336c9e c1572ba6a76ca69e39a81bf159d0683165d2d5966a7c0e01306a07799caf87f2 53 files 75349176 bytes
+    1s public source closure 0289e5c3d13cebb1dc45eda64ad73571dcf94fbb5a2b5b1799bd22b8825f4d0a 770ee72dff5fa19bd0a230f403b7347b16eb580a783ed4509ca25e8c1b3defd9 149237 9117
+   12s verified Lean compiler 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
+   13s Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   14s verified and unpacked 200 bytes 9434913 free GiB 508
+   33s verified and unpacked 3700 bytes 188839820 free GiB 505
+   51s verified and unpacked 7200 bytes 365581755 free GiB 502
+   61s verified and unpacked 9117 bytes 460999207 free GiB 500
+   61s verified compressed bytes 460999207
+   62s verified and unpacked 200 bytes 6716766 free GiB 500
+   74s verified and unpacked 3700 bytes 127708699 free GiB 498
+   87s verified and unpacked 7200 bytes 244397979 free GiB 496
+   99s verified and unpacked 10700 bytes 344487191 free GiB 494
+  110s verified and unpacked 14200 bytes 437057362 free GiB 492
+  120s verified and unpacked 17700 bytes 515775750 free GiB 491
+  132s verified and unpacked 21200 bytes 591615316 free GiB 489
+  143s verified and unpacked 24700 bytes 672944858 free GiB 488
+  154s verified and unpacked 28200 bytes 748673375 free GiB 486
+  165s verified and unpacked 31700 bytes 815356497 free GiB 485
+  177s verified and unpacked 35200 bytes 891669883 free GiB 484
+  187s verified and unpacked 38700 bytes 963700620 free GiB 482
+  199s verified and unpacked 42200 bytes 1046739480 free GiB 481
+  212s verified and unpacked 45700 bytes 1149591359 free GiB 479
+  224s verified and unpacked 49200 bytes 1240765872 free GiB 477
+  237s verified and unpacked 52700 bytes 1343557622 free GiB 475
+  257s verified and unpacked 56200 bytes 1442251607 free GiB 473
+  270s verified and unpacked 59700 bytes 1539335030 free GiB 471
+  282s verified and unpacked 63200 bytes 1653317645 free GiB 469
+  295s verified and unpacked 66700 bytes 1767705117 free GiB 466
+  307s verified and unpacked 70200 bytes 1877164694 free GiB 464
+  320s verified and unpacked 73700 bytes 1967888710 free GiB 462
+  333s verified and unpacked 77200 bytes 2083022003 free GiB 460
+  345s verified and unpacked 80700 bytes 2180770656 free GiB 458
+  357s verified and unpacked 84200 bytes 2284857251 free GiB 456
+  369s verified and unpacked 87700 bytes 2411513091 free GiB 454
+  384s verified and unpacked 91200 bytes 2567432939 free GiB 450
+  396s verified and unpacked 94700 bytes 2676423315 free GiB 448
+  409s verified and unpacked 98200 bytes 2775209434 free GiB 446
+  421s verified and unpacked 101700 bytes 2865119423 free GiB 444
+  433s verified and unpacked 105200 bytes 2945900864 free GiB 443
+  444s verified and unpacked 108700 bytes 3026734325 free GiB 441
+  455s verified and unpacked 112200 bytes 3103802293 free GiB 440
+  467s verified and unpacked 115700 bytes 3177677028 free GiB 438
+  479s verified and unpacked 119200 bytes 3302751267 free GiB 436
+  492s verified and unpacked 122700 bytes 3422609947 free GiB 434
+  507s verified and unpacked 126200 bytes 3590298018 free GiB 430
+  520s verified and unpacked 129700 bytes 3730033902 free GiB 428
+  533s verified and unpacked 133200 bytes 3836931076 free GiB 426
+  545s verified and unpacked 136700 bytes 3968586402 free GiB 423
+  559s verified and unpacked 140200 bytes 4116867077 free GiB 420
+  570s verified and unpacked 143700 bytes 4191752591 free GiB 419
+  582s verified and unpacked 147200 bytes 4301275431 free GiB 416
+  589s verified and unpacked 149237 bytes 4369526970 free GiB 415
+  589s verified compressed bytes 4369526970
+  594s checking JacobiJoint.lean be43b0987813d044abf43c46fc4f9ea0768789cefb00a7fd0b42bcb41c3a9f44
+  666s lean exit 0 elapsed 72.3 child peak KiB 85457696 output bytes 374
+HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)
+HilbertPolya.K212.k212Hamiltonian: no forbidden dependencies (53062 constants checked)
+'HilbertPolya.K1070.both_from_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HilbertPolya.K1070.witness_from_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+  666s OK JacobiJoint.olean 44848 bytes 51ca8fd365309e4f81b0ddb964fefb8714b6565a039bd67d12b3a26ac4538800
+  666s PASS combined Jacobi statements with compiled imports. Full replay and release gates not checked.
+  666s checking Solution.lean def957c646466dfe3bcebc73f5f720cbc023374e3098c64fd40418f44f8058d0
+  718s lean exit 0 elapsed 51.4 child peak KiB 85457696 output bytes 268
+HilbertPolya.K212.k212Operator: no forbidden dependencies (34589 constants checked)
+HilbertPolya.K212.k212Hamiltonian: no forbidden dependencies (53062 constants checked)
+'Solution.exists_hilbertPolyaCompact' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+  718s OK Solution.olean 10368 bytes 382aa5b3bb196b362eccbca49c50f03a09901af0f8c75856fe3d966fe339cc39
+  718s PASS Solution.exists_hilbertPolyaCompact : type_of% @HilbertPolya.exists_hilbertPolyaCompact. Full replay and release gates not checked.
+joint worker exit 0

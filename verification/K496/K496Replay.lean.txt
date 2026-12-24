@@ -1,0 +1,320 @@
+/-
+K496. Instrumented K388 single-process replay, Lean 4.36.0.
+
+  lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false --run scripts/k230_replay_batched.lean --local
+  lean -DautoImplicit=false -DrelaxedAutoImplicit=false --run scripts/k230_replay_batched.lean --joint
+
+The local mode checks conditional root declarations in ChallengeK230Assembly.
+The joint mode requires the three closed theorems in JointK357. Each mode
+rejects missing roots and unexpected origins. The loaded environment is
+only a data source. No environment containing project or library constants
+is passed to the first replay. The open target supplies ONLY its type.
+
+The traversal follows types, values (including opaque proofs), constructor
+and mutual inductive families and recursor rules. Lean's kernel creates all
+four quotient declarations at once. See LeanChecker.lean, checkExport.
+We initialize equality and the quotient in a fresh kernel and check the
+resulting primitive information before replaying the other declarations.
+This is a theorem-specific replay, not a replay of every imported file.
+-/
+import Lean
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open Lean
+
+namespace K230Replay
+
+abbrev Table := Std.HashMap Name ConstantInfo
+
+def localModule := `ChallengeK230Assembly
+def jointModule := `JointK357
+def openTarget := `HilbertPolya.exists_hilbertPolyaCompact
+def localEstimate := `HilbertPolya.K230.estimate_of_comparison
+def localJoint := `HilbertPolya.K230.joint_of_window
+def localCompact := `HilbertPolya.K230.exists_hilbertPolyaCompact_of_primeSumEstimate
+def localLink := `HilbertPolya.K230.compact_from_comparison
+def jointEstimate := `HilbertPolya.K230.projected_estimate
+def jointConclusion := `HilbertPolya.K230.joint_from_arithmetic
+def jointCompact := `HilbertPolya.K230.compact_from_arithmetic
+
+def roots (joint : Bool) : Array Name :=
+  if joint then #[jointEstimate, jointConclusion, jointCompact]
+  else #[localEstimate, localJoint, localCompact, localLink]
+
+def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def primitiveNames : List Name := [`Eq, `Eq.refl, `Quot, `Quot.mk, `Quot.lift, `Quot.ind]
+
+def failCheck {α : Type} (msg : String) : IO α :=
+  throw <| IO.userError msg
+
+def report (msg : String) : IO Unit := do
+  IO.println msg
+  (← IO.getStdout).flush
+
+def requireOrigin (env : Environment) (n m : Name) : IO Unit := do
+  let some idx := env.getModuleIdxFor? n | failCheck s!"no module for {n}"
+  let some actual := env.header.moduleNames[idx.toNat]? | failCheck s!"bad module index for {n}"
+  unless actual == m do failCheck s!"{n} comes from {actual}, expected {m}"
+
+def theoremType (env : Environment) (n m : Name) : IO Expr := do
+  requireOrigin env n m
+  let some (.thmInfo ci) := env.find? n | failCheck s!"missing theorem {n}"
+  unless ci.levelParams.isEmpty do failCheck s!"unexpected universe parameters {n}"
+  return ci.type
+
+/-- Constants occurring in the actual declaration, including the data
+that the kernel uses to reconstruct a mutual inductive declaration. -/
+def pushReferences (ci : ConstantInfo) (seen : Table) (stack : Array Name) : Array Name :=
+  let add (n : Name) (acc : Array Name) := if seen.contains n then acc else acc.push n
+  let stack := ci.type.foldConsts stack add
+  let stack := match ci.value? (allowOpaque := true) with
+    | some v => v.foldConsts stack add
+    | none => stack
+  match ci with
+  | .inductInfo i =>
+    i.ctors.foldl (fun a n => add n a) (i.all.foldl (fun a n => add n a) stack)
+  | .ctorInfo c => add c.induct stack
+  | .recInfo r =>
+    let s := r.all.foldl (fun a n => add n a) stack
+    r.rules.foldl (fun a q => q.rhs.foldConsts (add q.ctor a) add) s
+  | .quotInfo _ => primitiveNames.foldl (fun a n => add n a) stack
+  | _ => stack
+
+/-- One traversal shared by all roots. Reject forbidden dependencies at
+discovery, including partial and unsafe declarations that replay skips. -/
+def collect (source stock : Kernel.Environment) (targets : Array Name) : IO Table := do
+  let mut stack := targets
+  let mut tab : Table := {}
+  let mut axs : Array Name := #[]
+  let mut ni := 0
+  let mut nc := 0
+  let mut nr := 0
+  let mut nt := 0
+  let mut nq := 0
+  while !stack.isEmpty do
+    let n := stack.back!
+    stack := stack.pop
+    if tab.contains n then continue
+    if n == openTarget || n == `sorryAx || n == `Lean.ofReduceBool || n == `Lean.trustCompiler then
+      failCheck s!"forbidden dependency {n}"
+    let some ci := source.find? n | failCheck s!"missing dependency {n}"
+    unless ci.name == n do failCheck s!"wrong constant name at {n}"
+    if ci.isPartial || ci.isUnsafe then failCheck s!"partial or unsafe declaration {n}"
+    match ci with
+    | .axiomInfo _ =>
+      unless standardAxioms.contains n do failCheck s!"nonstandard axiom {n}"
+      unless stock.find? n == some ci do failCheck s!"nonstandard type of axiom {n}"
+      axs := axs.push n
+    | .thmInfo _ => nt := nt + 1
+    | .inductInfo _ => ni := ni + 1
+    | .ctorInfo _ => nc := nc + 1
+    | .recInfo _ => nr := nr + 1
+    | .quotInfo _ => nq := nq + 1
+    | _ => pure ()
+    tab := tab.insert n ci
+    stack := pushReferences ci tab stack
+    if tab.size % 100000 == 0 then report s!"K388 collecting {tab.size}"
+  unless axs.size == 3 && standardAxioms.all (fun n => axs.contains n) do
+    failCheck s!"unexpected axiom list {axs}"
+  unless nq == 4 do failCheck s!"unexpected quotient count {nq}"
+  report s!"K388 reachable={tab.size} theorems={nt} inductives={ni} constructors={nc} recursors={nr} quotient={nq} axioms={axs.size} {axs}"
+  return tab
+
+/-- The expected compact conclusion comes from the pinned target's
+statement. No open proof is ever added to the replay table. -/
+def expectedCompact (stockType : Expr) (joint : Bool) : Expr :=
+  if joint then stockType
+  else mkForall `h BinderInfo.default (mkConst `HilbertPolya.K230.PrimeSumEstimate) stockType
+
+def checkType (env : Kernel.Environment) (n : Name) (ty : Expr) : IO Unit := do
+  if ty.hasLooseBVars then failCheck s!"unbound variable in expected type of {n}"
+  let witness := Declaration.thmDecl {
+    name := `K388CheckedType
+    levelParams := []
+    type := ty
+    value := mkConst n
+  }
+  match env.addDeclCore 0 0 witness (cancelTk? := none) with
+  | .error _ => failCheck s!"kernel did not accept {n} at the expected type"
+  | .ok _ => report s!"K388 type verified {n}"
+
+def compareEntry (tab : Table) (result : Kernel.Environment) (n : Name) : IO Unit := do
+  let some ci := tab[n]? | failCheck s!"no entry in input closure for {n}"
+  let some actual := result.find? n | failCheck s!"missing after replay {n}"
+  unless actual == ci do failCheck s!"changed after replay {n}"
+
+/-- The same endpoint must fail when presented as a proof of False.
+Insist on a type mismatch, excluding incidental failures of the check. -/
+def rejectWrongType (env : Kernel.Environment) (n : Name) : IO Unit := do
+  let witness := Declaration.thmDecl {
+    name := `K388RejectedType
+    levelParams := []
+    type := mkConst ``False
+    value := mkConst n
+  }
+  match env.addDeclCore 0 0 witness (cancelTk? := none) with
+  | .error (.declTypeMismatch ..) => report "K388 negative type check rejected"
+  | .error _ => failCheck "unexpected rejection reason in negative type check"
+  | .ok _ => failCheck "kernel did not reject a deliberate type mismatch"
+
+/-- Reject a malformed or incomplete bootstrap. The equality block is
+needed before the kernel can install the four quotient primitives. -/
+def bootstrap (tab : Table) : IO Kernel.Environment := do
+  let base := (← mkEmptyEnvironment).toKernelEnv
+  let count := base.constants.fold (fun k _ _ => k + 1) (0 : Nat)
+  unless count == 0 && !base.quotInit do failCheck "nonempty kernel base"
+  let mut first : Table := {}
+  for n in [`Eq, `Eq.refl, `Quot] do
+    let some ci := tab[n]? | failCheck s!"missing bootstrap declaration {n}"
+    first := first.insert n ci
+  let result ← base.replay first
+  for n in primitiveNames do compareEntry tab result n
+  return result
+
+/-- Scheduling reads the imported ModuleData.constNames arrays in
+module order, just as Lean.finalizeImport does. Their union includes
+every imported declaration. No rebuilding of module-sized arrays per
+constant is needed. Constant values come only from the checked table. -/
+def batchTarget : Nat := 768
+
+/-- No imported environment is accepted here. A batch extends the one
+previously checked kernel. Standard Lean replay keeps unlimited heartbeats.
+The before/after counters exclude the six bootstrap entries. -/
+def replayBatch (base : Kernel.Environment) (part : Table) (seq prev total : Nat)
+    (first last : Name) : IO Kernel.Environment := do
+  let start ← IO.monoMsNow
+  unless part.size > 0 && prev + part.size ≤ total do failCheck "invalid batch size"
+  let firstMod := (first.toString.take 160).toString
+  let lastMod := (last.toString.take 160).toString
+  report s!"K496 begin batch={seq} prev={prev} size={part.size} first={firstMod} last={lastMod}"
+  let result ← base.replay part
+  for (n, _) in part do compareEntry part result n
+  let elapsed := (← IO.monoMsNow) - start
+  report s!"K496 verified batch={seq} done={prev + part.size} total={total} ms={elapsed}"
+  return result
+
+/-- Visit modules in import order and seeds in deterministic name order.
+Before crossing a boundary, finish the entire dependency closure of the
+last seed, including its inductive group. The requested size is a target,
+not a hard cap. Even when a later module supplies a prerequisite, that
+prerequisite is checked at its first use.
+
+The traversal does not use 'already in kernel' to discard names. Every
+entry in body is scheduled once, including all constructor and recursor
+records present in the input. Each batch and the final table are checked
+against the kernel's output. -/
+def replayBatched (prim : Kernel.Environment) (body : Table)
+    (modules : Array Name) (groups : Array ModuleData) : IO Kernel.Environment := do
+  unless groups.size == modules.size do failCheck "module index size mismatch"
+  report s!"K496 plan entries={body.size} modules={modules.size} target={batchTarget}"
+  let mut result := prim
+  let mut seen : Table := Std.HashMap.emptyWithCapacity (capacity := body.size)
+  let mut part : Table := {}
+  let mut seq := 0
+  let mut completed := 0
+  let mut first := Name.anonymous
+  let mut last := Name.anonymous
+  for h : idx in [:groups.size] do
+    -- A name may occur in multiple modules. The first seed or forward
+    -- reference schedules its selected value, and later visits skip it.
+    let names := groups[idx].constNames.filter (fun n => body.contains n)
+    if names.isEmpty then continue
+    let some modName := modules[idx]? | failCheck "missing group module"
+    for seed in names.qsort Name.lt do
+      if seen.contains seed then continue
+      if part.isEmpty then first := modName
+      last := modName
+      let mut stack := #[seed]
+      while !stack.isEmpty do
+        let n := stack.back!
+        stack := stack.pop
+        if seen.contains n || primitiveNames.contains n then continue
+        let some ci := body[n]? | failCheck s!"out of closure {n}"
+        seen := seen.insert n ci
+        part := part.insert n ci
+        stack := pushReferences ci seen stack
+      if part.size ≥ batchTarget then
+        seq := seq + 1
+        result ← replayBatch result part seq completed body.size first last
+        completed := completed + part.size
+        unless completed == seen.size do failCheck "overlapping batches"
+        part := {}
+  unless part.isEmpty do
+    seq := seq + 1
+    result ← replayBatch result part seq completed body.size first last
+    completed := completed + part.size
+  unless seq > 0 && completed == body.size && seen.size == body.size do
+    failCheck s!"incomplete schedule done={completed} assigned={seen.size} expected={body.size}"
+  for (n, _) in body do
+    unless seen.contains n do failCheck s!"not scheduled {n}"
+  report s!"K496 schedule complete batches={seq} entries={completed}"
+  return result
+
+def run (joint : Bool) : IO Unit := do
+  let t0 ← IO.monoMsNow
+  let mainModule := if joint then jointModule else localModule
+  let targets := roots joint
+  report s!"K388 begin module={mainModule} targets={targets}"
+  let reference ← Lean.importModules #[{module := `Init}] {} (loadExts := false)
+  let env ← Lean.importModules #[{module := mainModule}] {} (loadExts := false)
+  let t1 ← IO.monoMsNow
+  report s!"K388 modules={env.header.moduleNames.size} import_ms={t1-t0}"
+  let targetType ← theoremType env openTarget `Challenge
+  requireOrigin env `HilbertPolya.IsHilbertPolyaCompact `Challenge
+  requireOrigin env `HilbertPolya.IsHilbertPolyaUnboundedStrip `ChallengeWeilExplicitFormula
+  requireOrigin env `HilbertPolya.weilFormZetaFull `HilbertPolya.WeilGNSOperator
+  requireOrigin env `HilbertPolya.weilCDResolvent `HilbertPolya.WeilGNSOperator
+  requireOrigin env `HilbertPolya.weilCDHamiltonian `HilbertPolya.WeilUnboundedOperator
+  requireOrigin env `HilbertPolya.K230.PrimeSumEstimate localModule
+  requireOrigin env localCompact localModule
+  requireOrigin env localEstimate localModule
+  let jointInput ← theoremType env localJoint localModule
+  let .forallE _ _ jointType _ := jointInput | failCheck "unexpected local comparison type"
+  for n in targets do discard <| theoremType env n mainModule
+  let tab ← collect env.toKernelEnv reference.toKernelEnv targets
+  let required := #[localEstimate, localJoint, localCompact,
+    `HilbertPolya.K230.PrimeSumEstimate, `HilbertPolya.K230.approximation_of_window,
+    `HilbertPolya.weilCDResolvent, `HilbertPolya.weilCDHamiltonian]
+  for n in targets ++ required do
+    unless tab.contains n do failCheck s!"missing mandatory declaration {n}"
+  if joint then
+    for n in [`IbisPrime.window, `UpperTheory.Comparison₂.Gz_eq] do
+      unless tab.contains n do failCheck s!"missing arithmetic declaration {n}"
+    requireOrigin env `IbisPrime.window `IbisPrime
+    requireOrigin env `UpperTheory.Comparison₂.Gz_eq
+      `Development.AutomorphicArithmetic.PrimitiveCosets.GzEq
+  let t2 ← IO.monoMsNow
+  report s!"K388 closure_ms={t2-t1} open_target=false partial=0 unsafe=0"
+  let prim ← bootstrap tab
+  let body := primitiveNames.foldl (fun t n => t.erase n) tab
+  report s!"K388 equality and quotient checked, replaying {body.size} other declarations"
+  let result ← replayBatched prim body env.header.moduleNames env.header.moduleData
+  let t3 ← IO.monoMsNow
+  report s!"K388 replay_ms={t3-t2}"
+  if (result.find? openTarget).isSome then failCheck "open theorem present after replay"
+  for (n, _) in tab do compareEntry tab result n
+  let endpoint := if joint then jointCompact else localCompact
+  checkType result endpoint (expectedCompact targetType joint)
+  if joint then
+    checkType result jointEstimate (mkConst `HilbertPolya.K230.PrimeSumEstimate)
+    checkType result jointConclusion jointType
+  rejectWrongType result endpoint
+  let t4 ← IO.monoMsNow
+  report s!"K388_PASS module={mainModule} roots={targets.size} checked={tab.size} axioms=3 missing=0 modified=0 open_target=false post_ms={t4-t3} total_ms={t4-t0}"
+
+end K230Replay
+
+def main (args : List String) : IO UInt32 := do
+  try
+    let joint ← match args with
+      | ["--local"] => pure false
+      | ["--joint"] => pure true
+      | _ => K230Replay.failCheck "use exactly --local or --joint"
+    Lean.initSearchPath (← Lean.getBuildDir)
+    K230Replay.run joint
+    return 0
+  catch e =>
+    IO.eprintln s!"K388_FAIL {e}"
+    return 1

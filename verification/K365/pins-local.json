@@ -1,0 +1,142 @@
+{
+  "Challenge.olean": {
+    "bytes": 806552,
+    "sha256": "c00f800d6e3df0ac2490b700c4d607627064dd9d1c607681d2d4d96d42e373a4",
+    "source_sha256": "17bf22934909c28bc61d56d826bd1e0f7d6b760b50e5ab295daa366fa1d6730b"
+  },
+  "ChallengeHorizontalBound.olean": {
+    "bytes": 4173136,
+    "sha256": "04109a6991151e5b843ffcf24007cfa51787f944f9b0b0b58f881db49e20d11e",
+    "source_sha256": "e561250d59e791489b24e9ef3deae84b8c8e712632f355f70e3ee72589b57911"
+  },
+  "ChallengeK230Assembly.olean": {
+    "bytes": 128008,
+    "sha256": "4d6d55009d7779b0121f227a6c00724f94111c610b5735890dfc6f7b98710287",
+    "source_sha256": "b5905f1859e266f72e1ca2cbeb11c58a8779b6d8a4ae9afce656ccffce9ad18d"
+  },
+  "ChallengeK230Commutator.olean": {
+    "bytes": 1181584,
+    "sha256": "8e2e3d390ca65668a4dd45bec125f5a69c46b337edbfa530fb770bacc558cbf1",
+    "source_sha256": "1d610db9dedf5708f16f94ac1d63b7b2ee6c8beceef3dc1fc225006d5d30e0f8"
+  },
+  "ChallengeK230CrossingIdentity.olean": {
+    "bytes": 735848,
+    "sha256": "e61b1a1e7dd01bb648bc528155b0f7881f255f07df538394409be9af2a01efc0",
+    "source_sha256": "ac97df75dd0ab46870b885c736fcc70850836f373f97305e4fe8ed20e4534398"
+  },
+  "ChallengeK230LaplaceIdentity.olean": {
+    "bytes": 1814480,
+    "sha256": "955085aff307705db47bd141cd36502259419e819cfad6191a035699f852c8af",
+    "source_sha256": "1646a4ff2ee24bcc3804fb3ddfe5925eb1e8e7e8108d1f257bc6cf5eb84ea583"
+  },
+  "ChallengeK230SignedCertified.olean": {
+    "bytes": 5423136,
+    "sha256": "6a2051e1833988b4b8150ec9b3534bf4d45cc24d5cc49b86bbf1427a145fe543",
+    "source_sha256": "73ebcdfddff7d576beeabe523628b706f9ffff4c1a962729ee3fce52f6842ddd"
+  },
+  "ChallengeK230ThetaODE.olean": {
+    "bytes": 737408,
+    "sha256": "c4643cd05590deb892f32d89ec594cb985953d67d8ae18b4a44b460c88c1f5a2",
+    "source_sha256": "3ff7086b712e94636e9d944960ab662cf4e3bb8e0b1479cf467e0e60d17bb521"
+  },
+  "ChallengeK230ThetaPositive.olean": {
+    "bytes": 648008,
+    "sha256": "ad920610e8a9ef13e9d815d08f5d1ac6da559cf1605065e90770562a01657e8a",
+    "source_sha256": "0fb12cc64a1db739d8a73b3c0e2eb212fb08179bd041bf37ee40056ed0e1a173"
+  },
+  "ChallengeK230ThetaTransform.olean": {
+    "bytes": 4581208,
+    "sha256": "2ed3c638e9d9bd381e9d5b43fe38832a2f8214c6b057f500233ee94d456871aa",
+    "source_sha256": "60daeaa6fbf1f1dd0f544ced475628279f79e35fc822487c7008a2745323bceb"
+  },
+  "ChallengeRectResidue.olean": {
+    "bytes": 2238648,
+    "sha256": "51cc940797c4565cb5c0a93b3d50a7781f638f001c9918c77120275992f05561",
+    "source_sha256": "7a615f0149187f6b481f495857ff546fa66aa8363d3f19b40b2b72304f443c28"
+  },
+  "ChallengeTierABridge.olean": {
+    "bytes": 194368,
+    "sha256": "a103a3122b40a545fc77a46809ea291186fee108609bde6da9796e81fd592607",
+    "source_sha256": "182170e343086deeba58daf96fcd5925a2ba5f0fbd8a57c8821885756005dac6"
+  },
+  "ChallengeWeilExplicitFormula.olean": {
+    "bytes": 1394336,
+    "sha256": "fabb62be65063042602754b56cb9d5e134148fe08c0ec9d83101a4207c4450ec",
+    "source_sha256": "0f84cfe57fb5fc74e8b0dd21a78cc8024e94e14c3d6531ad17d0aee10eefb15d"
+  },
+  "ChallengeWeilPositivityEquiv.olean": {
+    "bytes": 4531616,
+    "sha256": "632dc7c8df2c8d3b4b8c5ca510c9ffdbcf8810e56038724cda1b3547709c3052",
+    "source_sha256": "a96bbb5bd605cdc560682ac93181204ab835768ff9074122b941410f0e489d68"
+  },
+  "ChallengeWeilTestTransform.olean": {
+    "bytes": 3121888,
+    "sha256": "2621ecab061bfec381f0eb0e7a0d659d4ca65636a6da9d0adc98d283d161cf0e",
+    "source_sha256": "74a4ed6f190ab998206c160f8f2c0cb2ac805b5d5d676078aafcd98d7a1aace5"
+  },
+  "ChallengeZeroSummability.olean": {
+    "bytes": 1878728,
+    "sha256": "1c3fe2c70804a6c19b6c91d0351d2ef0776a77c6708d26db4928d80c9ccbfb4a",
+    "source_sha256": "b63e79738517b5ed20e54f3dd0cdc91171bfef7f3fb4ecf3ce0d5c416017e22f"
+  },
+  "HilbertPolya/ArchKernZetaBounds.olean": {
+    "bytes": 2680144,
+    "sha256": "ad67bbef9327bd60d6e560695d100e2c101ddbc0ae8229578e2ef67ce8d0861b",
+    "source_sha256": "9b0594554b3a90de48e5353ff8951ba1cd0a24d8df0c022935a16636749338e1"
+  },
+  "HilbertPolya/ArchimedeanPositivity.olean": {
+    "bytes": 936640,
+    "sha256": "19fa81f64b992badadd35973f5a5f3173464841a2ac83a512d9a7f3f6238223e",
+    "source_sha256": "228532dd332561788ff8d50b65eb5621a15884ba4f73754621be1c4ea768e23c"
+  },
+  "HilbertPolya/FiniteLPositivity.olean": {
+    "bytes": 318144,
+    "sha256": "a42058bbe4ccbdc39e5c21886b3032fc88a36d88bea1acad44e856e2b03082f0",
+    "source_sha256": "7302c8ec0194974ddd8153205065a6a284d2154279725fc590204a07168993ac"
+  },
+  "HilbertPolya/FormResolvent.olean": {
+    "bytes": 1074816,
+    "sha256": "d71182a72a3a7539218cb500aa4b0f0624d370afb337089e040721a7901e68d0",
+    "source_sha256": "b4e8f4297d597709705f6968c930eed7dfd2887666f2c51ee50f25ab99bbdfb3"
+  },
+  "HilbertPolya/K230PrimeRamp.olean": {
+    "bytes": 1265880,
+    "sha256": "66675c1af5d6ef6009a1948223031d70103925ef643bd34ccecf14f4999ef9be",
+    "source_sha256": "4c7ba025ed769558db9b6a0d490f0ece1acb27b59287c71d7a8ff0d9d5fde487"
+  },
+  "HilbertPolya/K230ThetaKernel.olean": {
+    "bytes": 964832,
+    "sha256": "f203aee509bd978fd5cef0bd7e3f7b298a7ad9a79b9bea2f8bf1171c784c8e7d",
+    "source_sha256": "7ccbae38d9c1ddbb4eaf1f9984c9db874b4255489581b448a9fceab7a41ae189"
+  },
+  "HilbertPolya/Naturality.olean": {
+    "bytes": 579248,
+    "sha256": "96659d78b2b6b370252f25831fa33020980f1ebf8554f7919d7a37cb59653c4c",
+    "source_sha256": "7fbb131542bd1c06951343ef55f7932f031634f5eefa01abe84108a2aea1f2cc"
+  },
+  "HilbertPolya/PrimeEngagingPositivity.olean": {
+    "bytes": 1754912,
+    "sha256": "6d8d2ae35889a3ddb57076be3f46996d271472781b1db71dbf8f33fb5de19dac",
+    "source_sha256": "41a163cecc58063e07ff2d05aad630e74f47be39ed8f17286efe3ec1393f837a"
+  },
+  "HilbertPolya/SchurCertificate.olean": {
+    "bytes": 4997560,
+    "sha256": "06506a6be2994e3c308442c63f0eb3c3b608d35cb0cb2d3ad838f1f970fb8fcc",
+    "source_sha256": "9b018d8ea25eca14a3f08f292a0e6108e9342f951fa5edd422ce185270009f5f"
+  },
+  "HilbertPolya/WeilForm.olean": {
+    "bytes": 369608,
+    "sha256": "d9bed2f895dca590f238aad8628bfabbe62944ba6cceafd29a2730b1abb6fc21",
+    "source_sha256": "830bd8a43ed4f8d14e5aca1c5e2be72d3dd0f5024c2e3bbfc213948f407c692b"
+  },
+  "HilbertPolya/WeilGNSOperator.olean": {
+    "bytes": 3436144,
+    "sha256": "d5ce2ec2c7f370ca08f4abbfa68e461e60f512616db460a8e56fab7a9271918d",
+    "source_sha256": "2b8bafa5b0226c5ea8b1948fff82c6058c6de7edb4b7cfb7053be2e9ae205172"
+  },
+  "HilbertPolya/WeilUnboundedOperator.olean": {
+    "bytes": 1078664,
+    "sha256": "c07cbcf2fd5722aa60a98064dae7468f6726cba588212e14851684d155548bef",
+    "source_sha256": "2c2923b02acc22dce5a47f5edcf26ef237a763f3606e4d7940d62229d977b001"
+  }
+}

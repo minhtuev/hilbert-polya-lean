@@ -1,0 +1,25 @@
+{
+  "challenge_source_sha256": "17bf22934909c28bc61d56d826bd1e0f7d6b760b50e5ab295daa366fa1d6730b",
+  "elapsed_seconds": 724.1,
+  "inputs": {
+    "IbisPrime.lean": "fb4f4280eed4c0359ca5fcda3b5291cefef1c629c885b97a9aaaa50addf31f36",
+    "JacobiJoint.lean": "be43b0987813d044abf43c46fc4f9ea0768789cefb00a7fd0b42bcb41c3a9f44",
+    "Solution.lean": "def957c646466dfe3bcebc73f5f720cbc023374e3098c64fd40418f44f8058d0",
+    "excluded.json": "520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd",
+    "math.json.gz": "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc",
+    "objects.json": "c1572ba6a76ca69e39a81bf159d0683165d2d5966a7c0e01306a07799caf87f2",
+    "proof-only.zip": "e5d63e6f8b733b078fe85acf7aa93827199e8da5269de4eda340d5543b336c9e",
+    "verify.py": "07d47ef11b7c9bd4da087241ca9a4113451759bb3ec9c68e7c1b80053ea64fff"
+  },
+  "joint_object_bytes": 44848,
+  "joint_object_sha256": "51ca8fd365309e4f81b0ddb964fefb8714b6565a039bd67d12b3a26ac4538800",
+  "lean_exits": [
+    0,
+    0
+  ],
+  "output_bytes": 10368,
+  "output_sha256": "382aa5b3bb196b362eccbca49c50f03a09901af0f8c75856fe3d966fe339cc39",
+  "scope": "The earlier application reproduced the same output digest. Solution checks its witness at the exact type of the open theorem. Both use the same compiled imports. No full replay.",
+  "transcript_sha256": "e4ab712490a1a817f09afe7baec9f2ef517dfbedaf7e5ca91d10fee7d1dce187",
+  "worker_exit": 0
+}

@@ -1,0 +1,85 @@
+name: Verify Lean 4 Export
+
+on:
+  push:
+    branches: [main, refactor/public-review]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline-audit:
+    name: Offline Structure, Closure & Receipt Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline export and receipt verification
+        run: python3 -B scripts/verify_export.py
+
+  lean-conditional-build:
+    name: Lean 4.36.0 Conditional Direct-Coordinate Build (58 modules)
+    runs-on: ubuntu-latest
+    needs: offline-audit
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & Lean v4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Verify exact Lean version
+        run: |
+          lean --version
+          lean --version | grep -q "4.36.0"
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build conditional targets (HilbertPolya & Audit)
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee ci-build.log
+
+      - name: Assert direct-route separation, positive controls, #hp_natural, and standard axioms
+        run: |
+          python3 -B - <<'PY'
+          import re
+          from pathlib import Path
+
+          log = Path("ci-build.log").read_text(encoding="utf-8")
+          patterns = [
+              # Compact direct route & positive control (Audit.CompactAudit)
+              r"HilbertPolya\.DirectSpectrum\.compact_statement old=true visited=\d+ unresolved=0 nonstandard=0 CD=[1-9]\d* ",
+              r"HilbertPolya\.DirectSpectrum\.witnessed old=true visited=\d+ unresolved=0 nonstandard=0 CD=[1-9]\d* ",
+              r"HilbertPolya\.DirectSpectrum\.Direct\.compact_statement old=false visited=\d+ unresolved=0 nonstandard=0 CD=0 sample=\[\]",
+              r"HilbertPolya\.DirectSpectrum\.Direct\.witnessed old=false visited=\d+ unresolved=0 nonstandard=0 CD=0 sample=\[\]",
+              r"HilbertPolya\.DirectSpectrum\.Direct\.witnessed route check passed",
+              # Signed direct route & positive control (Audit.SignedAudit)
+              r"exact signed type comparison passed",
+              r"HilbertPolya\.DirectSpectrum\.both_forms old=true visited=\d+ unresolved=0 nonstandard=0 CD=[1-9]\d* ",
+              r"HilbertPolya\.DirectSpectrum\.both_forms signed route check passed",
+              r"HilbertPolya\.DirectSpectrum\.same_signature old=false visited=\d+ unresolved=0 nonstandard=0 CD=0 sample=\[\]",
+              r"HilbertPolya\.DirectSpectrum\.same_signature signed route check passed",
+              r"HilbertPolya\.DirectSpectrum\.Raw\.raw_spectrum raw check passed on \d+ names",
+              r"HilbertPolya\.DirectSpectrum\.Raw\.prime_pair raw check passed on \d+ names",
+              r"HilbertPolya\.DirectSpectrum\.Direct\.resolvent_pair raw check passed on \d+ names",
+              # Operator naturality (#hp_natural)
+              r"HilbertPolya\.PrimeJacobi\.primeJacobiCompact: no forbidden dependencies \(\d+ constants checked\)",
+              r"HilbertPolya\.PrimeJacobi\.primeJacobiHamiltonian: no forbidden dependencies \(\d+ constants checked\)",
+              r"HilbertPolya\.DirectSpectrum\.Raw\.raw_spectrum: no forbidden dependencies \(\d+ constants checked\)",
+              # Named theorem axiom reports
+              r"'HilbertPolya\.DirectSpectrum\.Direct\.compact_statement' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'HilbertPolya\.DirectSpectrum\.Direct\.witnessed' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'HilbertPolya\.DirectSpectrum\.same_signature' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+          ]
+          missing = [p for p in patterns if not re.search(p, log)]
+          if missing:
+              raise SystemExit(f"Missing expected audit lines in ci-build.log:\n" + "\n".join(missing))
+          if "sorryAx" in log:
+              raise SystemExit("Unexpected sorryAx in build log!")
+          print(f"All {len(patterns)} CI audit assertions passed cleanly.")
+          PY

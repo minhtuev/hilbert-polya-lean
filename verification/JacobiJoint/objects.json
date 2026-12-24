@@ -1,0 +1,277 @@
+{
+  "archive_bytes": 25329277,
+  "archive_sha256": "e5d63e6f8b733b078fe85acf7aa93827199e8da5269de4eda340d5543b336c9e",
+  "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "objects": {
+    "Challenge.olean": {
+      "bytes": 806552,
+      "origin": "K1210 input 3",
+      "sha256": "c00f800d6e3df0ac2490b700c4d607627064dd9d1c607681d2d4d96d42e373a4"
+    },
+    "ChallengeHorizontalBound.olean": {
+      "bytes": 4173136,
+      "origin": "K1210 input 3",
+      "sha256": "04109a6991151e5b843ffcf24007cfa51787f944f9b0b0b58f881db49e20d11e"
+    },
+    "ChallengeK212Bridge.olean": {
+      "bytes": 683808,
+      "origin": "K1210 input 3",
+      "sha256": "71690cff0bc6d21ea06ecb3a49858b5cd987bc9e633ba09a5fe6411e64a1d877"
+    },
+    "ChallengeK230Assembly.olean": {
+      "bytes": 128008,
+      "origin": "K1210 input 3",
+      "sha256": "4d6d55009d7779b0121f227a6c00724f94111c610b5735890dfc6f7b98710287"
+    },
+    "ChallengeK230Commutator.olean": {
+      "bytes": 1181584,
+      "origin": "K1210 input 3",
+      "sha256": "8e2e3d390ca65668a4dd45bec125f5a69c46b337edbfa530fb770bacc558cbf1"
+    },
+    "ChallengeK230CrossingIdentity.olean": {
+      "bytes": 735848,
+      "origin": "K1210 input 3",
+      "sha256": "e61b1a1e7dd01bb648bc528155b0f7881f255f07df538394409be9af2a01efc0"
+    },
+    "ChallengeK230ElemRect.olean": {
+      "bytes": 1730088,
+      "origin": "K1210 input 3",
+      "sha256": "4b697809f9016117e4f263e75bd43db40920c802a5c62bf14c837e2eedf63815"
+    },
+    "ChallengeK230LaplaceIdentity.olean": {
+      "bytes": 1814480,
+      "origin": "K1210 input 3",
+      "sha256": "955085aff307705db47bd141cd36502259419e819cfad6191a035699f852c8af"
+    },
+    "ChallengeK230Resolvent.olean": {
+      "bytes": 1075704,
+      "origin": "K1210 input 3",
+      "sha256": "3da39ba0d58ee12030d7770f803c87bb2fd3d11d5c422c3dae96a179a7853c02"
+    },
+    "ChallengeK230SignedCertified.olean": {
+      "bytes": 5423136,
+      "origin": "K1210 input 3",
+      "sha256": "6a2051e1833988b4b8150ec9b3534bf4d45cc24d5cc49b86bbf1427a145fe543"
+    },
+    "ChallengeK230ThetaODE.olean": {
+      "bytes": 737408,
+      "origin": "K1210 input 3",
+      "sha256": "c4643cd05590deb892f32d89ec594cb985953d67d8ae18b4a44b460c88c1f5a2"
+    },
+    "ChallengeK230ThetaPositive.olean": {
+      "bytes": 648008,
+      "origin": "K1210 input 3",
+      "sha256": "ad920610e8a9ef13e9d815d08f5d1ac6da559cf1605065e90770562a01657e8a"
+    },
+    "ChallengeK230ThetaTransform.olean": {
+      "bytes": 4581208,
+      "origin": "K1210 input 3",
+      "sha256": "2ed3c638e9d9bd381e9d5b43fe38832a2f8214c6b057f500233ee94d456871aa"
+    },
+    "ChallengeRectResidue.olean": {
+      "bytes": 2238648,
+      "origin": "K1210 input 3",
+      "sha256": "51cc940797c4565cb5c0a93b3d50a7781f638f001c9918c77120275992f05561"
+    },
+    "ChallengeTierABridge.olean": {
+      "bytes": 194368,
+      "origin": "K1210 input 3",
+      "sha256": "a103a3122b40a545fc77a46809ea291186fee108609bde6da9796e81fd592607"
+    },
+    "ChallengeWeilExplicitFormula.olean": {
+      "bytes": 1394336,
+      "origin": "K1210 input 3",
+      "sha256": "fabb62be65063042602754b56cb9d5e134148fe08c0ec9d83101a4207c4450ec"
+    },
+    "ChallengeWeilPositivityEquiv.olean": {
+      "bytes": 4531616,
+      "origin": "K1210 input 3",
+      "sha256": "632dc7c8df2c8d3b4b8c5ca510c9ffdbcf8810e56038724cda1b3547709c3052"
+    },
+    "ChallengeWeilTestTransform.olean": {
+      "bytes": 3121888,
+      "origin": "K1210 input 3",
+      "sha256": "2621ecab061bfec381f0eb0e7a0d659d4ca65636a6da9d0adc98d283d161cf0e"
+    },
+    "ChallengeZeroSummability.olean": {
+      "bytes": 1878728,
+      "origin": "K1210 input 3",
+      "sha256": "1c3fe2c70804a6c19b6c91d0351d2ef0776a77c6708d26db4928d80c9ccbfb4a"
+    },
+    "HilbertPolya/ArchKernZetaBounds.olean": {
+      "bytes": 2680144,
+      "origin": "K1210 input 3",
+      "sha256": "ad67bbef9327bd60d6e560695d100e2c101ddbc0ae8229578e2ef67ce8d0861b"
+    },
+    "HilbertPolya/ArchimedeanPositivity.olean": {
+      "bytes": 936640,
+      "origin": "K1210 input 3",
+      "sha256": "19fa81f64b992badadd35973f5a5f3173464841a2ac83a512d9a7f3f6238223e"
+    },
+    "HilbertPolya/FiniteLPositivity.olean": {
+      "bytes": 318144,
+      "origin": "K1210 input 3",
+      "sha256": "a42058bbe4ccbdc39e5c21886b3032fc88a36d88bea1acad44e856e2b03082f0"
+    },
+    "HilbertPolya/FormResolvent.olean": {
+      "bytes": 1074816,
+      "origin": "K1210 input 3",
+      "sha256": "d71182a72a3a7539218cb500aa4b0f0624d370afb337089e040721a7901e68d0"
+    },
+    "HilbertPolya/K212GradeUnitary.olean": {
+      "bytes": 4258184,
+      "origin": "K1210 input 3",
+      "sha256": "388ef2324c24ccff74445c27f44fd72414ff6a5a735ace7fc264f13eb710ae33"
+    },
+    "HilbertPolya/K212OperatorDef.olean": {
+      "bytes": 3609712,
+      "origin": "K1210 input 3",
+      "sha256": "457d54976b1bf8eb8d6e6f5366cfda77b4397638db73a80994b7a5afff8f4a29"
+    },
+    "HilbertPolya/K212UnboundedDef.olean": {
+      "bytes": 1027416,
+      "origin": "K1210 input 3",
+      "sha256": "bde57708f4ac39c41f5a8bd9523ef0355fc03287faa809150a9a995c3152d91e"
+    },
+    "HilbertPolya/K230PrimeRamp.olean": {
+      "bytes": 1265880,
+      "origin": "K1210 input 3",
+      "sha256": "66675c1af5d6ef6009a1948223031d70103925ef643bd34ccecf14f4999ef9be"
+    },
+    "HilbertPolya/K230ThetaKernel.olean": {
+      "bytes": 964832,
+      "origin": "K1210 input 3",
+      "sha256": "f203aee509bd978fd5cef0bd7e3f7b298a7ad9a79b9bea2f8bf1171c784c8e7d"
+    },
+    "HilbertPolya/Naturality.olean": {
+      "bytes": 579248,
+      "origin": "K1210 input 3",
+      "sha256": "96659d78b2b6b370252f25831fa33020980f1ebf8554f7919d7a37cb59653c4c"
+    },
+    "HilbertPolya/PrimeEngagingPositivity.olean": {
+      "bytes": 1754912,
+      "origin": "K1210 input 3",
+      "sha256": "6d8d2ae35889a3ddb57076be3f46996d271472781b1db71dbf8f33fb5de19dac"
+    },
+    "HilbertPolya/SchurCertificate.olean": {
+      "bytes": 4997560,
+      "origin": "K1210 input 3",
+      "sha256": "06506a6be2994e3c308442c63f0eb3c3b608d35cb0cb2d3ad838f1f970fb8fcc"
+    },
+    "HilbertPolya/WeilForm.olean": {
+      "bytes": 369608,
+      "origin": "K1210 input 3",
+      "sha256": "d9bed2f895dca590f238aad8628bfabbe62944ba6cceafd29a2730b1abb6fc21"
+    },
+    "HilbertPolya/WeilGNSOperator.olean": {
+      "bytes": 3436144,
+      "origin": "K1210 input 3",
+      "sha256": "d5ce2ec2c7f370ca08f4abbfa68e461e60f512616db460a8e56fab7a9271918d"
+    },
+    "HilbertPolya/WeilUnboundedOperator.olean": {
+      "bytes": 1078664,
+      "origin": "K1210 input 3",
+      "sha256": "c07cbcf2fd5722aa60a98064dae7468f6726cba588212e14851684d155548bef"
+    },
+    "IbisPrime.olean": {
+      "bytes": 151864,
+      "origin": "K365 output",
+      "sha256": "bbfbb4624ad737735fc0a84f1dae52a8998f74c1960d1822a7c1c9d81c415870"
+    },
+    "IbisPrime.olean.private": {
+      "bytes": 1526768,
+      "origin": "K365 output",
+      "sha256": "950097b2e3f028b78bc184ab80949e93335ce9685e525d10cbf5431b7c706ffb"
+    },
+    "IbisPrime.olean.server": {
+      "bytes": 80080,
+      "origin": "K365 output",
+      "sha256": "524461abca454184a043bd9ab0e8dc187c7d7dc0178185c9dd4d1fe484ca3394"
+    },
+    "JointK357.olean": {
+      "bytes": 41432,
+      "origin": "K365 output",
+      "sha256": "0d132cf5d8bd45d787033045aa22592b291e966f7d03ff4f463359578be5f520"
+    },
+    "K1070Basis.olean": {
+      "bytes": 427040,
+      "origin": "K1210 output 3",
+      "sha256": "da837a261fe3b1ac78ceb442644cdc4d5b26d0c35a781a8237eab3daaba981c7"
+    },
+    "K1070Chain.olean": {
+      "bytes": 638136,
+      "origin": "K1210 output 3",
+      "sha256": "e0bc4d5e44c5c0f8502aca02281aa719d44870fd210e7d8ae0f591b4be19d4a0"
+    },
+    "K1070Compact.olean": {
+      "bytes": 26984,
+      "origin": "K1210 output 3",
+      "sha256": "a6d25b372917c57107ab0d250add6abcacc5a4a4e86a91227e067a57909b0684"
+    },
+    "K1070Constant.olean": {
+      "bytes": 718440,
+      "origin": "K1210 input 3",
+      "sha256": "1e0761b5545e2732926d8db6fb3077775079ee3b8c0053aeeceeb17d1bce8f3b"
+    },
+    "K1070Contour.olean": {
+      "bytes": 758856,
+      "origin": "K1210 input 3",
+      "sha256": "c209b40952a8a03d59895b8ff7992d9489636d33a46c95e8120346a9d9383dbf"
+    },
+    "K1070Cyclic.olean": {
+      "bytes": 556408,
+      "origin": "K1210 output 3",
+      "sha256": "b52e8aab8cd20261dfd1757d9ae1ebaa2d4a296983a88f287ddc73599f011e8d"
+    },
+    "K1070Data.olean": {
+      "bytes": 330168,
+      "origin": "K1210 output 3",
+      "sha256": "770a84f8a3f5433b595ee13c4f39845da57858786a0388829d459787717f4e5b"
+    },
+    "K1070Graph.olean": {
+      "bytes": 512976,
+      "origin": "K1210 output 3",
+      "sha256": "add4015681c64b09b65f4a75a02e063587254c2c9610a61d4eff44b5ef0d6db3"
+    },
+    "K1070Growth.olean": {
+      "bytes": 806408,
+      "origin": "K1210 input 3",
+      "sha256": "14e48c30c7e083f5f7769e9ee72346b2426f555ee2527292786b07452c9aa2c5"
+    },
+    "K1070Levels.olean": {
+      "bytes": 690696,
+      "origin": "K1210 input 3",
+      "sha256": "377046e975c4656c4a99eb21e0ef259669a9fe7b2778a49704f566b034460c5f"
+    },
+    "K1070Residue.olean": {
+      "bytes": 775496,
+      "origin": "K1210 input 3",
+      "sha256": "03b0e128dbc4f4ddbe7dfe61f188cf84f3ad69a90dc546a430884d133094f4de"
+    },
+    "K1070Root.olean": {
+      "bytes": 392592,
+      "origin": "K1210 output 3",
+      "sha256": "33d436072bcd491104645a7034adcb6ac8f55c5ef297ee154f1149a4afa71bf3"
+    },
+    "K1070Samples.olean": {
+      "bytes": 649704,
+      "origin": "K1210 input 3",
+      "sha256": "c033c43e408d026380823cc00c270fd325309dbb1f1183d2e5d42fa5d1e20546"
+    },
+    "K1070Signed.olean": {
+      "bytes": 477848,
+      "origin": "K1210 output 3",
+      "sha256": "6dedf5dc35a383752390b62109bdba0ae5f2e6be999cc9305d97d0ed8a0cd7c1"
+    },
+    "K1070Walks.olean": {
+      "bytes": 356824,
+      "origin": "K1210 output 3",
+      "sha256": "52c8734c7c03df6e13877d44a1bab580ab6b589944351df524811a4207e6df0e"
+    }
+  },
+  "r3_revision": "6456e71b49cad1d2df97316e23574e5bcb79bc0a",
+  "source_doc_commit": "5033e5f5586efb8edab439e3065215c85864aa5c",
+  "source_doc_sha256": "1de62cc8b606c2a1d6a592c3ce4fd310ecf1d212b2321d9d7fcc8b8073e3088f",
+  "source_sha256": "be43b0987813d044abf43c46fc4f9ea0768789cefb00a7fd0b42bcb41c3a9f44"
+}

@@ -1,0 +1,1375 @@
+import HilbertPolya.K212UnboundedDef
+import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative
+import K1070Direct
+import K1070Root
+import ChallengeK230Resolvent
+import K1070Signed
+
+section K1070Sign
+/- UNVERIFIED DRAFT. Planned standalone module K1070Sign.lean.
+K1272. Work on arbitrary input moments before any spectral identification.
+The commutator average may take its zero fallback. The sign on a higher grade
+uses the Fredholm alternative on a restricted compact self-adjoint operator.
+-/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open Filter Topology
+open scoped InnerProductSpace
+open ContinuousLinearMap
+
+namespace HilbertPolya.K1070.Raw
+open K212
+
+section Average
+
+variable {J C B : HalfLine →L[ℂ] HalfLine}
+
+theorem compact_of_limit (hJ : IsCompactOperator J) (hC : IsCompactOperator C)
+    (hB : IsCommutatorLimit J C B) : IsCompactOperator B := by
+  let S := {T : HalfLine →L[ℂ] HalfLine | ∃ Y : HalfLine →L[ℂ] HalfLine,
+    T = J.comp Y - Y.comp J}
+  let K := {T : HalfLine →L[ℂ] HalfLine | IsCompactOperator T}
+  have hclosed : IsClosed K := isClosed_setOfPred_isCompactOperator
+  have hs : S ⊆ K := by
+    rintro T ⟨Y, rfl⟩
+    exact (hJ.comp_clm Y).sub (hJ.clm_comp Y)
+  have hdiff : IsCompactOperator (C - B) :=
+    (closure_minimal hs hclosed) hB.2
+  have hc : IsCompactOperator (C - (C - B)) := hC.sub hdiff
+  rwa [sub_sub_cancel] at hc
+
+theorem star_limit (hJ : IsSelfAdjoint J) (hC : IsSelfAdjoint C)
+    (hB : IsCommutatorLimit J C B) : IsCommutatorLimit J C (star B) := by
+  let S := {T : HalfLine →L[ℂ] HalfLine | ∃ Y : HalfLine →L[ℂ] HalfLine,
+    T = J.comp Y - Y.comp J}
+  have hsub (V W : HalfLine →L[ℂ] HalfLine) :
+      star (V - W) = star V - star W := by
+    change adjoint (V - W) = adjoint V - adjoint W
+    exact map_sub (adjoint (𝕜 := ℂ) (E := HalfLine) (F := HalfLine)) V W
+  have hcont : Continuous (star : (HalfLine →L[ℂ] HalfLine) → (HalfLine →L[ℂ] HalfLine)) :=
+    (adjoint (𝕜 := ℂ) (E := HalfLine) (F := HalfLine)).continuous
+  have hmaps : Set.MapsTo star S S := by
+    rintro T ⟨Y, rfl⟩
+    refine ⟨-star Y, ?_⟩
+    change star (J * Y - Y * J) = J * (-star Y) - (-star Y) * J
+    rw [hsub, star_mul, star_mul, hJ.star_eq]
+    apply ContinuousLinearMap.ext
+    intro x
+    change (star Y) (J x) - J ((star Y) x) =
+      J (-((star Y) x)) - (-((star Y) (J x)))
+    rw [map_neg J]
+    exact (neg_sub_neg (J ((star Y) x)) ((star Y) (J x))).symm
+  constructor
+  · have hm : J * B = B * J := hB.1
+    have h := congrArg star hm
+    rw [star_mul, star_mul, hJ.star_eq] at h
+    exact h.symm
+  · have h : star (C - B) ∈ closure S := hmaps.closure hcont hB.2
+    rw [hsub, hC.star_eq] at h
+    exact h
+
+theorem average (hcJ : IsCompactOperator J) (hsJ : IsSelfAdjoint J)
+    (hcC : IsCompactOperator C) (hsC : IsSelfAdjoint C) :
+    IsCompactOperator (commutatorAvg J C) ∧ IsSelfAdjoint (commutatorAvg J C) := by
+  classical
+  by_cases he : ∃! T, IsCommutatorLimit J C T
+  · obtain ⟨T,hT,hu⟩ := he
+    rw [commutatorAvg_eq_of_unique hT hu]
+    exact ⟨compact_of_limit hcJ hcC hT, hu _ (star_limit hsJ hsC hT)⟩
+  · simp only [commutatorAvg, he, ↓reduceDIte]
+    refine ⟨isCompactOperator_zero, ?_⟩
+    rw [ContinuousLinearMap.isSelfAdjoint_iff']
+    exact map_zero (adjoint (𝕜 := ℂ) (E := HalfLine) (F := HalfLine))
+
+theorem seed_self (m : ℕ → ℝ) : IsSelfAdjoint (k212SeedOp m) := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro v w
+  change ⟪k212SeedOp m v, w⟫_ℂ = ⟪v, k212SeedOp m w⟫_ℂ
+  rw [k212SeedOp_apply, k212SeedOp_apply, inner_smul_left, inner_smul_right]
+  simp [stdBasis, lp.inner_single_left, lp.inner_single_right, RCLike.inner_apply, map_mul]
+  <;> ring
+
+theorem seed_compact (m : ℕ → ℝ) : IsCompactOperator (k212SeedOp m) := by
+  have h : IsCompactOperator (K212.coordCLM 0) :=
+    isCompactOperator_of_locallyCompactSpace_dom (K212.coordCLM 0)
+  exact (h.clm_comp (lp.singleContinuousLinearMap ℂ (fun _ : ℕ => ℂ) 2 0)).smul
+    ((cfBudget m : ℝ) : ℂ)
+
+theorem average_raw (m : ℕ → ℝ) :
+    IsCompactOperator (k212B m) ∧ IsSelfAdjoint (k212B m) :=
+  average (k212J_isCompactOperator m) (k212J_isSelfAdjoint m) (seed_compact m) (seed_self m)
+
+end Average
+
+section Cut
+
+private theorem positive_of_exclusion {E : Type} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [CompleteSpace E] {T : E →L[ℂ] E}
+    (hc : IsCompactOperator T) (hs : IsSelfAdjoint T)
+    (hx : ∀ μ : ℝ, μ < 0 → ∀ x : E, T x = (μ : ℂ) • x → x = 0) :
+    T.IsPositive := by
+  apply ContinuousLinearMap.nonneg_iff_isPositive.mp
+  rw [nonneg_iff_isSelfAdjoint_and_quasispectrumRestricts, QuasispectrumRestricts.nnreal_iff]
+  refine ⟨hs, ?_⟩
+  intro μ hμ
+  by_contra! hneg
+  have hm : μ ∈ spectrum ℝ T := (mem_quasispectrum_iff.mp hμ).resolve_left hneg.ne
+  have hm' : (μ : ℂ) ∈ spectrum ℂ T := (spectrum.algebraMap_mem_iff ℂ).mpr hm
+  have he := (hc.hasEigenvalue_iff_mem_spectrum (Complex.ofReal_ne_zero.mpr hneg.ne)).mpr hm'
+  obtain ⟨x,hx',hne⟩ := he.exists_hasEigenvector
+  exact hne (hx μ hneg x (Module.End.mem_eigenspace_iff.mp hx'))
+
+private noncomputable def cut (D : HalfLine →L[ℂ] HalfLine) : Submodule ℂ HalfLine :=
+  (Submodule.span ℂ
+     (⋃ (μ : ℝ) (_ : 0 < μ),
+       (LinearMap.ker (((D - (μ : ℂ) • ContinuousLinearMap.id ℂ HalfLine) :
+         HalfLine →L[ℂ] HalfLine) : HalfLine →ₗ[ℂ] HalfLine) : Set HalfLine)))ᗮ
+
+private theorem mem_cut (D : HalfLine →L[ℂ] HalfLine) (x : HalfLine) :
+    x ∈ cut D ↔ ∀ μ : ℝ, 0 < μ → ∀ y : HalfLine, D y = (μ : ℂ) • y → ⟪y,x⟫_ℂ = 0 := by
+  unfold cut
+  rw [Submodule.mem_orthogonal]
+  constructor
+  · intro hx μ hμ y hy
+    apply hx y
+    apply Submodule.subset_span
+    rw [Set.mem_iUnion₂]
+    exact ⟨μ, hμ, show D y - (μ : ℂ) • y = 0 from sub_eq_zero.mpr hy⟩
+  · intro hx w hw
+    refine Submodule.span_induction (p := fun z _ => ⟪z,x⟫_ℂ = 0)
+      (fun z hz => ?_) (by simp) (fun z y _ _ h k => by rw [inner_add_left,h,k,add_zero])
+      (fun a z _ h => by rw [inner_smul_left,h,mul_zero]) hw
+    rw [Set.mem_iUnion₂] at hz
+    obtain ⟨μ,hμ,hz⟩ := hz
+    exact hx μ hμ z (sub_eq_zero.mp (show D z - (μ : ℂ) • z = 0 from hz))
+
+private theorem cut_nonpos {D : HalfLine →L[ℂ] HalfLine}
+    (hc : IsCompactOperator D) (hs : IsSelfAdjoint D) (x : HalfLine) (hx : x ∈ cut D) :
+    (⟪D x,x⟫_ℂ).re ≤ 0 := by
+  have hi : ∀ z ∈ cut D, (-D) z ∈ cut D := by
+    intro z hz
+    rw [mem_cut]
+    intro μ hμ y hy
+    have hs' : ⟪D y,z⟫_ℂ = ⟪y,D z⟫_ℂ := hs.isSymmetric y z
+    change ⟪y,-(D z)⟫_ℂ = 0
+    rw [inner_neg_right, ← hs', hy, inner_smul_left, (mem_cut D z).mp hz μ hμ y hy,
+      mul_zero, neg_zero]
+  have hclosed : IsClosed (cut D : Set HalfLine) := Submodule.isClosed_orthogonal _
+  letI : CompleteSpace (cut D) := hclosed.completeSpace_coe
+  let R : (cut D) →L[ℂ] (cut D) := (-D).restrict hi
+  have hc' : IsCompactOperator (-D) := hc.neg
+  have hrc : IsCompactOperator R := hc'.restrict' hi
+  have hrs : IsSelfAdjoint R := by
+    rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+    exact hs.neg.isSymmetric.restrict_invariant hi
+  have hrp : R.IsPositive := by
+    apply positive_of_exclusion hrc hrs
+    intro μ hμ y hy
+    have hh : -(D y.1) = (μ : ℂ) • y.1 :=
+      congrArg (fun z : cut D => z.1) hy
+    have hd : D y.1 = ((-μ : ℝ) : ℂ) • y.1 := by
+      rw [Complex.ofReal_neg, neg_smul, ← hh, neg_neg]
+    have he : ⟪y.1,y.1⟫_ℂ = 0 :=
+      (mem_cut D y.1).mp y.2 (-μ) (neg_pos.mpr hμ) y.1 hd
+    exact Subtype.ext (inner_self_eq_zero.mp he)
+  have hr := ((ContinuousLinearMap.isPositive_iff_complex R).mp hrp ⟨x,hx⟩).2
+  change 0 ≤ (⟪-(D x),x⟫_ℂ).re at hr
+  rwa [inner_neg_left, Complex.neg_re, neg_nonneg] at hr
+
+theorem grade_form {J B : HalfLine →L[ℂ] HalfLine}
+    (hcJ : IsCompactOperator J) (hsJ : IsSelfAdjoint J)
+    (hcB : IsCompactOperator B) (hsB : IsSelfAdjoint B)
+    {j : ℕ} (hj : 1 < j) (x : HalfLine) (hx : x ∈ gradeSpace J B j) :
+    ((j : ℝ) - 1/2) * (⟪J x,x⟫_ℂ).re ≤ ‖B‖ * ‖x‖ ^ 2 := by
+  let a : ℝ := (j : ℝ) - 1/2
+  let D := gradeDiffOp J B j
+  have hc : IsCompactOperator D := (hcJ.smul (a : ℂ)).sub hcB
+  have hs : IsSelfAdjoint D := by
+    rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+    intro v w
+    change ⟪(a : ℂ) • J v - B v, w⟫_ℂ = ⟪v, (a : ℂ) • J w - B w⟫_ℂ
+    have hJvw : ⟪J v,w⟫_ℂ = ⟪v,J w⟫_ℂ := hsJ.isSymmetric v w
+    have hBvw : ⟪B v,w⟫_ℂ = ⟪v,B w⟫_ℂ := hsB.isSymmetric v w
+    rw [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+      Complex.conj_ofReal, hJvw, hBvw]
+  have hm : x ∈ cut D := by
+    rw [gradeSpace, if_neg (not_le.mpr hj)] at hx
+    exact hx.2
+  have h := cut_nonpos hc hs x hm
+  change (⟪(a : ℂ) • J x - B x,x⟫_ℂ).re ≤ 0 at h
+  rw [inner_sub_left, inner_smul_left, Complex.conj_ofReal, Complex.sub_re,
+    Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at h
+  calc
+    _ ≤ (⟪B x,x⟫_ℂ).re := sub_nonpos.mp h
+    _ ≤ ‖⟪B x,x⟫_ℂ‖ := Complex.re_le_norm _
+    _ ≤ ‖B x‖ * ‖x‖ := norm_inner_le_norm _ _
+    _ ≤ ‖B‖ * ‖x‖ * ‖x‖ := mul_le_mul_of_nonneg_right (B.le_opNorm x) (norm_nonneg _)
+    _ = _ := by ring
+
+theorem raw_tail (m : ℕ → ℝ) {j : ℕ} (hj : 1 < j)
+    (x : HalfLine) (hx : x ∈ gradeSpace (k212J m) (k212B m) j) :
+    ((j : ℝ) - 1/2) * ‖adjoint (k212L0 m) x‖ ^ 2 ≤ ‖k212B m‖ * ‖x‖ ^ 2 := by
+  obtain ⟨hc,hs⟩ := average_raw m
+  have h := grade_form (k212J_isCompactOperator m) (k212J_isSelfAdjoint m) hc hs hj x hx
+  have he : (⟪k212J m x,x⟫_ℂ).re = ‖adjoint (k212L0 m) x‖ ^ 2 := by
+    change (⟪k212L0 m (adjoint (k212L0 m) x),x⟫_ℂ).re = _
+    rw [← ContinuousLinearMap.adjoint_inner_right]
+    exact inner_self_eq_norm_sq (𝕜 := ℂ) (adjoint (k212L0 m) x)
+  rwa [he] at h
+
+end Cut
+
+#hp_natural HilbertPolya.K1070.Raw.average_raw
+#hp_natural HilbertPolya.K1070.Raw.grade_form
+#hp_natural HilbertPolya.K1070.Raw.raw_tail
+#print axioms HilbertPolya.K1070.Raw.average_raw
+#print axioms HilbertPolya.K1070.Raw.grade_form
+#print axioms HilbertPolya.K1070.Raw.raw_tail
+
+end HilbertPolya.K1070.Raw
+end K1070Sign
+
+section K1070Graded
+/- UNVERIFIED DRAFT. Planned standalone module K1070Graded.lean.
+K1282. Factor the existing compression X as F*F. A finite sum of compact
+row maps approximates F in norm using K1272. This works for any raw moments.
+The squared norm and inner-product rearrangements follow the local proofs
+in K212OperatorDef and K212GradeUnitary.
+-/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open Filter Topology
+open scoped InnerProductSpace ENNReal
+open ContinuousLinearMap
+
+namespace HilbertPolya.K1070.Raw
+open K212
+
+abbrev Space (m : ℕ → ℝ) := GradedSpace (k212J m) (k212B m)
+
+noncomputable def factor (m : ℕ → ℝ) : Space m →L[ℂ] GradedAmbient :=
+  (gradedApply (adjoint (k212L0 m))).comp (gradedSubmodule (k212J m) (k212B m)).subtypeL
+
+theorem factor_slice (m : ℕ → ℝ) (g : ℕ) (x : Space m) :
+    gradeSlice g (factor m x) = adjoint (k212L0 m) (gradeSlice g x.1) :=
+  gradeSlice_gradedApply _ _ _
+
+theorem factor_form (m : ℕ → ℝ) (x y : Space m) :
+    ⟪gradedX (k212J m) (k212B m) x,y⟫_ℂ = ⟪factor m x,factor m y⟫_ℂ := by
+  let ι := (gradedSubmodule (k212J m) (k212B m)).subtypeL
+  let z := gradedApply (k212J m) x.1
+  change ⟪adjoint ι z,y⟫_ℂ = _
+  rw [ContinuousLinearMap.adjoint_inner_left]
+  change ⟪z,y.1⟫_ℂ = _
+  rw [lp.inner_eq_tsum (𝕜 := ℂ), lp.inner_eq_tsum (𝕜 := ℂ)]
+  have h1 := lp.summable_inner (𝕜 := ℂ) z y.1
+  have h2 := lp.summable_inner (𝕜 := ℂ) (factor m x) (factor m y)
+  rw [h1.tsum_prod,h2.tsum_prod]
+  refine tsum_congr fun g => ?_
+  have h3 : (∑' k : ℕ, ⟪z (g,k),y.1 (g,k)⟫_ℂ) =
+      ⟪k212J m (gradeSlice g x.1),gradeSlice g y.1⟫_ℂ :=
+    (lp.inner_eq_tsum (𝕜 := ℂ) (k212J m (gradeSlice g x.1)) (gradeSlice g y.1)).symm
+  have h4 : (∑' k : ℕ, ⟪factor m x (g,k),factor m y (g,k)⟫_ℂ) =
+      ⟪gradeSlice g (factor m x),gradeSlice g (factor m y)⟫_ℂ :=
+    (lp.inner_eq_tsum (𝕜 := ℂ) (gradeSlice g (factor m x)) (gradeSlice g (factor m y))).symm
+  rw [h3,h4,factor_slice,factor_slice,ContinuousLinearMap.adjoint_inner_right]
+  <;> rfl
+
+theorem factorization (m : ℕ → ℝ) :
+    gradedX (k212J m) (k212B m) = (adjoint (factor m)).comp (factor m) := by
+  apply ContinuousLinearMap.ext
+  intro x
+  apply ext_inner_right ℂ
+  intro y
+  rw [factor_form, ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_left]
+
+theorem factor_injective (m : ℕ → ℝ) : Function.Injective (factor m) := by
+  suffices ∀ x : Space m, factor m x = 0 → x = 0 by
+    intro x y he
+    exact sub_eq_zero.mp (this (x-y) (by rw [map_sub,he,sub_self]))
+  intro x hx
+  have hzero (g : ℕ) : gradeSlice g x.1 = 0 := by
+    let v := gradeSlice g x.1
+    have hv : v ∈ gradeSpaceOne (k212J m) := by
+      have h := x.2 g
+      change v ∈ gradeSpace (k212J m) (k212B m) (g+1) at h
+      rw [gradeSpace] at h
+      split_ifs at h
+      · exact h
+      · exact h.1
+    have hker : v ∈ LinearMap.ker (k212J m : HalfLine →ₗ[ℂ] HalfLine) := by
+      change k212L0 m (adjoint (k212L0 m) (gradeSlice g x.1)) = 0
+      rw [← factor_slice,hx,map_zero,map_zero]
+    exact inner_self_eq_zero.mp ((Submodule.mem_orthogonal _ v).mp hv v hker)
+  apply Subtype.ext
+  apply lp.ext
+  funext p
+  exact congrArg (fun u : HalfLine => u p.2) (hzero p.1)
+
+theorem graded_kernel (m : ℕ → ℝ) :
+    Function.Injective (gradedX (k212J m) (k212B m)) := by
+  intro x y h
+  have hz : gradedX (k212J m) (k212B m) (x - y) = 0 := by
+    rw [map_sub,h,sub_self]
+  have hi := factor_form m (x-y) (x-y)
+  rw [hz,inner_zero_left] at hi
+  have hf : factor m (x-y) = 0 := inner_self_eq_zero.mp hi.symm
+  exact sub_eq_zero.mp (factor_injective m (hf.trans (map_zero (factor m)).symm))
+
+theorem graded_pos (m : ℕ → ℝ) :
+    (gradedX (k212J m) (k212B m)).IsPositive := by
+  rw [factorization]
+  exact ContinuousLinearMap.isPositive_adjoint_comp_self _
+
+private theorem row_adjoint (g i : ℕ) (v : HalfLine) :
+    gradeSlice g (adjoint (gradeSlice i) v) = if i = g then v else 0 := by
+  apply lp.ext
+  funext k
+  let e := lp.single (E := fun _ : ℕ × ℕ => ℂ) 2 (g,k) (1 : ℂ)
+  have h (w : GradedAmbient) : gradeSlice g w k = ⟪e,w⟫_ℂ := by
+    simp [e,lp.inner_single_left,RCLike.inner_apply]
+  rw [h,ContinuousLinearMap.adjoint_inner_right]
+  by_cases hi : i = g
+  · subst i
+    have he : gradeSlice g e = stdBasis k := by
+      apply lp.ext
+      funext l
+      by_cases hl : l = k
+      · subst l
+        simp [e,stdBasis]
+      · have hgl : (g,l) ≠ (g,k) := fun h' => hl (Prod.mk.inj h').2
+        change lp.single (E := fun _ : ℕ × ℕ => ℂ) 2 (g,k) 1 (g,l) =
+          lp.single (E := fun _ : ℕ => ℂ) 2 k 1 l
+        rw [lp.single_apply_ne _ _ _ hgl, lp.single_apply_ne _ _ _ hl]
+    rw [he,if_pos rfl]
+    simp [stdBasis,lp.inner_single_left,RCLike.inner_apply]
+  · have he : gradeSlice i e = 0 := by
+      apply lp.ext
+      funext l
+      have hil : (i,l) ≠ (g,k) := fun h' => hi (Prod.mk.inj h').1
+      exact lp.single_apply_ne (E := fun _ : ℕ × ℕ => ℂ) 2 (g,k) 1 hil
+    rw [he,if_neg hi,inner_zero_left]
+    <;> rfl
+
+private noncomputable def finiteGrades (m : ℕ → ℝ) :
+    ℕ → Space m →L[ℂ] GradedAmbient
+  | 0 => 0
+  | N+1 => (adjoint (gradeSlice N)).comp ((gradeSlice N).comp (factor m)) + finiteGrades m N
+
+private theorem finiteGrades_compact (m : ℕ → ℝ) (N : ℕ) :
+    IsCompactOperator (finiteGrades m N) := by
+  have hL : IsCompactOperator (adjoint (k212L0 m)) := by
+    apply HilbertPolya.isCompactOperator_of_adjoint
+    rw [adjoint_adjoint]
+    exact bidiagOp_isCompactOperator (cappedB_nonneg m) (summable_cappedB m)
+  have hr (g : ℕ) : IsCompactOperator ((gradeSlice g).comp (factor m)) := by
+    let ι := (gradedSubmodule (k212J m) (k212B m)).subtypeL
+    have he : (gradeSlice g).comp (factor m) =
+        (adjoint (k212L0 m)).comp ((gradeSlice g).comp ι) :=
+      ContinuousLinearMap.ext (fun x => factor_slice m g x)
+    rw [he]
+    exact hL.comp_clm _
+  induction N with
+  | zero => exact isCompactOperator_zero
+  | succ n ih =>
+    rw [finiteGrades]
+    exact ((hr n).clm_comp (adjoint (gradeSlice n))).add ih
+
+private theorem finiteGrades_slice (m : ℕ → ℝ) (N g : ℕ) (x : Space m) :
+    gradeSlice g (finiteGrades m N x) =
+      if g < N then gradeSlice g (factor m x) else 0 := by
+  induction N with
+  | zero => simp [finiteGrades]
+  | succ n ih =>
+    rw [finiteGrades,ContinuousLinearMap.add_apply,map_add,ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.comp_apply,row_adjoint,ih]
+    by_cases he : n = g
+    · subst n
+      simp
+    · by_cases hg : g < n
+      · rw [if_neg he,if_pos hg,if_pos (Nat.lt_succ_of_lt hg),zero_add]
+      · rw [if_neg he,if_neg hg,if_neg (by omega : ¬g < n+1),zero_add]
+
+private theorem slice_summable (v : GradedAmbient) :
+    Summable (fun g : ℕ => ‖gradeSlice g v‖ ^ 2) := by
+  have hs : Summable (fun p : ℕ × ℕ => ‖v p‖ ^ 2) := by
+    simpa using (memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)).mp (lp.memℓp v)
+  have houter : Summable (fun g : ℕ => ∑' k : ℕ, ‖v (g,k)‖ ^ 2) :=
+    ((summable_prod_of_nonneg (fun _ => sq_nonneg _)).mp hs).2
+  exact houter.congr fun g => (lp_norm_sq_eq_tsum (gradeSlice g v)).symm
+
+private theorem finiteGrades_error (m : ℕ → ℝ) (N : ℕ) (hN : 0 < N)
+    (c : ℝ) (hc : 0 < c) (hb : ‖k212B m‖ ≤ (N : ℝ) * c^2) :
+    ‖factor m - finiteGrades m N‖ ≤ c := by
+  refine ContinuousLinearMap.opNorm_le_bound _ hc.le fun x => ?_
+  let y := factor m x - finiteGrades m N x
+  have hg (g : ℕ) : ‖gradeSlice g y‖^2 ≤ c^2 * ‖gradeSlice g x.1‖^2 := by
+    unfold y
+    rw [map_sub,finiteGrades_slice]
+    by_cases h : g < N
+    · rw [if_pos h, sub_self, norm_zero, zero_pow (by decide : (2 : ℕ) ≠ 0)]
+      positivity
+    rw [if_neg h, sub_zero, factor_slice]
+    have hj : 1 < g+1 := by omega
+    let a : ℝ := ((g+1 : ℕ) : ℝ) - 1/2
+    have ht : (N : ℝ) ≤ a := by
+      have hu : (N : ℝ) ≤ (g : ℝ) := Nat.cast_le.mpr (Nat.le_of_not_gt h)
+      unfold a
+      push_cast
+      linarith
+    have ha : 0 < a := lt_of_lt_of_le (Nat.cast_pos.mpr hN) ht
+    have hh : ‖k212B m‖ ≤ a * c^2 :=
+      hb.trans (mul_le_mul_of_nonneg_right ht (sq_nonneg c))
+    apply (mul_le_mul_iff_right₀ ha).mp
+    refine (raw_tail m hj (gradeSlice g x.1) (x.2 g)).trans ?_
+    rw [← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hh (sq_nonneg _)
+  have hs : ‖y‖^2 ≤ (c * ‖x.1‖)^2 := by
+    rw [mul_pow,norm_sq_gradedAmbient_eq_tsum_slice y,
+      norm_sq_gradedAmbient_eq_tsum_slice x.1,← tsum_mul_left]
+    exact Summable.tsum_le_tsum hg (slice_summable y) ((slice_summable x.1).mul_left _)
+  change ‖y‖ ≤ c * ‖x.1‖
+  nlinarith [norm_nonneg y, mul_nonneg hc.le (norm_nonneg x.1)]
+
+theorem factor_compact (m : ℕ → ℝ) : IsCompactOperator (factor m) := by
+  have heps : ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N,
+      dist (finiteGrades m n) (factor m) < ε := by
+    intro ε hε
+    let c := ε / 2
+    have hc : 0 < c := half_pos hε
+    obtain ⟨N,hN⟩ := exists_nat_gt (‖k212B m‖ / c^2)
+    refine ⟨N + 1, fun n hn => ?_⟩
+    have hh : (N : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr (by omega)
+    have hb : ‖k212B m‖ ≤ (n : ℝ) * c^2 :=
+      ((div_lt_iff₀ (by positivity : 0 < c^2)).mp hN).le.trans
+        (mul_le_mul_of_nonneg_right hh (sq_nonneg _))
+    calc
+      dist (finiteGrades m n) (factor m) = ‖factor m - finiteGrades m n‖ :=
+        dist_eq_norm' (finiteGrades m n) (factor m)
+      _ ≤ c := finiteGrades_error m n (by omega) c hc hb
+      _ < ε := half_lt_self hε
+  have ht := (Metric.tendsto_atTop (u := finiteGrades m) (a := factor m)).mpr heps
+  exact isCompactOperator_of_tendsto (F := finiteGrades m) (f := factor m) ht
+    (Eventually.of_forall (finiteGrades_compact m))
+
+theorem graded_compact (m : ℕ → ℝ) : IsCompactOperator (gradedX (k212J m) (k212B m)) := by
+  rw [factorization]
+  exact (factor_compact m).clm_comp (adjoint (factor m))
+
+theorem graded_properties (m : ℕ → ℝ) :
+    IsCompactOperator (gradedX (k212J m) (k212B m)) ∧
+    (gradedX (k212J m) (k212B m)).IsPositive ∧
+    Function.Injective (gradedX (k212J m) (k212B m)) ∧
+    ‖gradedX (k212J m) (k212B m)‖ < 1 :=
+  ⟨graded_compact m, graded_pos m, graded_kernel m,
+    lt_of_le_of_lt (norm_gradedX_le _ _) (norm_k212J_lt_one m)⟩
+
+#hp_natural HilbertPolya.K1070.Raw.factor
+#hp_natural HilbertPolya.K1070.Raw.factorization
+#hp_natural HilbertPolya.K1070.Raw.graded_properties
+#print axioms HilbertPolya.K1070.Raw.factorization
+#print axioms HilbertPolya.K1070.Raw.graded_properties
+
+end HilbertPolya.K1070.Raw
+end K1070Graded
+
+section K1070Pair
+/- UNVERIFIED DRAFT. Planned standalone module K1070Pair.lean.
+K1288. The original K212 definitions on the original space. Use the raw
+graded theorem before any arithmetic identification. Algebraic relations
+are proved as operator equations, with no eigenvalue comparison.
+-/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open scoped InnerProductSpace
+open ContinuousLinearMap
+
+namespace HilbertPolya.K1070.Raw
+open K212
+
+section Generic
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+private theorem double_compact {T : E →L[ℂ] E} (hc : IsCompactOperator T) :
+    IsCompactOperator (doubleOp T) := by
+  obtain ⟨K,hK,hi⟩ := hc.image_closedBall_subset_compact 1
+  have ht : Continuous (fun p : E × E => WithLp.toLp 2 p) := by fun_prop
+  refine ⟨_, (hK.prod hK).image ht, ?_⟩
+  refine Filter.mem_of_superset
+    (Metric.closedBall_mem_nhds (0 : WithLp 2 (E × E)) (by norm_num : (0 : ℝ) < 1)) ?_
+  intro p hp
+  have h : ‖p‖ ≤ 1 := by simpa [Metric.mem_closedBall] using hp
+  have hfst : p.fst ∈ Metric.closedBall (0 : E) 1 := by
+    simpa [Metric.mem_closedBall] using (WithLp.norm_fst_le (α := E) p).trans h
+  have hsnd : p.snd ∈ Metric.closedBall (0 : E) 1 := by
+    simpa [Metric.mem_closedBall] using (WithLp.norm_snd_le (α := E) p).trans h
+  exact ⟨(T p.fst, T p.snd), ⟨hi ⟨p.fst,hfst,rfl⟩, hi ⟨p.snd,hsnd,rfl⟩⟩, rfl⟩
+
+private theorem double_inj {T : E →L[ℂ] E} (hi : Function.Injective T) :
+    Function.Injective (doubleOp T) := by
+  intro x y he
+  have hh := congrArg (WithLp.ofLp (p := 2)) he
+  rw [doubleOp_apply,doubleOp_apply] at hh
+  exact WithLp.ofLp_injective 2 (Prod.ext (hi (congrArg Prod.fst hh)) (hi (congrArg Prod.snd hh)))
+
+variable [CompleteSpace E]
+
+private theorem double_self {T : E →L[ℂ] E} (hs : IsSelfAdjoint T) :
+    IsSelfAdjoint (doubleOp T) := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro p q
+  change ⟪doubleOp T p,q⟫_ℂ = ⟪p,doubleOp T q⟫_ℂ
+  rw [WithLp.prod_inner_apply,WithLp.prod_inner_apply]
+  change ⟪T p.fst,q.fst⟫_ℂ + ⟪T p.snd,q.snd⟫_ℂ =
+    ⟪p.fst,T q.fst⟫_ℂ + ⟪p.snd,T q.snd⟫_ℂ
+  exact congrArg₂ (· + ·) (hs.isSymmetric p.fst q.fst) (hs.isSymmetric p.snd q.snd)
+
+private theorem ratio {X : E →L[ℂ] E} (hp : X.IsPositive) (hb : ‖X‖ < 1)
+    (hu : IsUnit (1-X)) :
+    let Z := X * Ring.inverse (1-X)
+    0 ≤ Z ∧ (1-X)*Z = X ∧ Z*(1-X) = X := by
+  let D := 1-X
+  have hx : 0 ≤ X := ContinuousLinearMap.nonneg_iff_isPositive.mpr hp
+  have hd : 0 ≤ D := sub_nonneg.mpr ((CStarAlgebra.norm_le_one_iff_of_nonneg X hx).mp hb.le)
+  have hr : 0 ≤ Ring.inverse D := (CFC.ringInverse_nonneg_iff_nonneg_of_isUnit hu).mpr hd
+  have he : D*X = X*D := by
+    unfold D
+    rw [sub_mul,one_mul,mul_sub,mul_one]
+  have h1 : D * (X * Ring.inverse D) = X := by
+    rw [← mul_assoc,he,mul_assoc,Ring.mul_inverse_cancel _ hu,mul_one]
+  have h2 : (X * Ring.inverse D) * D = X := by
+    rw [mul_assoc,Ring.inverse_mul_cancel _ hu,mul_one]
+  have hcomm : Commute X (Ring.inverse D) := by
+    change X * Ring.inverse D = Ring.inverse D * X
+    apply hu.mul_left_cancel
+    change D * (X * Ring.inverse D) = D * (Ring.inverse D * X)
+    rw [h1,← mul_assoc,Ring.mul_inverse_cancel _ hu,one_mul]
+  exact ⟨Commute.mul_nonneg hx hr hcomm,h1,h2⟩
+
+private theorem pair_algebra (X K Z : E →L[ℂ] E)
+    (hu : IsUnit (1-X)) (hl : (1-X)*Z = X) (hr : Z*(1-X) = X)
+    (hkl : (1-((3/4 : ℝ) : ℂ) • X)*K = X)
+    (hkr : K*(1-((3/4 : ℝ) : ℂ) • X) = X) :
+    (1+((1/4 : ℝ) : ℂ) • Z)*K = Z ∧ K*(1+((1/4 : ℝ) : ℂ) • Z) = Z := by
+  have hs : 1-X+((1/4 : ℝ) : ℂ) • X = 1-((3/4 : ℝ) : ℂ) • X := by
+    have ha : ((3/4 : ℝ) : ℂ) = (1 : ℂ) - ((1/4 : ℝ) : ℂ) := by norm_num
+    rw [ha,sub_smul,one_smul]
+    abel
+  constructor
+  · apply hu.mul_left_cancel
+    rw [← mul_assoc,mul_add,mul_one,mul_smul_comm,hl,hs,hkl]
+  · apply hu.mul_right_cancel
+    rw [mul_assoc,add_mul,one_mul,smul_mul_assoc,hr,hs,hkr]
+
+private theorem double_algebra (K Z : E →L[ℂ] E)
+    (hl : (1+((1/4 : ℝ) : ℂ) • Z)*K = Z)
+    (hr : K*(1+((1/4 : ℝ) : ℂ) • Z) = Z) :
+    (1 + ((1/4 : ℝ) : ℂ) • doubleOp Z).comp (doubleOp K) = doubleOp Z ∧
+    (doubleOp K).comp (1 + ((1/4 : ℝ) : ℂ) • doubleOp Z) = doubleOp Z := by
+  constructor
+  · apply ContinuousLinearMap.ext
+    intro p
+    apply WithLp.ofLp_injective 2
+    exact Prod.ext (congrArg (fun L : E →L[ℂ] E => L p.fst) hl)
+      (congrArg (fun L : E →L[ℂ] E => L p.snd) hl)
+  · apply ContinuousLinearMap.ext
+    intro p
+    apply WithLp.ofLp_injective 2
+    exact Prod.ext (congrArg (fun L : E →L[ℂ] E => L p.fst) hr)
+      (congrArg (fun L : E →L[ℂ] E => L p.snd) hr)
+
+private theorem denominator_self (X : E →L[ℂ] E) (hx : IsSelfAdjoint X) (a : ℝ) :
+    IsSelfAdjoint (1 - (a : ℂ) • X) := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro v w
+  change ⟪v - (a : ℂ) • X v, w⟫_ℂ = ⟪v, w - (a : ℂ) • X w⟫_ℂ
+  have h : ⟪X v, w⟫_ℂ = ⟪v, X w⟫_ℂ := hx.isSymmetric v w
+  rw [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+    Complex.conj_ofReal, h]
+
+private theorem injective_of_left_product (D K X : E →L[ℂ] E)
+    (hl : D * K = X) (hi : Function.Injective X) : Function.Injective K := by
+  have h (v : E) : D (K v) = X v := congrArg (fun L : E →L[ℂ] E => L v) hl
+  intro v w he
+  exact hi ((h v).symm.trans ((congrArg D he).trans (h w)))
+
+private theorem self_of_products (D K X : E →L[ℂ] E)
+    (hl : D * K = X) (hr : K * D = X) (hu : IsUnit D)
+    (hd : IsSelfAdjoint D) (hx : IsSelfAdjoint X) : IsSelfAdjoint K := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff']
+  apply hu.mul_left_cancel
+  have he : (adjoint D).comp (adjoint K) = adjoint X :=
+    (ContinuousLinearMap.adjoint_comp K D).symm.trans
+      (congrArg (fun L : E →L[ℂ] E => adjoint L) hr)
+  rw [hd.adjoint_eq, hx.adjoint_eq] at he
+  exact he.trans hl.symm
+
+private theorem sqrt_facts (Z : E →L[ℂ] E) (hz : 0 ≤ Z) :
+    IsSelfAdjoint (opSqrt Z) ∧ opSqrt Z * opSqrt Z = Z := by
+  have hp : (opSqrt Z).IsPositive :=
+    ContinuousLinearMap.nonneg_iff_isPositive.mp (CFC.sqrt_nonneg Z)
+  exact ⟨hp.isSelfAdjoint, CFC.sqrt_mul_sqrt_self Z hz⟩
+
+/- Keep the square-root calculation at an abstract Hilbert space. In
+   particular the substitution through the four properties of the square
+   uses one congruence before specializing to the closed grade space. -/
+set_option maxHeartbeats 1600000 in
+private theorem square_of_ratio (X : E →L[ℂ] E)
+    (hx : IsCompactOperator X ∧ X.IsPositive ∧ Function.Injective X ∧ ‖X‖ < 1)
+    (hu : IsUnit (1-X)) :
+    let Y := opSqrt (X.comp (Ring.inverse (1-X)))
+    IsSelfAdjoint Y ∧ IsCompactOperator (Y.comp Y) ∧ Function.Injective (Y.comp Y) ∧
+      (1-X)*(Y * Y) = X ∧ (Y * Y)*(1-X) = X := by
+  let Z := X.comp (Ring.inverse (1-X))
+  have hz : 0 ≤ Z ∧ (1-X)*Z = X ∧ Z*(1-X) = X :=
+    ratio hx.2.1 hx.2.2.2 hu
+  have hy := sqrt_facts Z hz.1
+  let P : (E →L[ℂ] E) → Prop := fun W =>
+    IsCompactOperator W ∧ Function.Injective W ∧ (1-X)*W = X ∧ W*(1-X) = X
+  have hc : IsCompactOperator Z := (hx.1).comp_clm (Ring.inverse (1-X))
+  have hi : Function.Injective Z := injective_of_left_product (1-X) Z X hz.2.1 hx.2.2.1
+  have hZ : P Z := ⟨hc,hi,hz.2⟩
+  have hY : P (opSqrt Z * opSqrt Z) := Eq.mpr (congrArg P hy.2) hZ
+  exact ⟨hy.1, hY⟩
+
+end Generic
+
+abbrev Full (m : ℕ → ℝ) := DoubledSpace (k212J m) (k212B m)
+
+theorem half_compact (m : ℕ → ℝ) :
+    let K := gradedK0 (k212J m) (k212B m)
+    IsCompactOperator K ∧ IsSelfAdjoint K ∧ Function.Injective K := by
+  let X := gradedX (k212J m) (k212B m)
+  let K := gradedK0 (k212J m) (k212B m)
+  let D := 1 - ((3/4 : ℝ) : ℂ) • X
+  have hl : D*K = X := denom_mul_gradedK0 (norm_k212J_lt_one m)
+  have hr : K*D = X := gradedK0_mul_denom (norm_k212J_lt_one m)
+  have hu : IsUnit D := isUnit_one_sub_three_fourths_gradedX (norm_k212J_lt_one m)
+  have hx : IsSelfAdjoint X := gradedX_isSelfAdjoint (k212J_isSelfAdjoint m) _
+  have hd : IsSelfAdjoint D := denominator_self X hx (3/4)
+  have hc : IsCompactOperator K := (graded_compact m).comp_clm (Ring.inverse D)
+  exact ⟨hc, self_of_products D K X hl hr hu hd hx,
+    injective_of_left_product D K X hl (graded_kernel m)⟩
+
+set_option maxHeartbeats 1600000 in
+theorem half_square (m : ℕ → ℝ) :
+    let X := gradedX (k212J m) (k212B m)
+    let Y := gradedY (k212J m) (k212B m)
+    IsSelfAdjoint Y ∧ IsCompactOperator (Y.comp Y) ∧ Function.Injective (Y.comp Y) ∧
+      (1-X)*(Y * Y) = X ∧ (Y * Y)*(1-X) = X :=
+  square_of_ratio (gradedX (k212J m) (k212B m)) (graded_properties m)
+    (isUnit_one_sub_gradedX (B := k212B m) (norm_k212J_lt_one m))
+
+theorem compact_properties (m : ℕ → ℝ) :
+    IsCompactOperator (k212CompactOp m) ∧ IsSelfAdjoint (k212CompactOp m) ∧
+      LinearMap.ker (k212CompactOp m : Full m →ₗ[ℂ] Full m) = ⊥ := by
+  obtain ⟨hc,hs,hi⟩ := half_compact m
+  exact ⟨double_compact hc, double_self hs, LinearMap.ker_eq_bot.mpr (double_inj hi)⟩
+
+theorem inverse_properties (m : ℕ → ℝ) :
+    IsCompactOperator (k212BoundedInv m) ∧ IsSelfAdjoint (k212BoundedInv m) ∧
+      LinearMap.ker (k212BoundedInv m : Full m →ₗ[ℂ] Full m) = ⊥ := by
+  obtain ⟨hs,hc,hi,_⟩ := half_square m
+  let Y := gradedY (k212J m) (k212B m)
+  let R := k212BoundedInv m
+  have hr : IsSelfAdjoint R := swapOp_isSelfAdjoint hs
+  have he : R.comp R = doubleOp (Y.comp Y) := swapOp_comp_swapOp Y
+  have hrc : IsCompactOperator R := by
+    apply (formResolvent_isCompactOperator_iff R).mp
+    rw [formResolvent,← ContinuousLinearMap.star_eq_adjoint,hr.star_eq,he]
+    exact double_compact hc
+  refine ⟨hrc,hr,LinearMap.ker_eq_bot.mpr ?_⟩
+  intro x y h
+  have hj : Function.Injective (R.comp R) := he.symm ▸ double_inj hi
+  exact hj (congrArg R h)
+
+theorem bounded_identities (m : ℕ → ℝ) :
+    let R := k212BoundedInv m
+    let K := k212CompactOp m
+    (1 + ((1/4 : ℝ) : ℂ) • (R.comp R)).comp K = R.comp R ∧
+    K.comp (1 + ((1/4 : ℝ) : ℂ) • (R.comp R)) = R.comp R := by
+  let Y := gradedY (k212J m) (k212B m)
+  let X := gradedX (k212J m) (k212B m)
+  let K := gradedK0 (k212J m) (k212B m)
+  obtain ⟨_,_,_,hl,hr⟩ := half_square m
+  have hu : IsUnit (1-X) := isUnit_one_sub_gradedX (norm_k212J_lt_one m)
+  obtain ⟨h1,h2⟩ := pair_algebra X K (Y.comp Y) hu hl hr
+    (denom_mul_gradedK0 (norm_k212J_lt_one m)) (gradedK0_mul_denom (norm_k212J_lt_one m))
+  dsimp only [k212BoundedInv,k212CompactOp]
+  rw [swapOp_comp_swapOp]
+  exact double_algebra K (Y.comp Y) h1 h2
+
+theorem hamiltonian_properties (m : ℕ → ℝ) :
+    IsSelfAdjoint (k212HamiltonianOp m) ∧
+    Dense ((k212HamiltonianOp m).domain : Set (Full m)) := by
+  obtain ⟨_,hs,hk⟩ := inverse_properties m
+  refine ⟨isSelfAdjoint_inverse_of_selfAdjoint_injective hs hk,?_⟩
+  rw [k212HamiltonianOp,inverse_toPMap_top_domain]
+  exact dense_range_of_selfAdjoint_injective hs hk
+
+/-- The bounded compact operator is an actual two-sided inverse at zero. -/
+theorem inverse_at_zero (m : ℕ → ℝ) :
+    let R := k212BoundedInv m
+    let H := k212HamiltonianOp m
+    (∀ x : Full m, ∃ hx : R x ∈ H.domain, H ⟨R x,hx⟩ = x) ∧
+    (∀ x : H.domain, R (H x) = (x : Full m)) := by
+  have hk := (inverse_properties m).2.2
+  let R := k212BoundedInv m
+  let H := k212HamiltonianOp m
+  constructor
+  · intro x
+    have hx : R x ∈ H.domain := by
+      rw [show H.domain = LinearMap.range (R : Full m →ₗ[ℂ] Full m) from
+        inverse_toPMap_top_domain R]
+      exact ⟨x,rfl⟩
+    exact ⟨hx,inverse_toPMap_top_apply hk x⟩
+  · intro x
+    have hx : (x : Full m) ∈ LinearMap.range (R : Full m →ₗ[ℂ] Full m) := by
+      rw [← inverse_toPMap_top_domain]
+      exact x.2
+    obtain ⟨v,hv⟩ := hx
+    have he : H x = v := LinearPMap.inverse_apply_eq (toPMap_top_ker_eq_bot hk)
+      (x := ⟨v,trivial⟩) hv
+    change R (H x) = (x : Full m)
+    rw [he]
+    exact hv
+
+/-- The two identities use precisely the domains of H and H squared. -/
+theorem inverse_identities (m : ℕ → ℝ) :
+    let K := k212CompactOp m
+    let H := k212HamiltonianOp m
+    (∀ x : Full m, ∃ (hx1 : K x ∈ H.domain) (hx2 : H ⟨K x,hx1⟩ ∈ H.domain),
+      H ⟨H ⟨K x,hx1⟩,hx2⟩ + ((1/4 : ℝ) : ℂ) • K x = x) ∧
+    (∀ (x : H.domain) (hx2 : H x ∈ H.domain),
+      K (H ⟨H x,hx2⟩ + ((1/4 : ℝ) : ℂ) • (x : Full m)) = (x : Full m)) :=
+  ⟨inverse_comp_right (inverse_properties m).2.2 (bounded_identities m).1,
+    inverse_comp_left (inverse_properties m).2.2 (bounded_identities m).2⟩
+
+/-- Only the original prime operators occur here. No spectrum comparison. -/
+theorem prime_pair :
+    IsCompactOperator k212Operator ∧ IsSelfAdjoint k212Operator ∧
+    LinearMap.ker (k212Operator : k212Space →ₗ[ℂ] k212Space) = ⊥ ∧
+    IsSelfAdjoint k212Hamiltonian ∧ Dense (k212Hamiltonian.domain : Set k212Space) ∧
+    IsCompactOperator (k212BoundedInv k212Moment) ∧
+    (∀ x : k212Space, ∃ hx : k212BoundedInv k212Moment x ∈ k212Hamiltonian.domain,
+      k212Hamiltonian ⟨k212BoundedInv k212Moment x,hx⟩ = x) ∧
+    (∀ x : k212Hamiltonian.domain, k212BoundedInv k212Moment (k212Hamiltonian x) =
+      (x : k212Space)) ∧
+    (∀ x : k212Space, ∃ (hx1 : k212Operator x ∈ k212Hamiltonian.domain)
+        (hx2 : k212Hamiltonian ⟨k212Operator x,hx1⟩ ∈ k212Hamiltonian.domain),
+      k212Hamiltonian ⟨k212Hamiltonian ⟨k212Operator x,hx1⟩,hx2⟩ +
+        ((1/4 : ℝ) : ℂ) • k212Operator x = x) ∧
+    (∀ (x : k212Hamiltonian.domain) (hx2 : k212Hamiltonian x ∈ k212Hamiltonian.domain),
+      k212Operator (k212Hamiltonian ⟨k212Hamiltonian x,hx2⟩ +
+        ((1/4 : ℝ) : ℂ) • (x : k212Space)) = (x : k212Space)) := by
+  obtain ⟨hc,hs,hk⟩ := compact_properties k212Moment
+  obtain ⟨ha,hd⟩ := hamiltonian_properties k212Moment
+  obtain ⟨hu,hv⟩ := inverse_at_zero k212Moment
+  exact ⟨hc,hs,hk,ha,hd,(inverse_properties k212Moment).1,hu,hv,
+    inverse_identities k212Moment⟩
+
+#hp_natural HilbertPolya.K212.k212Operator
+#hp_natural HilbertPolya.K212.k212Hamiltonian
+#hp_natural HilbertPolya.K1070.Raw.compact_properties
+#hp_natural HilbertPolya.K1070.Raw.inverse_properties
+#hp_natural HilbertPolya.K1070.Raw.hamiltonian_properties
+#hp_natural HilbertPolya.K1070.Raw.inverse_at_zero
+#hp_natural HilbertPolya.K1070.Raw.inverse_identities
+#hp_natural HilbertPolya.K1070.Raw.prime_pair
+#print axioms HilbertPolya.K1070.Raw.compact_properties
+#print axioms HilbertPolya.K1070.Raw.inverse_properties
+#print axioms HilbertPolya.K1070.Raw.hamiltonian_properties
+#print axioms HilbertPolya.K1070.Raw.inverse_at_zero
+#print axioms HilbertPolya.K1070.Raw.inverse_identities
+#print axioms HilbertPolya.K1070.Raw.prime_pair
+
+end HilbertPolya.K1070.Raw
+end K1070Pair
+
+section K1070Shifts
+/- UNVERIFIED DRAFT. Planned standalone module K1070Shifts.lean.
+K1299. Interior statements refer only to the partial graph and the compact
+two-sided inverse at zero. The scalar on the bounded side is always one.
+This includes the zero shift and the zero Hilbert space.
+-/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open scoped InnerProductSpace
+open ContinuousLinearMap
+
+namespace HilbertPolya.K1070.Raw
+open K212
+
+section General
+
+variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+def Point (H : E →ₗ.[ℂ] E) (z : ℂ) : Prop :=
+  ∃ x : H.domain, x ≠ 0 ∧ H x = z • (x : E)
+
+def Shift (H : E →ₗ.[ℂ] E) (z : ℂ) (S : E →L[ℂ] E) : Prop :=
+  (∀ x : H.domain, S (H x - z • (x : E)) = (x : E)) ∧
+  ∀ y : E, ∃ x : H.domain, (x : E) = S y ∧ H x - z • (x : E) = y
+
+def Vectors (H : E →ₗ.[ℂ] E) : Set E :=
+  {v : E | ∃ (x : H.domain) (z : ℂ), (x : E) = v ∧ v ≠ 0 ∧ H x = z • v}
+
+structure InverseGraph (H : E →ₗ.[ℂ] E) (R : E →L[ℂ] E) : Prop where
+  right : ∀ y : E, ∃ x : H.domain, (x : E) = R y ∧ H x = y
+  left : ∀ x : H.domain, R (H x) = (x : E)
+
+namespace InverseGraph
+variable {H : E →ₗ.[ℂ] E} {R : E →L[ℂ] E}
+
+theorem inj (g : InverseGraph H R) : Function.Injective R := by
+  intro x y he
+  obtain ⟨a,ha,ha'⟩ := g.right x
+  obtain ⟨b,hb,hb'⟩ := g.right y
+  have hab : a = b := Subtype.ext (ha.trans (he.trans hb.symm))
+  exact ha'.symm.trans ((congrArg (fun t : H.domain => H t) hab).trans hb')
+
+lemma lift (g : InverseGraph H R) (z : ℂ) (v : E) (hv : z • R v = v) :
+    ∃ x : H.domain, (x : E) = v ∧ H x = z • v := by
+  obtain ⟨x,hx,he⟩ := g.right (z • v)
+  rw [map_smul,hv] at hx
+  exact ⟨x,hx,he⟩
+
+lemma fixed (g : InverseGraph H R) (z : ℂ) (x : H.domain) :
+    H x = z • (x : E) ↔
+      (x : E) ∈ Module.End.eigenspace ((z • R : E →L[ℂ] E) : Module.End ℂ E) 1 := by
+  rw [Module.End.mem_eigenspace_iff,one_smul]
+  change H x = z • (x : E) ↔ z • R (x : E) = (x : E)
+  constructor
+  · intro he
+    have hh := g.left x
+    rw [he,map_smul] at hh
+    exact hh
+  · intro he
+    apply g.inj
+    rw [g.left,map_smul,he]
+
+theorem point (g : InverseGraph H R) (z : ℂ) :
+    Point H z ↔ Module.End.HasEigenvalue ((z • R : E →L[ℂ] E) : Module.End ℂ E) 1 := by
+  constructor
+  · rintro ⟨x,hx,he⟩
+    apply Module.End.hasEigenvalue_of_hasEigenvector (x := (x : E))
+    exact ⟨(g.fixed z x).mp he, fun hh => hx (Subtype.ext hh)⟩
+  · intro hh
+    obtain ⟨v,hv,hne⟩ := hh.exists_hasEigenvector
+    rw [Module.End.mem_eigenspace_iff,one_smul] at hv
+    obtain ⟨x,hx,he⟩ := g.lift z v hv
+    refine ⟨x,?_,he.trans (congrArg (fun w : E => z • w) hx.symm)⟩
+    intro h0
+    exact hne (hx.symm.trans (congrArg (fun y : H.domain => (y : E)) h0))
+
+noncomputable def fibreEquiv (g : InverseGraph H R) (z : ℂ) :
+    LinearMap.ker (H.toFun - z • H.domain.subtype) ≃ₗ[ℂ]
+      Module.End.eigenspace ((z • R : E →L[ℂ] E) : Module.End ℂ E) 1 := by
+  let A := LinearMap.ker (H.toFun - z • H.domain.subtype)
+  let B := Module.End.eigenspace ((z • R : E →L[ℂ] E) : Module.End ℂ E) 1
+  have he (x : H.domain) : x ∈ A ↔ (x : E) ∈ B := by
+    simp only [A,LinearMap.mem_ker,LinearMap.sub_apply,LinearMap.smul_apply,
+      Submodule.subtype_apply,sub_eq_zero]
+    exact g.fixed z x
+  let f : A →ₗ[ℂ] B :=
+    (H.domain.subtype.comp A.subtype).codRestrict B (fun x => (he x.1).mp x.2)
+  apply LinearEquiv.ofBijective f
+  constructor
+  · intro x y h
+    exact Subtype.ext (Subtype.ext (congrArg (fun v : B => v.1) h))
+  · intro v
+    have hv := v.2
+    change v.1 ∈ Module.End.eigenspace ((z • R : E →L[ℂ] E) : Module.End ℂ E) 1 at hv
+    rw [Module.End.mem_eigenspace_iff,one_smul] at hv
+    obtain ⟨x,hx,_⟩ := g.lift z v.1 hv
+    have hxB : (x : E) ∈ B := by
+      rw [hx]
+      exact v.2
+    exact ⟨⟨x,(he x).mpr hxB⟩,Subtype.ext hx⟩
+
+variable [CompleteSpace E]
+
+theorem finite (g : InverseGraph H R) (hc : IsCompactOperator R) (z : ℂ) :
+    FiniteDimensional ℂ (LinearMap.ker (H.toFun - z • H.domain.subtype)) := by
+  have hz : IsCompactOperator (z • R : E →L[ℂ] E) := hc.smul z
+  letI := ContinuousLinearMap.finite_dimensional_eigenspace hz 1 one_ne_zero
+  exact (g.fibreEquiv z).symm.finiteDimensional
+
+theorem dense (g : InverseGraph H R) (hc : IsCompactOperator R) (hs : IsSelfAdjoint R) :
+    Dense ((Submodule.span ℂ (Vectors H) : Submodule ℂ E) : Set E) := by
+  rw [Submodule.dense_iff_topologicalClosure_eq_top, Submodule.topologicalClosure_eq_top_iff]
+  have hle : (⨆ μ : ℂ, Module.End.eigenspace (R : Module.End ℂ E) μ) ≤
+      Submodule.span ℂ (Vectors H) := by
+    refine iSup_le fun μ v hv => ?_
+    by_cases hn : v = 0
+    · rw [hn]
+      exact Submodule.zero_mem _
+    have he : R v = μ • v := Module.End.mem_eigenspace_iff.mp hv
+    have hm : μ ≠ 0 := by
+      intro h
+      rw [h,zero_smul] at he
+      exact hn (g.inj (he.trans (map_zero R).symm))
+    have hh : μ⁻¹ • R v = v := by rw [he,inv_smul_smul₀ hm]
+    obtain ⟨x,hx,hv'⟩ := g.lift μ⁻¹ v hh
+    exact Submodule.subset_span (show v ∈ Vectors H from ⟨x,μ⁻¹,hx,hn,hv'⟩)
+  exact bot_unique ((Submodule.orthogonal_le hle).trans
+    (ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot hc hs.isSymmetric).le)
+
+theorem real (g : InverseGraph H R) (hs : IsSelfAdjoint R)
+    {z : ℂ} (hp : Point H z) : starRingEnd ℂ z = z := by
+  obtain ⟨x,hx,he⟩ := hp
+  have hn : (x : E) ≠ 0 := fun hh => hx (Subtype.ext hh)
+  have hsym := hs.isSymmetric (H x) (H x)
+  change ⟪R (H x), H x⟫_ℂ = ⟪H x, R (H x)⟫_ℂ at hsym
+  rw [g.left,he,inner_smul_left,inner_smul_right] at hsym
+  have hn' : ⟪(x : E), (x : E)⟫_ℂ ≠ 0 := inner_self_ne_zero.mpr hn
+  exact mul_right_cancel₀ hn' hsym.symm
+
+theorem shifts (g : InverseGraph H R) (hc : IsCompactOperator R)
+    (z : ℂ) (hn : ¬ Point H z) :
+    ∃ S : E →L[ℂ] E, Shift H z S ∧ IsCompactOperator S := by
+  have hz : IsCompactOperator (z • R : E →L[ℂ] E) := hc.smul z
+  have hr : (1 : ℂ) ∈ resolventSet ℂ (z • R : E →L[ℂ] E) :=
+    (hz.hasEigenvalue_or_mem_resolventSet one_ne_zero).resolve_left
+      (fun he => hn ((g.point z).mpr he))
+  rw [spectrum.mem_resolventSet_iff,map_one] at hr
+  let T : E →L[ℂ] E := 1 - z • R
+  let U := Ring.inverse T
+  have hl : U * T = 1 := Ring.inverse_mul_cancel T hr
+  have hu : T * U = 1 := Ring.mul_inverse_cancel T hr
+  refine ⟨R.comp U, ⟨?_,?_⟩,hc.comp_clm U⟩
+  · intro x
+    have he : T (H x) = H x - z • (x : E) := by
+      change H x - z • R (H x) = _
+      rw [g.left]
+    change R (U (H x - z • (x : E))) = _
+    rw [← he]
+    change R ((U * T) (H x)) = _
+    rw [hl]
+    exact g.left x
+  · intro y
+    obtain ⟨x,hx,hy⟩ := g.right (U y)
+    refine ⟨x,hx,?_⟩
+    rw [hy,hx]
+    change (T * U) y = y
+    exact congrArg (fun a : E →L[ℂ] E => a y) hu
+
+theorem full (g : InverseGraph H R) (hc : IsCompactOperator R) (z : ℂ) :
+    (¬ ∃ S : E →L[ℂ] E, Shift H z S) ↔ Point H z := by
+  constructor
+  · intro h
+    by_contra hn
+    obtain ⟨S,hs,_⟩ := g.shifts hc z hn
+    exact h ⟨S,hs⟩
+  · rintro ⟨x,hx,hz⟩ ⟨S,hs⟩
+    have he := hs.1 x
+    rw [hz,sub_self,map_zero] at he
+    exact hx (Subtype.ext he.symm)
+
+theorem atI (g : InverseGraph H R) (hc : IsCompactOperator R) (hs : IsSelfAdjoint R) :
+    ∃ S : E →L[ℂ] E, Shift H Complex.I S ∧ IsCompactOperator S := by
+  apply g.shifts hc
+  intro hp
+  have he := congrArg Complex.im (g.real hs hp)
+  norm_num [Complex.conj_I] at he
+
+end InverseGraph
+
+end General
+
+theorem raw_graph (m : ℕ → ℝ) :
+    InverseGraph (k212HamiltonianOp m) (k212BoundedInv m) := by
+  obtain ⟨hr,hl⟩ := inverse_at_zero m
+  refine ⟨?_,hl⟩
+  intro x
+  obtain ⟨hx,he⟩ := hr x
+  exact ⟨⟨_,hx⟩,rfl,he⟩
+
+/-- Every spectral point is an eigenvalue of finite multiplicity.
+There is a compact two-sided resolvent at every other point. -/
+theorem raw_spectrum (m : ℕ → ℝ) :
+    let H := k212HamiltonianOp m
+    IsSelfAdjoint H ∧ Dense (H.domain : Set (Full m)) ∧
+    Dense ((Submodule.span ℂ (Vectors H) : Submodule ℂ (Full m)) : Set (Full m)) ∧
+    (∀ z : ℂ, (¬ ∃ S : Full m →L[ℂ] Full m, Shift H z S) ↔ Point H z) ∧
+    (∀ z : ℂ, Point H z → starRingEnd ℂ z = z) ∧
+    (∀ z : ℂ, FiniteDimensional ℂ (LinearMap.ker (H.toFun - z • H.domain.subtype))) ∧
+    (∀ z : ℂ, ¬ Point H z →
+      ∃ S : Full m →L[ℂ] Full m, Shift H z S ∧ IsCompactOperator S) ∧
+    (∃ S : Full m →L[ℂ] Full m, Shift H Complex.I S ∧ IsCompactOperator S) := by
+  obtain ⟨hc,hs,_⟩ := inverse_properties m
+  obtain ⟨ha,hd⟩ := hamiltonian_properties m
+  have g := raw_graph m
+  exact ⟨ha,hd,g.dense hc hs,g.full hc,fun _ hp => g.real hs hp,
+    g.finite hc,g.shifts hc,g.atI hc hs⟩
+
+#hp_natural HilbertPolya.K1070.Raw.raw_graph
+#hp_natural HilbertPolya.K1070.Raw.raw_spectrum
+#print axioms HilbertPolya.K1070.Raw.InverseGraph.fibreEquiv
+#print axioms HilbertPolya.K1070.Raw.InverseGraph.shifts
+#print axioms HilbertPolya.K1070.Raw.raw_spectrum
+
+end HilbertPolya.K1070.Raw
+end K1070Shifts
+
+section K1070DirectSigned
+/- UNVERIFIED DRAFT. Planned comparison module K1070DirectSigned.lean.
+K1308. Use the graded coordinate identities directly on the original space.
+The raw structural conclusions hold for arbitrary moments. The estimate enters
+only the coordinate comparison with the two signs of each positive ordinate.
+-/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open scoped Classical InnerProductSpace
+
+namespace HilbertPolya.K1070.Direct
+open K212 K230Resolvent
+
+abbrev Half := GradedSpace (k212J k212Moment) (k212B k212Moment)
+noncomputable def Y := gradedY (k212J k212Moment) (k212B k212Moment)
+noncomputable def R := k212BoundedInv k212Moment
+
+noncomputable def freq (q : Level) (b : Bool) : ℝ := if b then -q.y else q.y
+
+lemma freq_ne (q : Level) (b : Bool) : freq q b ≠ 0 := by
+  cases b
+  · exact q.y_pos.ne'
+  · exact neg_ne_zero.mpr q.y_pos.ne'
+
+lemma freq_eq {q r : Level} {b a : Bool} (he : (freq q b : ℂ) = (freq r a : ℂ)) :
+    q = r ∧ b = a := by
+  have hh := Complex.ofReal_injective he
+  cases b <;> cases a
+  · exact ⟨Level.y_inj hh,rfl⟩
+  · change q.y = -r.y at hh
+    exfalso
+    linarith [q.y_pos,r.y_pos]
+  · change -q.y = r.y at hh
+    exfalso
+    linarith [q.y_pos,r.y_pos]
+  · change -q.y = -r.y at hh
+    exact ⟨Level.y_inj (neg_inj.mp hh),rfl⟩
+
+lemma order_sign (q : Level) (b : Bool) :
+    IsNontrivialZero (site (freq q b)) ∧ zeroOrder (site (freq q b)) = q.d := by
+  cases b
+  · exact ⟨xiEntire_eq_zero_iff.mp q.is_root,rfl⟩
+  · exact ⟨xiEntire_eq_zero_iff.mp q.is_root_neg,zeroOrder_reflect q.y q.is_root⟩
+
+lemma identify (h : K230.PrimeSumEstimate) (z : ℂ) :
+    IsNontrivialZero (1/2 + z * Complex.I) ↔
+      ∃ (q : Level) (b : Bool), (freq q b : ℂ) = z := by
+  constructor
+  · intro hr
+    obtain ⟨q,_,he⟩ := root_parts h (xiEntire_eq_zero_iff.mpr hr)
+    rcases he with he | he
+    · refine ⟨q,false,?_⟩
+      exact mul_right_cancel₀ Complex.I_ne_zero
+        (add_left_cancel (show 1/2 + (freq q false : ℂ) * Complex.I =
+          1/2 + z * Complex.I from he))
+    · refine ⟨q,true,?_⟩
+      exact mul_right_cancel₀ Complex.I_ne_zero
+        (add_left_cancel (show 1/2 + (freq q true : ℂ) * Complex.I =
+          1/2 + z * Complex.I from he))
+  · rintro ⟨q,b,rfl⟩
+    exact (order_sign q b).1
+
+noncomputable def signedChart (h : K230.PrimeSumEstimate) :
+    k212Space ≃ₗᵢ[ℂ] lp (fun _ : Tag => ℂ) 2 :=
+  (sumDiffUnitary Half).trans (chart h)
+
+variable (h : K230.PrimeSumEstimate)
+
+lemma positive_chart :
+    IsSelfAdjoint Y ∧ ∀ (f : Half) (i : (dataOfEstimate h).LiftedIndex),
+      (dataOfEstimate h).gradeUnitary (Y f) i =
+      ((1 / i.1.val : ℝ) : ℂ) * (dataOfEstimate h).gradeUnitary f i := by
+  let D := dataOfEstimate h
+  apply root_of_ratio D.gradeUnitary (gradedX (k212J k212Moment) (k212B k212Moment))
+    (fun i => i.1.val) (fun i => i.1.property.1) D.hc_lt
+  · intro i
+    have he : 1 ≤ (D.d i.1 : ℝ) := by exact_mod_cast Nat.succ_le_of_lt (D.hd_pos i.1)
+    exact (le_mul_of_one_le_left (D.hx_pos i.1).le he).trans (D.dx_le_c i.1)
+  · exact isUnit_one_sub_gradedX (norm_k212J_lt_one _)
+  · exact D.gradeUnitary_gradedX
+
+lemma signed_inverse (p : k212Space) (i : Tag) :
+    signedChart h (R p) i =
+      ((1/freq i.1.1 i.2 : ℝ) : ℂ) * signedChart h p i := by
+  obtain ⟨⟨q,k⟩,b⟩ := i
+  cases b
+  · change (dataOfEstimate h).gradeUnitary
+      (sumDiffUnitary Half (swapOp Y p)).fst ⟨q,k⟩ =
+      ((1/q.val : ℝ) : ℂ) *
+        (dataOfEstimate h).gradeUnitary (sumDiffUnitary Half p).fst ⟨q,k⟩
+    rw [sumDiffUnitary_swapOp_fst,(positive_chart h).2]
+  · change (dataOfEstimate h).gradeUnitary
+      (sumDiffUnitary Half (swapOp Y p)).snd ⟨q,k⟩ =
+      ((1/ -q.val : ℝ) : ℂ) *
+        (dataOfEstimate h).gradeUnitary (sumDiffUnitary Half p).snd ⟨q,k⟩
+    rw [sumDiffUnitary_swapOp_snd]
+    have hn := congrArg
+      (fun z : lp (fun _ : (dataOfEstimate h).LiftedIndex => ℂ) 2 => z ⟨q,k⟩)
+      (map_neg (dataOfEstimate h).gradeUnitary (Y (sumDiffUnitary Half p).snd))
+    refine hn.trans ?_
+    change -((dataOfEstimate h).gradeUnitary
+      (Y (sumDiffUnitary Half p).snd) ⟨q,k⟩) = _
+    rw [(positive_chart h).2,div_neg,Complex.ofReal_neg,neg_mul]
+
+noncomputable def scaledWeight (z : ℂ) (i : Tag) : ℂ :=
+  z * ((1 / freq i.1.1 i.2 : ℝ) : ℂ)
+
+lemma scaled_action (z : ℂ) (p : k212Space) (i : Tag) :
+    signedChart h ((z • R : k212Space →L[ℂ] k212Space) p) i =
+      scaledWeight z i * signedChart h p i := by
+  change signedChart h (z • R p) i = _
+  rw [map_smul,lp.coeFn_smul,Pi.smul_apply]
+  change z * signedChart h (R p) i = _
+  rw [signed_inverse,scaledWeight,mul_assoc]
+
+lemma scaled_iff (z : ℂ) (i : Tag) :
+    scaledWeight z i = 1 ↔ (freq i.1.1 i.2 : ℂ) = z := by
+  have hn := Complex.ofReal_ne_zero.mpr (freq_ne i.1.1 i.2)
+  rw [scaledWeight,Complex.ofReal_div,Complex.ofReal_one,← mul_div_assoc,mul_one,
+    div_eq_iff hn,one_mul,eq_comm]
+
+noncomputable def signed_fibre (q : Level) (b : Bool) :
+    Fin q.d ≃ {i : Tag // scaledWeight (freq q b : ℂ) i = 1} := by
+  let f : Fin q.d → {i : Tag // scaledWeight (freq q b : ℂ) i = 1} :=
+    fun k => ⟨(⟨q,k⟩,b),(scaled_iff (freq q b : ℂ) (⟨q,k⟩,b)).mpr rfl⟩
+  refine Equiv.ofBijective f ⟨?_,?_⟩
+  · intro k l he
+    exact Fin.ext (congrArg
+      (fun v : {i : Tag // scaledWeight (freq q b : ℂ) i = 1} => v.1.1.2.val) he)
+  · rintro ⟨⟨⟨r,k⟩,a⟩,he⟩
+    have hh : (freq r a : ℂ) = (freq q b : ℂ) := (scaled_iff _ _).mp he
+    obtain ⟨hr,ha⟩ := freq_eq hh
+    subst r
+    subst a
+    exact ⟨k,rfl⟩
+
+theorem graph : Raw.InverseGraph k212Hamiltonian R := Raw.raw_graph k212Moment
+
+include h in
+theorem signed_hit (z : ℂ) :
+    Raw.Point k212Hamiltonian z ↔ IsNontrivialZero (1/2 + z * Complex.I) := by
+  rw [graph.point z,
+    Coordinates.eigen (signedChart h) (z • R) (scaledWeight z) (scaled_action h z),
+    identify h]
+  constructor
+  · rintro ⟨i,hi⟩
+    exact ⟨i.1.1,i.2,(scaled_iff z i).mp hi⟩
+  · rintro ⟨q,b,he⟩
+    refine ⟨(⟨q,⟨0,q.d_pos⟩⟩,b),?_⟩
+    exact (scaled_iff z (⟨q,⟨0,q.d_pos⟩⟩,b)).mpr he
+
+include h in
+theorem signed_card (z : ℂ) [Fintype {i : Tag // scaledWeight z i = 1}] :
+    Module.finrank ℂ (LinearMap.ker
+      (k212Hamiltonian.toFun - z • k212Hamiltonian.domain.subtype)) =
+      Fintype.card {i : Tag // scaledWeight z i = 1} :=
+  (graph.fibreEquiv z).finrank_eq.trans
+    (Coordinates.dimension (signedChart h) (z • R) (scaledWeight z) (scaled_action h z) 1)
+
+include h in
+theorem signed_orders (z : ℂ) :
+    Module.finrank ℂ (LinearMap.ker
+      (k212Hamiltonian.toFun - z • k212Hamiltonian.domain.subtype)) =
+    if IsNontrivialZero (1/2 + z * Complex.I)
+      then zeroOrder (1/2 + z * Complex.I) else 0 := by
+  by_cases hz : IsNontrivialZero (1/2 + z * Complex.I)
+  · rw [if_pos hz]
+    obtain ⟨q,b,rfl⟩ := (identify h z).mp hz
+    letI : Fintype {i : Tag // scaledWeight (freq q b : ℂ) i = 1} :=
+      Fintype.ofEquiv _ (signed_fibre q b)
+    rw [signed_card h,Fintype.card_congr (signed_fibre q b).symm,Fintype.card_fin]
+    exact (order_sign q b).2.symm
+  · rw [if_neg hz]
+    letI : IsEmpty {i : Tag // scaledWeight z i = 1} :=
+      ⟨fun v => hz ((identify h z).mpr
+        ⟨v.1.1.1,v.1.2,(scaled_iff z v.1).mp v.2⟩)⟩
+    letI : Fintype {i : Tag // scaledWeight z i = 1} := Fintype.ofIsEmpty
+    rw [signed_card h,Fintype.card_ofIsEmpty]
+
+/-- The two identities have the original domains and orders of composition. -/
+def Paired {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    (H : E →ₗ.[ℂ] E) (K : E →L[ℂ] E) : Prop :=
+  (∀ x : E, ∃ (hx1 : K x ∈ H.domain) (hx2 : H ⟨K x,hx1⟩ ∈ H.domain),
+    H ⟨H ⟨K x,hx1⟩,hx2⟩ + ((1/4 : ℝ) : ℂ) • K x = x) ∧
+  (∀ (x : H.domain) (hx2 : H x ∈ H.domain),
+    K (H ⟨H x,hx2⟩ + ((1/4 : ℝ) : ℂ) • (x : E)) = (x : E))
+
+theorem resolvent_pair : Paired k212Hamiltonian k212Operator :=
+  Raw.inverse_identities k212Moment
+
+include h in
+/-- Compactness and injectivity use the raw theorem. The arithmetic premise
+is confined to the equality of spectra and the dimensions of the fibres. -/
+theorem compact_with_raw_proof : IsHilbertPolyaCompact k212Operator := by
+  obtain ⟨hc,hs,hk⟩ := Raw.compact_properties k212Moment
+  exact ⟨hc,hs,hk,fun μ => ⟨hit h μ,orders h μ⟩⟩
+
+include h in
+theorem both_forms :
+    IsHilbertPolyaCompact k212Operator ∧
+    Paired k212Hamiltonian k212Operator ∧
+    IsHilbertPolyaUnboundedStrip k212Hamiltonian ∧
+    (∀ z, z ∈ fullSpectrum k212Hamiltonian ↔ IsNontrivialZero (1/2 + z * Complex.I)) ∧
+    (∀ z, z ∉ fullSpectrum k212Hamiltonian →
+      ∃ R : k212Space →L[ℂ] k212Space,
+        ShiftInverse k212Hamiltonian z R ∧ IsCompactOperator R) ∧
+    (∃ R : k212Space →L[ℂ] k212Space,
+      ShiftInverse k212Hamiltonian Complex.I R ∧ IsCompactOperator R) := by
+  obtain ⟨ha,_,hd,hf,_,_,hs,hi⟩ := Raw.raw_spectrum k212Moment
+  refine ⟨compact_with_raw_proof h,resolvent_pair,
+    ⟨ha,signed_hit h,signed_orders h,hd⟩,?_,?_,hi⟩
+  · intro z
+    exact (hf z).trans (signed_hit h z)
+  · intro z hn
+    exact hs z (fun hp => hn ((hf z).mpr hp))
+
+#hp_natural HilbertPolya.K212.k212Operator
+#hp_natural HilbertPolya.K212.k212Hamiltonian
+#hp_natural HilbertPolya.K1070.Direct.graph
+#hp_natural HilbertPolya.K1070.Direct.resolvent_pair
+#print axioms HilbertPolya.K1070.Direct.signed_hit
+#print axioms HilbertPolya.K1070.Direct.signed_orders
+#print axioms HilbertPolya.K1070.Direct.compact_with_raw_proof
+#print axioms HilbertPolya.K1070.Direct.both_forms
+
+end HilbertPolya.K1070.Direct
+end K1070DirectSigned
+
+section K1070SignedAudit
+/- UNVERIFIED DRAFT for a standalone K1070SignedAudit.lean.
+K1313. Both proofs are available here. Check the direct statement against
+the exact older type. Rooted tests use declaration bodies, including proofs.
+Checks of known names cannot rule out renamed constructions or prove
+independence of mathematical ideas. No fresh replay is performed here.
+-/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+open Lean Elab Command
+
+namespace HilbertPolya.K1070
+open K212 K230Resolvent
+
+theorem same_signature (h : K230.PrimeSumEstimate) :
+    IsHilbertPolyaCompact k212Operator ∧
+    ResolventPair k212Hamiltonian k212Operator ∧
+    IsHilbertPolyaUnboundedStrip k212Hamiltonian ∧
+    (∀ z, z ∈ fullSpectrum k212Hamiltonian ↔ IsNontrivialZero (1/2 + z * Complex.I)) ∧
+    (∀ z, z ∉ fullSpectrum k212Hamiltonian →
+      ∃ R : k212Space →L[ℂ] k212Space,
+        ShiftInverse k212Hamiltonian z R ∧ IsCompactOperator R) ∧
+    (∃ R : k212Space →L[ℂ] k212Space,
+      ShiftInverse k212Hamiltonian Complex.I R ∧ IsCompactOperator R) :=
+  Direct.both_forms h
+
+elab "#k1070_signed_routes" : command => do
+  let env ← getEnv
+  let some (.thmInfo original) := env.find? ``HilbertPolya.K1070.both_forms
+    | throwError "earlier signed theorem missing"
+  let some (.thmInfo fresh) := env.find? ``HilbertPolya.K1070.same_signature
+    | throwError "direct signed theorem missing"
+  unless original.type == fresh.type do
+    throwError "signed conclusions disagree at the expression level"
+  logInfo "exact signed type comparison passed"
+  let oldNames : List Name :=
+    [``HilbertPolya.K1070.graph_signed,
+     ``HilbertPolya.K1070.unbounded_transfer,
+     ``HilbertPolya.K212.k212ToCDUnitary,
+     ``HilbertPolya.weilCDResolvent,
+     ``HilbertPolya.weilCDHamiltonian]
+  let directNames : List Name :=
+    [``HilbertPolya.K1070.Direct.both_forms,
+     ``HilbertPolya.K1070.Direct.compact_with_raw_proof,
+     ``HilbertPolya.K1070.Direct.signed_hit,
+     ``HilbertPolya.K1070.Direct.signed_orders,
+     ``HilbertPolya.K1070.Direct.signed_inverse,
+     ``HilbertPolya.K1070.Direct.signed_fibre,
+     ``HilbertPolya.K1070.Direct.orders,
+     ``HilbertPolya.K1070.Coordinates.dimension,
+     ``HilbertPolya.K1070.Raw.InverseGraph.fibreEquiv,
+     ``HilbertPolya.K1070.Raw.raw_spectrum,
+     ``HilbertPolya.K1070.Raw.compact_properties,
+     ``HilbertPolya.K1070.Raw.inverse_identities]
+  let fragments : List String :=
+    ["weilCDResolvent", "weilCDHamiltonian", "CDIndex", "CDHilbert",
+     "k212ToCDUnitary", "cdMass", "cdResolvent", "cdHamiltonian"]
+  let roots : List (Name × Bool) :=
+    [(``HilbertPolya.K1070.both_forms,true),
+     (``HilbertPolya.K1070.same_signature,false)]
+  for (root, old) in roots do
+    let (seen, _, bad) := HilbertPolya.reachable env root
+    let mut hits : Array Name := #[]
+    let mut missing : Array Name := #[]
+    for c in seen do
+      if (env.find? c).isNone then missing := missing.push c
+      let s := c.toString
+      if fragments.any (fun f => (s.splitOn f).length > 1) then
+        hits := hits.push c
+    logInfo m!"{root} old={old} visited={seen.size} unresolved={missing.size} nonstandard={bad.size} CD={hits.size} sample={hits.toList.take 12}"
+    unless missing.isEmpty do
+      throwError m!"{root} unresolved names {missing.toList.take 10}"
+    unless bad.isEmpty do
+      throwError m!"{root} nonstandard dependencies {bad.toList.take 10}"
+    let common : List Name :=
+      [``HilbertPolya.K212.k212Operator, ``HilbertPolya.K212.k212Hamiltonian,
+       ``HilbertPolya.K230.PrimeSumEstimate, ``HilbertPolya.IsHilbertPolyaCompact,
+       ``HilbertPolya.IsHilbertPolyaUnboundedStrip,
+       ``HilbertPolya.K230Resolvent.fullSpectrum, ``HilbertPolya.K1070.ResolventPair]
+    let required := common ++ (if old then oldNames else directNames)
+    for marker in required do
+      unless seen.contains marker do
+        throwError m!"{root} missing required marker {marker}"
+    let forbidden := if old then directNames else oldNames
+    for marker in forbidden do
+      if seen.contains marker then
+        throwError m!"{root} reached excluded marker {marker}"
+    if old then
+      if hits.isEmpty then throwError m!"{root} failed detection control"
+    else
+      unless hits.isEmpty do
+        throwError m!"{root} reached excluded route {hits.toList.take 12}"
+    logInfo m!"{root} signed route check passed"
+  let rawRoots : List Name :=
+    [``HilbertPolya.K1070.Raw.raw_spectrum,
+     ``HilbertPolya.K1070.Raw.prime_pair,
+     ``HilbertPolya.K1070.Direct.resolvent_pair]
+  for root in rawRoots do
+    let (seen, taint, bad) := HilbertPolya.reachable env root
+    unless taint.isEmpty && bad.isEmpty do
+      throwError m!"{root} raw taint {taint.toList.take 8} nonstandard {bad.toList.take 8}"
+    for c in seen do
+      if (env.find? c).isNone then throwError m!"{root} unresolved {c}"
+      let s := c.toString
+      if (fragments ++ ["PrimeSumEstimate", "dataOfEstimate"]).any
+          (fun f => (s.splitOn f).length > 1) then
+        throwError m!"{root} unexpected comparison dependency {c}"
+    logInfo m!"{root} raw check passed on {seen.size} names"
+
+#k1070_signed_routes
+#hp_natural HilbertPolya.K212.k212Operator
+#hp_natural HilbertPolya.K212.k212Hamiltonian
+#hp_natural HilbertPolya.K1070.Raw.raw_spectrum
+#hp_natural HilbertPolya.K1070.Raw.prime_pair
+#print axioms HilbertPolya.K1070.both_forms
+#print axioms HilbertPolya.K1070.same_signature
+
+end HilbertPolya.K1070
+end K1070SignedAudit
+

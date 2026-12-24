@@ -1,0 +1,73 @@
+"""One-use runner for K508T (targeted 74-name replay; author ceiling USD 17) (Kestrel, author-approved remote Lean slot, <= USD 50). Adapted from K365's launch.py."""
+import hashlib, os, sys, re, time, json
+from pathlib import Path
+import modal
+here = Path(__file__).resolve().parent
+fixed = {
+    "IbisPrime.lean": "fb4f4280eed4c0359ca5fcda3b5291cefef1c629c885b97a9aaaa50addf31f36",
+    "excluded.json": "520d8668adeaa281586ea4cc2d7942c72a4d4568947cc4a2d9bbf563fc0f01cd",
+    "math.json.gz": "601dc72f0c835021feed88d457458bccbd61c22cf679130275d3d2cb8fd06fcc",
+    "verify.py": "c78454c57ccb487513a239fb615d7d555833ccd4fef673980185cd157007a426",
+    "K508Target.lean": "14b5a9835e070881bacd360e3ce6bdcf62c128bcf19cc00fe75ecfd9f585e090",
+    "boundary.json": "c0f51d6072a17bff91d665ee866174a2e97164e11930a4dc82fff41d92475547",
+    "names.jsonl": "da23a1070c8bba42751fd97f598f615e0fc919d2b0e3978fa967c895c5afa323",
+}
+def require(c, why):
+    if not c:
+        raise SystemExit(why)
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+def read(name, digest):
+    p = here / name
+    require(p.is_file() and not p.is_symlink() and p.stat().st_size <= 64 * 1024**2, name + " bad file")
+    b = p.read_bytes()
+    require(sha(b) == digest, "hash mismatch " + name)
+    return b
+def run():
+    inputs = {}
+    for n, h in fixed.items():
+        inputs[n] = read(n, h)
+    print("Seven pinned inputs OK (K508T).")
+    if sys.argv[1:] != ["--one-launch"]:
+        print("Preflight only, no job.")
+        return
+    start = time.time()
+    with (here / "started.txt").open("x") as f:
+        print(start, file=f)
+    app = modal.App.lookup("hp-k508t-targeted", create_if_missing=True)
+    im = modal.Image.debian_slim(python_version="3.12").apt_install("ca-certificates", "curl", "tar", "zstd")
+    box = modal.Sandbox.create("/bin/sleep", "9000", image=im, app=app,
+                               cpu=(4.0, 4.0), memory=(65536, 262144), timeout=9000)
+    try:
+        with (here / "started.txt").open("a") as f:
+            print(box.object_id, file=f)
+        print("K508T live, 9000 s hard cap, 4 cores, 64 GiB request, 256 GiB limit.", flush=True)
+        for n, b in inputs.items():
+            box.filesystem.write_bytes(b, "/input/" + n)
+        verify = ('import sys,json,hashlib,pathlib; d=json.loads(sys.argv[1]); '
+                  'sys.exit(0 if all(hashlib.sha256((pathlib.Path("/input")/n).read_bytes()).hexdigest()==h for n,h in d.items()) else 2)')
+        p0 = box.exec("python3", "-B", "-c", verify, json.dumps(fixed), timeout=60)
+        require(p0.wait() == 0, "remote hash mismatch")
+        proc = box.exec("/bin/bash", "-c", 'exec python3 -B -u /input/verify.py "$1" 2>&1', "verify",
+                        "k508t", timeout=8800)
+        with (here / "joint.log").open("x") as f:
+            for line in proc.stdout:
+                print(line, end="", flush=True)
+                f.write(line)
+                f.flush()
+            status = proc.wait()
+            print("joint worker exit", status, file=f, flush=True)
+        print("joint worker exit", status, flush=True)
+        if status == 0:
+            log = (here / "joint.log").read_text()
+            require("PASS K508T targeted fresh-kernel replay" in log, "missing result")
+        else:
+            raise SystemExit(status)
+    finally:
+        box.terminate()
+        elapsed = time.time() - start
+        print("sandbox terminated after", round(elapsed, 1), "seconds", flush=True)
+        with (here / "closed.txt").open("x") as f:
+            print(round(elapsed, 1), file=f)
+if __name__ == "__main__":
+    run()
