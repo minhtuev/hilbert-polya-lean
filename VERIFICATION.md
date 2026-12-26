@@ -19,7 +19,7 @@ This document specifies the exact toolchain pins, elaboration options, six-libra
 
 1. **`Challenge` (1 module, frozen verbatim):**
    `Challenge.lean` at repo root, byte-for-byte identical to `v1.0.0` (SHA-256 `17bf22934909c28bc61d56d826bd1e0f7d6b760b50e5ab295daa366fa1d6730b`), preserving its single documented open `sorry` at line 77. Note that `IsHilbertPolyaUnbounded` (`Challenge.lean:58–68`) lacks an `IsNontrivialZero` guard at trivial zeros and is vacuously unsatisfiable; the signed Hamiltonian theorems therefore target the corrected `IsHilbertPolyaUnboundedStrip` (`HilbertPolya/Analytic/WeilExplicitFormula.lean:752`).
-2. **`HilbertPolya` (52 modules, Tier 1 Mathlib-only core for Construction I — *Prime Jacobi*):**
+2. **`HilbertPolya` (52 modules, Tier 1 Mathlib-only core for Construction I — *Prime Jacobi*, Hexagon `2612.07052v1`):**
    - `HilbertPolya/PrimeJacobi/` (4): `Naturality`, `CompactOperator`, `Hamiltonian`, `GradeUnitary`
    - `HilbertPolya/PrimeEstimate/` (12): `PrimeRamp`, `ThetaKernel`, `ThetaODE`, `ThetaPositive`, `ThetaTransform`, `LaplaceIdentity`, `ElemRect`, `CrossingIdentity`, `Commutator`, `Resolvent`, `SignedCertified`, `Assembly`
    - `HilbertPolya/Analytic/` (16): `ZeroSummability`, `HorizontalBound`, `RectResidue`, `WeilTestTransform`, `WeilExplicitFormula`, `WeilPositivityEquiv`, `TierABridge`, `WeilForm`, `ArchimedeanPositivity`, `ArchKernZetaBounds`, `FiniteLPositivity`, `PrimeEngagingPositivity`, `FormResolvent`, `SchurCertificate`, `WeilGNSOperator`, `WeilUnboundedOperator`
@@ -29,7 +29,7 @@ This document specifies the exact toolchain pins, elaboration options, six-libra
    `LegacyBridge`, `LegacyCompactControl`, `LegacySignedControl`, `CompactAudit` (`#hp_check_compact_routes`), `SignedAudit` (`#hp_check_signed_routes`). Direct proofs score `CD = 0`, while legacy controls score `CD > 0`.
 4. **`ModularEndpoint` (10 modules, Tier 1 Mathlib-only formalization for Construction III — *Modular Scattering Normal Endpoint*, Hexagon `2612.07064v1`):**
    `Sylvester`, `ObliqueProjection`, `EssentialWall`, `SpectralEndpoint`, `PolarTransport`, `BlockDecoupling`, `PolarInterpolation`, `DuhamelConvergence`, `DyadicPathAssembly`, `ModelSpaceBridge`. Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
-5. **`PrimeHamiltonian` (13 modules, Tier 1 Mathlib + `HilbertPolya` formalization for Construction II — *Banded Prime-Form Hamiltonian*):**
+5. **`PrimeHamiltonian` (13 modules, Tier 1 Mathlib + `HilbertPolya` formalization for Construction II — *Banded Prime-Form Hamiltonian*, Hexagon `2612.07477v1`):**
    `RotationStencil`, `PowersStormer`, `NewtonPeeling`, `FiniteGroupReduction`, `JacksonSeparation`, `SiteConfinement`, `TauberianSmoothing`, `WaveTraceBridge`, `FiniteProgram`, `LimitOperator`, `WaveTraceConverse`, `BandedAssembly`, `SpectralEquivalences`. Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
 6. **`Applied` (7 modules, Tier 2 — requires upstream `riemann-hypothesis @ c592e91e` on `LEAN_PATH`):**
    `RHBridge` (uses Lean 4.36 `module` / `public import` / `@[expose]` to interoperate with upstream `.olean` archives), `PrimeEstimateFromRH`, `CompactApplied`, `SignedApplied` (with `type_of%` conclusion matching), `Solution` (proving `type_of% @HilbertPolya.exists_hilbertPolyaCompact`), `ModularEndpointApplied`, and `PrimeHamiltonianApplied`.

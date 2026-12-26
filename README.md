@@ -3,7 +3,7 @@
 Lean `4.36.0` formalization and verification archive accompanying the three intrinsic Hilbert–Pólya constructions by **Minh-Tue Vo** (December 2026):
 
 1. **Construction I — Prime Jacobi Operators (`HilbertPolya/`, `Audit/`, `Applied/`):** Complete direct-coordinate formalization of **`HilbertPolya.PrimeJacobi.primeJacobiCompact`** ($K$) and **`HilbertPolya.PrimeJacobi.primeJacobiHamiltonian`** ($H$), accompanying *The Prime Jacobi Operator as a Spectral Corollary of the Riemann Hypothesis* (Hexagon `2612.07052v1`).
-2. **Construction II — Banded Prime-Form Hamiltonian (`PrimeHamiltonian/`, `Applied/PrimeHamiltonianApplied.lean`):** Machine-checked algebraic, operator-theoretic, Tauberian, converse, finite-group, and applied RH closure modules accompanying *A Banded Prime-Form Hilbert–Pólya Operator as a Spectral Corollary of the Riemann Hypothesis*.
+2. **Construction II — Banded Prime-Form Hamiltonian (`PrimeHamiltonian/`, `Applied/PrimeHamiltonianApplied.lean`):** Machine-checked algebraic, operator-theoretic, Tauberian, converse, finite-group, and applied RH closure modules accompanying *A Banded Prime-Form Hilbert–Pólya Operator as a Spectral Corollary of the Riemann Hypothesis* (Hexagon `2612.07477v1`).
 3. **Construction III — Modular Scattering Normal Endpoint (`ModularEndpoint/`, `Applied/ModularEndpointApplied.lean`):** Machine-checked Sylvester, polar-transport, log-convexity, Duhamel, oblique-projection, essential-norm wall, dyadic path assembly, and applied RH closure modules accompanying *An Intrinsic Modular Hilbert–Pólya Operator as a Spectral Corollary of the Riemann Hypothesis* (Hexagon `2612.07064v1`).
 
 ---
@@ -29,7 +29,7 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 
 ---
 
-### 2. Construction II: *A Banded Prime-Form Hilbert–Pólya Operator* (`PrimeHamiltonian/`, 13 modules + `Applied/PrimeHamiltonianApplied.lean`)
+### 2. Construction II: *A Banded Prime-Form Hilbert–Pólya Operator* (Hexagon `2612.07477v1`, `PrimeHamiltonian/`, 13 modules + `Applied/PrimeHamiltonianApplied.lean`)
 
 | Paper Result | Lean File & Key Declarations | Scope / Boundaries |
 | --- | --- | --- |

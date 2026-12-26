@@ -3,7 +3,7 @@ message: "If you use this Lean 4 formalization or verification archive, please c
 title: "hilbert-polya-lean: Lean 4 Formalization of Intrinsic Hilbert-Polya Operators"
 type: software
 version: 3.0.0
-date-released: "2026-12-25"
+date-released: "2026-12-26"
 license: Apache-2.0
 repository-code: "https://github.com/minhtuev/hilbert-polya-lean"
 authors:
@@ -13,11 +13,12 @@ authors:
 abstract: >-
   Lean 4.36.0 formalization and verification archive accompanying three
   intrinsic Hilbert-Polya operator constructions: the Prime Jacobi operators
-  (HilbertPolya, Audit, Challenge), the Banded Prime-Form Hamiltonian
-  (PrimeHamiltonian, 13 modules), and the Modular Scattering Normal Endpoint
-  (ModularEndpoint, 10 modules), together with 7 Applied RH closure modules
-  verified against compiled imports of the November 2026 community Riemann
-  hypothesis formalization (88 modules total).
+  (HilbertPolya, Audit, Challenge; Hexagon 2612.07052v1), the Banded
+  Prime-Form Hamiltonian (PrimeHamiltonian, 13 modules; Hexagon 2612.07477v1),
+  and the Modular Scattering Normal Endpoint (ModularEndpoint, 10 modules;
+  Hexagon 2612.07064v1), together with 7 Applied RH closure modules verified
+  against compiled imports of the November 2026 community Riemann hypothesis
+  formalization (88 modules total).
 keywords:
   - Lean 4
   - formal verification
@@ -26,6 +27,27 @@ keywords:
   - Jacobi operator
   - spectral theory
 references:
+  - type: article
+    title: "The Prime Jacobi Operator as a Spectral Corollary of the Riemann Hypothesis"
+    authors:
+      - family-names: "Vo"
+        given-names: "Minh-Tue"
+    year: 2026
+    url: "https://hexagonmath.org/2612.07052v1"
+  - type: article
+    title: "A Banded Prime-Form Hilbert-Polya Operator as a Spectral Corollary of the Riemann Hypothesis"
+    authors:
+      - family-names: "Vo"
+        given-names: "Minh-Tue"
+    year: 2026
+    url: "https://hexagonmath.org/2612.07477v1"
+  - type: article
+    title: "An Intrinsic Modular Hilbert-Polya Operator as a Spectral Corollary of the Riemann Hypothesis"
+    authors:
+      - family-names: "Vo"
+        given-names: "Minh-Tue"
+    year: 2026
+    url: "https://hexagonmath.org/2612.07064v1"
   - type: software
     title: "leanprover-community/riemann-hypothesis"
     commit: "c592e91eb8f41bfd149227c09460fae0c17bf3c5"
