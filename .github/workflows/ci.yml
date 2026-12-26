@@ -2,7 +2,7 @@ name: Verify Lean 4 Export
 
 on:
   push:
-    branches: [main, refactor/public-review]
+    branches: [main, extensions-phase1, refactor/public-review]
   pull_request:
   workflow_dispatch:
 
@@ -19,7 +19,7 @@ jobs:
         run: python3 -B scripts/verify_export.py
 
   lean-conditional-build:
-    name: Lean 4.36.0 Conditional Direct-Coordinate Build (58 modules)
+    name: Lean 4.36.0 Conditional Build (81 Mathlib-only modules)
     runs-on: ubuntu-latest
     needs: offline-audit
     steps:
@@ -39,7 +39,7 @@ jobs:
       - name: Fetch Mathlib cache
         run: lake exe cache get
 
-      - name: Build conditional targets (HilbertPolya & Audit)
+      - name: Build conditional targets (HilbertPolya, Audit, ModularEndpoint & PrimeHamiltonian)
         run: |
           set -o pipefail
           lake build 2>&1 | tee ci-build.log
@@ -75,6 +75,35 @@ jobs:
               r"'HilbertPolya\.DirectSpectrum\.Direct\.compact_statement' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
               r"'HilbertPolya\.DirectSpectrum\.Direct\.witnessed' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
               r"'HilbertPolya\.DirectSpectrum\.same_signature' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              # Phase 1-3 extension theorem axiom reports (ModularEndpoint & PrimeHamiltonian)
+              r"'ModularEndpoint\.Sylvester\.sylvester_hs_bound' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'ModularEndpoint\.ObliqueProjection\.finrank_range_eq_of_norm_sub_lt_one' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.EssentialWall\.modular_endpoint_wall_at_u' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'ModularEndpoint\.SpectralEndpoint\.defectOp_eq_zero_iff_critical_line' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.PolarTransport\.polar_step_asymptotic_rate' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'ModularEndpoint\.BlockDecoupling\.first_split_detects_defect_zero' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.PolarInterpolation\.polar_interp_hs_log_convex' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.DuhamelConvergence\.duhamel_perturbation_bound' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.DyadicPathAssembly\.dyadic_resolvent_limit_and_identity' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.DyadicPathAssembly\.dyadicGlue_continuousWithinAt_one' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.ModelSpaceBridge\.abstract_modular_endpoint_theorem' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.RotationStencil\.cutLeakageSq_eq_quarter' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'PrimeHamiltonian\.PowersStormer\.powers_stormer_eigenbasis' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'PrimeHamiltonian\.NewtonPeeling\.peelCoeff_newton_shift' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'PrimeHamiltonian\.FiniteGroupReduction\.three_twist_indicator' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
+              r"'PrimeHamiltonian\.JacksonSeparation\.dual_l1_eigenvalue_separation' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.SiteConfinement\.bandwidth_four_opNorm_sq_le' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.TauberianSmoothing\.tauberianErrorL_cubic_tail' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.WaveTraceBridge\.primeRampWindow_of_one_sided_bound' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.FiniteProgram\.rotatedBlockWitness_symm_and_band4' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.LimitOperator\.limit_operator_of_banded_cauchy' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.WaveTraceConverse\.one_sided_multiplicity_bound' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.WaveTraceConverse\.fejer_constant_two_sharp' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.BandedAssembly\.existsUnique_rvmDiag' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.BandedAssembly\.bandwidth_four_compact_of_column_decay' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.SpectralEquivalences\.stageV_hasSum_stageTau' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.SpectralEquivalences\.evalMom_bernsteinPoly_nonneg' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.SpectralEquivalences\.finite_trace_quartet_obstruction' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
           ]
           missing = [p for p in patterns if not re.search(p, log)]
           if missing:

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Zero-dependency offline verification suite for hilbert-polya-lean (v2.0.0 layout).
+"""Zero-dependency offline verification suite for hilbert-polya-lean (88-module layout).
 
 Checks:
-  1. All 63 Lean source files (1 Challenge + 52 HilbertPolya + 5 Audit + 5 Applied)
-     exist with zero stray .lean files, balanced comments, and zero leftover internal
-     ticket/agent/work-package identifiers in refactored modules.
+  1. All 88 Lean source files (1 Challenge + 52 HilbertPolya + 5 Audit + 7 Applied
+     + 10 ModularEndpoint + 13 PrimeHamiltonian) exist with zero stray .lean files,
+     balanced comments, and zero leftover internal ticket/agent/work-package identifiers.
   2. Exact import resolution (scanned on comment-stripped code), DAG acyclicity, strict
      library layer separation, and tomllib-verified lakefile.toml root coverage.
   3. Challenge.lean matches the untouched v1.0.0 SHA-256 pin (sole documented sorry at L77),
-     and zero sorry/admit/custom axiom declarations exist across the other 62 modules.
-  4. All 13 historical v1.0.0 SHA256SUMS manifests plus K1510 and K508T staged-file pins
-     archived under verification/ remain intact.
+     and zero sorry/admit/custom axiom declarations exist across the other 87 modules.
+  4. All 18 SHA256SUMS manifests (v3.0.0 + extension milestones + v2.0.0 + 13 historical v1.0.0)
+     plus K1510 and K508T staged-file pins archived under verification/ remain intact.
   5. All 11 archived historical v1.0.0 offline receipt readers pass their expected exit codes.
   6. Toolchain, lakefile.toml, lake-manifest.json, CITATION.cff, LICENSE, CI workflow,
      verification/README.md, and privacy/hygiene scan are all clean.
@@ -91,12 +91,39 @@ EXPECTED_MODULES: set[str] = {
     "Audit.LegacySignedControl",
     "Audit.CompactAudit",
     "Audit.SignedAudit",
-    # Applied (5 modules)
+    # Applied (7 modules)
     "Applied.RHBridge",
     "Applied.PrimeEstimateFromRH",
     "Applied.CompactApplied",
     "Applied.SignedApplied",
     "Applied.Solution",
+    "Applied.ModularEndpointApplied",
+    "Applied.PrimeHamiltonianApplied",
+    # ModularEndpoint (10 modules, Mathlib only)
+    "ModularEndpoint.Sylvester",
+    "ModularEndpoint.ObliqueProjection",
+    "ModularEndpoint.EssentialWall",
+    "ModularEndpoint.SpectralEndpoint",
+    "ModularEndpoint.PolarTransport",
+    "ModularEndpoint.BlockDecoupling",
+    "ModularEndpoint.PolarInterpolation",
+    "ModularEndpoint.DuhamelConvergence",
+    "ModularEndpoint.DyadicPathAssembly",
+    "ModularEndpoint.ModelSpaceBridge",
+    # PrimeHamiltonian (13 modules, Mathlib + HilbertPolya bridge)
+    "PrimeHamiltonian.RotationStencil",
+    "PrimeHamiltonian.PowersStormer",
+    "PrimeHamiltonian.NewtonPeeling",
+    "PrimeHamiltonian.FiniteGroupReduction",
+    "PrimeHamiltonian.JacksonSeparation",
+    "PrimeHamiltonian.SiteConfinement",
+    "PrimeHamiltonian.TauberianSmoothing",
+    "PrimeHamiltonian.WaveTraceBridge",
+    "PrimeHamiltonian.FiniteProgram",
+    "PrimeHamiltonian.LimitOperator",
+    "PrimeHamiltonian.WaveTraceConverse",
+    "PrimeHamiltonian.BandedAssembly",
+    "PrimeHamiltonian.SpectralEquivalences",
 }
 
 
@@ -181,7 +208,7 @@ def check_sources() -> dict[str, Path]:
             require(not hits, f"Internal identifier/ticket leak in {p.relative_to(ROOT)}: {sorted(set(hits))[:8]}")
 
     print(
-        f"[1/6] PASS: All {len(found)} Lean modules (1 Challenge + 52 HilbertPolya + 5 Audit + 5 Applied) verified with zero stray .lean files and zero internal identifier/ticket leaks."
+        f"[1/6] PASS: All {len(found)} Lean modules (1 Challenge + 52 HilbertPolya + 5 Audit + 7 Applied + 10 ModularEndpoint + 13 PrimeHamiltonian) verified with zero stray .lean files and zero internal identifier/ticket leaks."
     )
     return found
 
@@ -216,7 +243,7 @@ def check_closures_and_lakefile(source_map: dict[str, Path]) -> None:
             else:
                 require(False, f"Unresolved import `{d}` in {p.relative_to(ROOT)}")
 
-        if mod.startswith("HilbertPolya."):
+        if mod.startswith(("HilbertPolya.", "ModularEndpoint.", "PrimeHamiltonian.")):
             bad = [d for d in loc | ext if d.startswith(("Audit.", "Applied.", "Development."))]
             require(not bad, f"Layer violation in {mod}: {bad}")
         if mod.startswith("Audit."):
@@ -259,8 +286,62 @@ def check_closures_and_lakefile(source_map: dict[str, Path]) -> None:
 
     cond_loc, cond_dev = closure(["Audit.CompactAudit", "Audit.SignedAudit"])
     require(len(cond_loc) == 58 and not cond_dev, f"Conditional closure mismatch: {len(cond_loc)} local, {len(cond_dev)} dev")
-    all_loc, all_dev = closure(["Audit.CompactAudit", "Audit.SignedAudit", "Applied.Solution", "Applied.SignedApplied"])
-    require(len(all_loc) == 63 and len(all_dev) == 26, f"Combined closure mismatch: {len(all_loc)} local, {len(all_dev)} dev")
+    ext_loc, ext_dev = closure([
+        "ModularEndpoint.Sylvester",
+        "ModularEndpoint.ObliqueProjection",
+        "ModularEndpoint.SpectralEndpoint",
+        "ModularEndpoint.PolarTransport",
+        "ModularEndpoint.BlockDecoupling",
+        "ModularEndpoint.PolarInterpolation",
+        "ModularEndpoint.DuhamelConvergence",
+        "ModularEndpoint.DyadicPathAssembly",
+        "ModularEndpoint.ModelSpaceBridge",
+        "PrimeHamiltonian.RotationStencil",
+        "PrimeHamiltonian.PowersStormer",
+        "PrimeHamiltonian.NewtonPeeling",
+        "PrimeHamiltonian.FiniteGroupReduction",
+        "PrimeHamiltonian.JacksonSeparation",
+        "PrimeHamiltonian.SiteConfinement",
+        "PrimeHamiltonian.TauberianSmoothing",
+        "PrimeHamiltonian.WaveTraceBridge",
+        "PrimeHamiltonian.FiniteProgram",
+        "PrimeHamiltonian.LimitOperator",
+        "PrimeHamiltonian.WaveTraceConverse",
+        "PrimeHamiltonian.BandedAssembly",
+        "PrimeHamiltonian.SpectralEquivalences",
+    ])
+    require(not ext_dev and len(ext_loc) >= 23, f"Extension closure mismatch: {len(ext_loc)} local, {len(ext_dev)} dev")
+    all_loc, all_dev = closure([
+        "Audit.CompactAudit",
+        "Audit.SignedAudit",
+        "Applied.Solution",
+        "Applied.SignedApplied",
+        "Applied.ModularEndpointApplied",
+        "Applied.PrimeHamiltonianApplied",
+        "ModularEndpoint.Sylvester",
+        "ModularEndpoint.ObliqueProjection",
+        "ModularEndpoint.SpectralEndpoint",
+        "ModularEndpoint.PolarTransport",
+        "ModularEndpoint.BlockDecoupling",
+        "ModularEndpoint.PolarInterpolation",
+        "ModularEndpoint.DuhamelConvergence",
+        "ModularEndpoint.DyadicPathAssembly",
+        "ModularEndpoint.ModelSpaceBridge",
+        "PrimeHamiltonian.RotationStencil",
+        "PrimeHamiltonian.PowersStormer",
+        "PrimeHamiltonian.NewtonPeeling",
+        "PrimeHamiltonian.FiniteGroupReduction",
+        "PrimeHamiltonian.JacksonSeparation",
+        "PrimeHamiltonian.SiteConfinement",
+        "PrimeHamiltonian.TauberianSmoothing",
+        "PrimeHamiltonian.WaveTraceBridge",
+        "PrimeHamiltonian.FiniteProgram",
+        "PrimeHamiltonian.LimitOperator",
+        "PrimeHamiltonian.WaveTraceConverse",
+        "PrimeHamiltonian.BandedAssembly",
+        "PrimeHamiltonian.SpectralEquivalences",
+    ])
+    require(len(all_loc) == 88 and len(all_dev) == 26, f"Combined closure mismatch: {len(all_loc)} local, {len(all_dev)} dev")
 
     import tomllib
 
@@ -274,7 +355,7 @@ def check_closures_and_lakefile(source_map: dict[str, Path]) -> None:
     )
 
     print(
-        f"[2/6] PASS: Import DAG acyclic and layer-clean (58 conditional Mathlib-only union, 63 combined + 26 upstream Development.*); tomllib verified all 63 lakefile.toml roots."
+        f"[2/6] PASS: Import DAG acyclic and layer-clean (58 PrimeJacobi Mathlib-only + 23 extension Mathlib-only, 88 combined + 26 upstream Development.*); tomllib verified all 88 lakefile.toml roots."
     )
 
 
@@ -298,13 +379,13 @@ def check_sorry_and_axioms(source_map: dict[str, Path]) -> None:
             f"Unexpected custom axiom in {p.relative_to(ROOT)}",
         )
     print(
-        "[3/6] PASS: Challenge.lean matches untouched v1.0.0 SHA-256 (sole documented sorry at L77); zero sorry/admit/custom axiom across all 62 refactored modules."
+        "[3/6] PASS: Challenge.lean matches untouched v1.0.0 SHA-256 (sole documented sorry at L77); zero sorry/admit/custom axiom across all 87 proof modules."
     )
 
 
 def check_sha256sums() -> None:
     sha_files = sorted(VERIF.glob("*/SHA256SUMS"))
-    require(len(sha_files) == 14, f"Expected 14 SHA256SUMS manifests (v2.0.0 + 13 historical v1.0.0), found {len(sha_files)}")
+    require(len(sha_files) == 18, f"Expected 18 SHA256SUMS manifests (v3.0.0 + extensions-phase4 + extensions-phase23 + extensions-phase1 + v2.0.0 + 13 historical v1.0.0), found {len(sha_files)}")
     total_checked = 0
     for sf in sha_files:
         folder = sf.parent
@@ -317,6 +398,36 @@ def check_sha256sums() -> None:
             require(target.is_file(), f"Missing receipt file {target} referenced in {sf}")
             require(sha256(target) == digest, f"SHA-256 mismatch for {target}")
             total_checked += 1
+
+    ext_log = (VERIF / "extensions-phase1" / "modal_verify.log").read_text(encoding="utf-8")
+    require(
+        "ALL 8 MODULES COMPILED WITH 0 ERRORS, 0 WARNINGS, 0 SORRY! Verified 31/31 theorems with standard axioms only." in ext_log
+        and "PHASE 1 FORMALIZATION GREEN!" in ext_log,
+        "Missing required Phase-1 extension verification pass lines in verification/extensions-phase1/modal_verify.log",
+    )
+    ext23_log = (VERIF / "extensions-phase23" / "modal_verify.log").read_text(encoding="utf-8")
+    require(
+        "ALL 16 EXTENSION MODULES (+ 2 BRIDGE DEPS) COMPILED WITH 0 ERRORS, 0 WARNINGS, 0 SORRY! Verified 68 theorems with standard axioms only." in ext23_log
+        and "PHASES 1-3 FORMALIZATION GREEN!" in ext23_log,
+        "Missing required Phases 1-3 verification pass lines in verification/extensions-phase23/modal_verify.log",
+    )
+    v3_log = (VERIF / "v3.0.0" / "full_88mod_v3.log").read_text(encoding="utf-8")
+    require(
+        "PASS ALL 88/88 MODULES (81 TIER 1 + 7 TIER 2 APPLIED, 113 EXTENSION+APPLIED THEOREMS) GREEN!" in v3_log
+        and "worker exit 0" in v3_log
+        and "'ModularEndpoint.Applied.abstract_modular_model_unconditional' depends on axioms:" in v3_log
+        and "'PrimeHamiltonian.Applied.primeHamiltonian_applied_bundle' depends on axioms:" in v3_log,
+        "Missing required v3.0.0 88-module verification pass lines in verification/v3.0.0/full_88mod_v3.log",
+    )
+
+    ext4_log = (VERIF / "extensions-phase4" / "full_84mod_phase4.log").read_text(encoding="utf-8")
+    require(
+        "PASS ALL 84/84 MODULES (77 TIER 1 + 7 TIER 2 APPLIED, 87 EXTENSION+APPLIED THEOREMS) GREEN!" in ext4_log
+        and "worker exit 0" in ext4_log
+        and "'ModularEndpoint.Applied.modular_endpoint_selfAdjoint_unconditional' depends on axioms:" in ext4_log
+        and "'PrimeHamiltonian.Applied.weilPositivity_unconditional' depends on axioms:" in ext4_log,
+        "Missing required Phase-4 84-module verification pass lines in verification/extensions-phase4/full_84mod_phase4.log",
+    )
 
     v2_log = (VERIF / "v2.0.0" / "full_63mod_v2.log").read_text(encoding="utf-8")
     require(
@@ -341,7 +452,7 @@ def check_sha256sums() -> None:
                 require(sha256(target) == digest, f"SHA-256 mismatch for {folder_name}/{target.name}")
                 total_checked += 1
 
-    print(f"[4/6] PASS: v2.0.0 63-module receipt plus all 13 historical v1.0.0 SHA256SUMS manifests and K1510/K508T pins ({total_checked} files) verified intact.")
+    print(f"[4/6] PASS: v3.0.0 88-module receipt, extension milestones, v2.0.0 63-module receipt, and all 13 historical v1.0.0 SHA256SUMS manifests/pins ({total_checked} files) verified intact.")
 
 
 def check_offline_receipt_checkers() -> None:

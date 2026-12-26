@@ -1,0 +1,70 @@
+    0s Source hygiene passed (0 sorry, 0 custom axioms). Waves: [['ModularEndpoint.EssentialWall', 'ModularEndpoint.ObliqueProjection', 'ModularEndpoint.Sylvester', 'PrimeHamiltonian.FiniteGroupReduction', 'PrimeHamiltonian.NewtonPeeling', 'PrimeHamiltonian.PowersStormer', 'PrimeHamiltonian.RotationStencil'], ['ModularEndpoint.SpectralEndpoint']]
+    8s Lean verified: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   27s Mathlib unpacked 2500/9117 (126.2 MB)
+   44s Mathlib unpacked 5000/9117 (253.3 MB)
+   60s Mathlib unpacked 7500/9117 (381.9 MB)
+   71s Mathlib unpacked 9117/9117 (461.0 MB)
+   71s Wave 1/2 (7 modules): ['ModularEndpoint.EssentialWall', 'ModularEndpoint.ObliqueProjection', 'ModularEndpoint.Sylvester', 'PrimeHamiltonian.FiniteGroupReduction', 'PrimeHamiltonian.NewtonPeeling', 'PrimeHamiltonian.PowersStormer', 'PrimeHamiltonian.RotationStencil']
+   74s   OK           2.79s  ModularEndpoint.EssentialWall
+    [ModularEndpoint.EssentialWall] 'ModularEndpoint.EssentialWall.essential_wall_finite_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.EssentialWall] 'ModularEndpoint.EssentialWall.essential_wall_compact_closure' depends on axioms: [propext,
+    [ModularEndpoint.EssentialWall]  Classical.choice,
+    [ModularEndpoint.EssentialWall]  Quot.sound]
+    [ModularEndpoint.EssentialWall] 'ModularEndpoint.EssentialWall.no_bounded_similarity_of_null_vectors' depends on axioms: [propext,
+    [ModularEndpoint.EssentialWall]  Classical.choice,
+    [ModularEndpoint.EssentialWall]  Quot.sound]
+    [ModularEndpoint.EssentialWall] 'ModularEndpoint.EssentialWall.modular_endpoint_wall_at_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+   75s   OK           4.00s  ModularEndpoint.ObliqueProjection
+    [ModularEndpoint.ObliqueProjection] 'ModularEndpoint.ObliqueProjection.katoW_intertwine' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.ObliqueProjection] 'ModularEndpoint.ObliqueProjection.katoW'_mul_katoW' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.ObliqueProjection] 'ModularEndpoint.ObliqueProjection.finrank_range_eq_of_norm_sub_lt_one' depends on axioms: [propext,
+    [ModularEndpoint.ObliqueProjection]  Classical.choice,
+    [ModularEndpoint.ObliqueProjection]  Quot.sound]
+   75s   OK           3.20s  ModularEndpoint.Sylvester
+    [ModularEndpoint.Sylvester] 'ModularEndpoint.Sylvester.sylvester_hs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.Sylvester] 'ModularEndpoint.Sylvester.direct_sum_sylvester_hs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+   75s   OK           3.03s  PrimeHamiltonian.FiniteGroupReduction
+    [PrimeHamiltonian.FiniteGroupReduction] 'PrimeHamiltonian.FiniteGroupReduction.three_twist_indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.FiniteGroupReduction] 'PrimeHamiltonian.FiniteGroupReduction.linear_constant_cancellation' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteGroupReduction]  Classical.choice,
+    [PrimeHamiltonian.FiniteGroupReduction]  Quot.sound]
+    [PrimeHamiltonian.FiniteGroupReduction] 'PrimeHamiltonian.FiniteGroupReduction.two_point_remainder_bound' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteGroupReduction]  Classical.choice,
+    [PrimeHamiltonian.FiniteGroupReduction]  Quot.sound]
+    [PrimeHamiltonian.FiniteGroupReduction] 'PrimeHamiltonian.FiniteGroupReduction.corollary_A3_exponent_gap' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteGroupReduction]  Classical.choice,
+    [PrimeHamiltonian.FiniteGroupReduction]  Quot.sound]
+   77s   OK           2.77s  PrimeHamiltonian.NewtonPeeling
+    [PrimeHamiltonian.NewtonPeeling] 'PrimeHamiltonian.NewtonPeeling.peelCoeff_newton_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.NewtonPeeling] 'PrimeHamiltonian.NewtonPeeling.translateCoeff_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.NewtonPeeling] 'PrimeHamiltonian.NewtonPeeling.translateCoeff_neg_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+   78s   OK           3.57s  PrimeHamiltonian.PowersStormer
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.norm_resolventInv_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.cayleyK_sub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.norm_cayleyK_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.norm_two_cayleyK_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.quadratic_sub_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.powers_stormer_eigenbasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+   81s   OK           6.88s  PrimeHamiltonian.RotationStencil
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.U_transpose_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.U_support_radius_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.conj_diag_bandwidth_le_four' depends on axioms: [propext,
+    [PrimeHamiltonian.RotationStencil]  Classical.choice,
+    [PrimeHamiltonian.RotationStencil]  Quot.sound]
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.cutLeakageSq_eq_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.cutLeakageSq_ge_one_eighth' depends on axioms: [propext, Classical.choice, Quot.sound]
+   81s Wave 2/2 (1 modules): ['ModularEndpoint.SpectralEndpoint']
+   85s   OK           3.40s  ModularEndpoint.SpectralEndpoint
+    [ModularEndpoint.SpectralEndpoint] 'ModularEndpoint.SpectralEndpoint.defectOp_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.SpectralEndpoint] 'ModularEndpoint.SpectralEndpoint.defectOp_eq_zero_iff_critical_line' depends on axioms: [propext,
+    [ModularEndpoint.SpectralEndpoint]  Classical.choice,
+    [ModularEndpoint.SpectralEndpoint]  Quot.sound]
+    [ModularEndpoint.SpectralEndpoint] 'ModularEndpoint.SpectralEndpoint.endpointSemigroup_essential_wall' depends on axioms: [propext,
+    [ModularEndpoint.SpectralEndpoint]  Classical.choice,
+    [ModularEndpoint.SpectralEndpoint]  Quot.sound]
+    [ModularEndpoint.SpectralEndpoint] 'ModularEndpoint.SpectralEndpoint.rescaled_endpointSemigroup_isometry_of_critical_line' depends on axioms: [propext,
+    [ModularEndpoint.SpectralEndpoint]  Classical.choice,
+    [ModularEndpoint.SpectralEndpoint]  Quot.sound]
+   85s ALL 8 MODULES COMPILED WITH 0 ERRORS, 0 WARNINGS, 0 SORRY! Verified 31/31 theorems with standard axioms only.
+   85s PHASE 1 FORMALIZATION GREEN!
+worker exit 0

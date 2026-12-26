@@ -1,0 +1,1500 @@
+    0s Host disk free: 511 GiB, max_map_count=2147483647
+    0s Running scripts/verify_export.py ...
+[1/6] PASS: All 88 Lean modules (1 Challenge + 52 HilbertPolya + 5 Audit + 7 Applied + 10 ModularEndpoint + 13 PrimeHamiltonian) verified with zero stray .lean files and zero internal identifier/ticket leaks.
+[2/6] PASS: Import DAG acyclic and layer-clean (58 PrimeJacobi Mathlib-only + 23 extension Mathlib-only, 88 combined + 26 upstream Development.*); tomllib verified all 88 lakefile.toml roots.
+[3/6] PASS: Challenge.lean matches untouched v1.0.0 SHA-256 (sole documented sorry at L77); zero sorry/admit/custom axiom across all 87 proof modules.
+[4/6] PASS: v2.0.0 63-module receipt plus all 13 historical v1.0.0 SHA256SUMS manifests and K1510/K508T pins (192 files) verified intact.
+[5/6] PASS: All 11 archived historical v1.0.0 offline receipt readers verified.
+[6/6] PASS: Toolchain, lakefile.toml, lake-manifest.json, metadata files, and privacy/hygiene scan all clean.
+
+ALL OFFLINE EXPORT CHECKS PASSED.
+   15s Lean verified: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   16s Verified upstream manifests: mathlib=9117, rh=149237
+   18s [mathlib] Unpacked 200/9117 (0.01 GB compressed, free 508 GiB)
+   41s [mathlib] Unpacked 3700/9117 (0.19 GB compressed, free 506 GiB)
+   80s [mathlib] Unpacked 9117/9117 (0.46 GB compressed, free 501 GiB)
+   82s [rh] Unpacked 200/149237 (0.01 GB compressed, free 501 GiB)
+   99s [rh] Unpacked 3700/149237 (0.13 GB compressed, free 499 GiB)
+  149s [rh] Unpacked 14200/149237 (0.44 GB compressed, free 494 GiB)
+  212s [rh] Unpacked 28200/149237 (0.75 GB compressed, free 488 GiB)
+  274s [rh] Unpacked 42200/149237 (1.05 GB compressed, free 483 GiB)
+  340s [rh] Unpacked 56200/149237 (1.44 GB compressed, free 476 GiB)
+  408s [rh] Unpacked 70200/149237 (1.88 GB compressed, free 467 GiB)
+  474s [rh] Unpacked 84200/149237 (2.28 GB compressed, free 460 GiB)
+  537s [rh] Unpacked 98200/149237 (2.78 GB compressed, free 450 GiB)
+  593s [rh] Unpacked 112200/149237 (3.10 GB compressed, free 444 GiB)
+  665s [rh] Unpacked 126200/149237 (3.59 GB compressed, free 435 GiB)
+  750s [rh] Unpacked 140200/149237 (4.12 GB compressed, free 425 GiB)
+  799s [rh] Unpacked 149237/149237 (4.37 GB compressed, free 421 GiB)
+  799s Total verified compressed bytes: mathlib=460999207, rh=4369526970
+  804s STAGE 1: Compiling 81 Tier 1 modules across 18 waves (Mathlib-only LEAN_PATH) ...
+  804s Wave 1/18 (16 modules): ['Challenge', 'HilbertPolya.Analytic.FormResolvent', 'HilbertPolya.Analytic.SchurCertificate', 'HilbertPolya.Analytic.WeilForm', 'HilbertPolya.PrimeJacobi.Naturality', 'ModularEndpoint.DuhamelConvergence', 'ModularEndpoint.EssentialWall', 'ModularEndpoint.ObliqueProjection', 'ModularEndpoint.Sylvester', 'PrimeHamiltonian.FiniteGroupReduction', 'PrimeHamiltonian.JacksonSeparation', 'PrimeHamiltonian.LimitOperator', 'PrimeHamiltonian.NewtonPeeling', 'PrimeHamiltonian.PowersStormer', 'PrimeHamiltonian.RotationStencil', 'PrimeHamiltonian.TauberianSmoothing']
+  815s   OK          10.33s  Challenge
+  815s   OK           8.38s  HilbertPolya.Analytic.FormResolvent
+  818s   OK          13.48s  HilbertPolya.Analytic.SchurCertificate
+  818s   OK          11.91s  HilbertPolya.Analytic.WeilForm
+  818s   OK           1.23s  HilbertPolya.PrimeJacobi.Naturality
+  818s   OK           3.39s  ModularEndpoint.DuhamelConvergence
+    [ModularEndpoint.DuhamelConvergence] 'ModularEndpoint.DuhamelConvergence.common_center_resolvent_shift' depends on axioms: [propext,
+    [ModularEndpoint.DuhamelConvergence]  Classical.choice,
+    [ModularEndpoint.DuhamelConvergence]  Quot.sound]
+    [ModularEndpoint.DuhamelConvergence] 'ModularEndpoint.DuhamelConvergence.common_center_outer_norm_le' depends on axioms: [propext,
+    [ModularEndpoint.DuhamelConvergence]  Classical.choice,
+    [ModularEndpoint.DuhamelConvergence]  Quot.sound]
+    [ModularEndpoint.DuhamelConvergence] 'ModularEndpoint.DuhamelConvergence.limiting_resolvent_injective' depends on axioms: [propext,
+    [ModularEndpoint.DuhamelConvergence]  Classical.choice,
+    [ModularEndpoint.DuhamelConvergence]  Quot.sound]
+    [ModularEndpoint.DuhamelConvergence] 'ModularEndpoint.DuhamelConvergence.duhamel_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.DuhamelConvergence] 'ModularEndpoint.DuhamelConvergence.duhamel_perturbation_bound' depends on axioms: [propext,
+    [ModularEndpoint.DuhamelConvergence]  Classical.choice,
+    [ModularEndpoint.DuhamelConvergence]  Quot.sound]
+  818s   OK           2.38s  ModularEndpoint.EssentialWall
+    [ModularEndpoint.EssentialWall] 'ModularEndpoint.EssentialWall.essential_wall_finite_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.EssentialWall] 'ModularEndpoint.EssentialWall.essential_wall_compact_closure' depends on axioms: [propext,
+    [ModularEndpoint.EssentialWall]  Classical.choice,
+    [ModularEndpoint.EssentialWall]  Quot.sound]
+    [ModularEndpoint.EssentialWall] 'ModularEndpoint.EssentialWall.no_bounded_similarity_of_null_vectors' depends on axioms: [propext,
+    [ModularEndpoint.EssentialWall]  Classical.choice,
+    [ModularEndpoint.EssentialWall]  Quot.sound]
+    [ModularEndpoint.EssentialWall] 'ModularEndpoint.EssentialWall.modular_endpoint_wall_at_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+  820s   OK           3.53s  ModularEndpoint.ObliqueProjection
+    [ModularEndpoint.ObliqueProjection] 'ModularEndpoint.ObliqueProjection.katoW_intertwine' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.ObliqueProjection] 'ModularEndpoint.ObliqueProjection.katoW'_mul_katoW' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.ObliqueProjection] 'ModularEndpoint.ObliqueProjection.finrank_range_eq_of_norm_sub_lt_one' depends on axioms: [propext,
+    [ModularEndpoint.ObliqueProjection]  Classical.choice,
+    [ModularEndpoint.ObliqueProjection]  Quot.sound]
+  820s   OK           2.92s  ModularEndpoint.Sylvester
+    [ModularEndpoint.Sylvester] 'ModularEndpoint.Sylvester.sylvester_hs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.Sylvester] 'ModularEndpoint.Sylvester.direct_sum_sylvester_hs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+  820s   OK           2.60s  PrimeHamiltonian.FiniteGroupReduction
+    [PrimeHamiltonian.FiniteGroupReduction] 'PrimeHamiltonian.FiniteGroupReduction.three_twist_indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.FiniteGroupReduction] 'PrimeHamiltonian.FiniteGroupReduction.linear_constant_cancellation' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteGroupReduction]  Classical.choice,
+    [PrimeHamiltonian.FiniteGroupReduction]  Quot.sound]
+    [PrimeHamiltonian.FiniteGroupReduction] 'PrimeHamiltonian.FiniteGroupReduction.two_point_remainder_bound' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteGroupReduction]  Classical.choice,
+    [PrimeHamiltonian.FiniteGroupReduction]  Quot.sound]
+    [PrimeHamiltonian.FiniteGroupReduction] 'PrimeHamiltonian.FiniteGroupReduction.corollary_A3_exponent_gap' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteGroupReduction]  Classical.choice,
+    [PrimeHamiltonian.FiniteGroupReduction]  Quot.sound]
+  823s   OK           4.52s  PrimeHamiltonian.JacksonSeparation
+    [PrimeHamiltonian.JacksonSeparation] 'PrimeHamiltonian.JacksonSeparation.jackson_weight_sq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.JacksonSeparation] 'PrimeHamiltonian.JacksonSeparation.jackson_moment_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.JacksonSeparation] 'PrimeHamiltonian.JacksonSeparation.dyadicY_step_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.JacksonSeparation] 'PrimeHamiltonian.JacksonSeparation.dyadicY_tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.JacksonSeparation] 'PrimeHamiltonian.JacksonSeparation.dual_l1_eigenvalue_separation' depends on axioms: [propext,
+    [PrimeHamiltonian.JacksonSeparation]  Classical.choice,
+    [PrimeHamiltonian.JacksonSeparation]  Quot.sound]
+  823s   OK           3.02s  PrimeHamiltonian.LimitOperator
+    [PrimeHamiltonian.LimitOperator] 'PrimeHamiltonian.LimitOperator.limit_operator_of_banded_cauchy' depends on axioms: [propext,
+    [PrimeHamiltonian.LimitOperator]  Classical.choice,
+    [PrimeHamiltonian.LimitOperator]  Quot.sound]
+    [PrimeHamiltonian.LimitOperator] 'PrimeHamiltonian.LimitOperator.finite_section_preserves_reducing_eigenvector' depends on axioms: [propext,
+    [PrimeHamiltonian.LimitOperator]  Classical.choice,
+    [PrimeHamiltonian.LimitOperator]  Quot.sound]
+    [PrimeHamiltonian.LimitOperator] 'PrimeHamiltonian.LimitOperator.finite_section_eigenvector_below_gap' depends on axioms: [propext,
+    [PrimeHamiltonian.LimitOperator]  Classical.choice,
+    [PrimeHamiltonian.LimitOperator]  Quot.sound]
+  823s   OK           2.95s  PrimeHamiltonian.NewtonPeeling
+    [PrimeHamiltonian.NewtonPeeling] 'PrimeHamiltonian.NewtonPeeling.peelCoeff_newton_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.NewtonPeeling] 'PrimeHamiltonian.NewtonPeeling.translateCoeff_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.NewtonPeeling] 'PrimeHamiltonian.NewtonPeeling.translateCoeff_neg_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+  824s   OK           3.79s  PrimeHamiltonian.PowersStormer
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.norm_resolventInv_le_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.cayleyK_sub_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.norm_cayleyK_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.norm_two_cayleyK_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.quadratic_sub_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.PowersStormer] 'PrimeHamiltonian.PowersStormer.powers_stormer_eigenbasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+  829s   OK           6.85s  PrimeHamiltonian.RotationStencil
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.U_transpose_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.U_support_radius_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.conj_diag_bandwidth_le_four' depends on axioms: [propext,
+    [PrimeHamiltonian.RotationStencil]  Classical.choice,
+    [PrimeHamiltonian.RotationStencil]  Quot.sound]
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.cutLeakageSq_eq_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.RotationStencil] 'PrimeHamiltonian.RotationStencil.cutLeakageSq_ge_one_eighth' depends on axioms: [propext, Classical.choice, Quot.sound]
+  832s   OK           9.48s  PrimeHamiltonian.TauberianSmoothing
+    [PrimeHamiltonian.TauberianSmoothing] 'PrimeHamiltonian.TauberianSmoothing.secondOrderKernel_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.TauberianSmoothing] 'PrimeHamiltonian.TauberianSmoothing.tauberianErrorL_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.TauberianSmoothing] 'PrimeHamiltonian.TauberianSmoothing.tauberianErrorL_cubic_tail' depends on axioms: [propext,
+    [PrimeHamiltonian.TauberianSmoothing]  Classical.choice,
+    [PrimeHamiltonian.TauberianSmoothing]  Quot.sound]
+    [PrimeHamiltonian.TauberianSmoothing] 'PrimeHamiltonian.TauberianSmoothing.hasDerivAt_rvmMainTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+  832s Wave 2/18 (12 modules): ['HilbertPolya.Analytic.FiniteLPositivity', 'HilbertPolya.Analytic.RectResidue', 'HilbertPolya.Analytic.WeilGNSOperator', 'HilbertPolya.Analytic.ZeroSummability', 'HilbertPolya.PrimeEstimate.PrimeRamp', 'HilbertPolya.PrimeEstimate.ThetaKernel', 'HilbertPolya.PrimeJacobi.CompactOperator', 'ModularEndpoint.PolarInterpolation', 'ModularEndpoint.PolarTransport', 'ModularEndpoint.SpectralEndpoint', 'PrimeHamiltonian.FiniteProgram', 'PrimeHamiltonian.SiteConfinement']
+  835s   OK           2.96s  HilbertPolya.Analytic.FiniteLPositivity
+  842s   OK           9.49s  HilbertPolya.Analytic.RectResidue
+  842s   OK          10.03s  HilbertPolya.Analytic.WeilGNSOperator
+  843s   OK          10.17s  HilbertPolya.Analytic.ZeroSummability
+  845s   OK           9.61s  HilbertPolya.PrimeEstimate.PrimeRamp
+  848s   OK           6.24s  HilbertPolya.PrimeEstimate.ThetaKernel
+  862s   OK          19.36s  HilbertPolya.PrimeJacobi.CompactOperator
+  862s   OK           3.68s  ModularEndpoint.PolarInterpolation
+    [ModularEndpoint.PolarInterpolation] 'ModularEndpoint.PolarInterpolation.interpOp_intertwine' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.PolarInterpolation] 'ModularEndpoint.PolarInterpolation.polar_interp_hs_log_convex' depends on axioms: [propext,
+    [ModularEndpoint.PolarInterpolation]  Classical.choice,
+    [ModularEndpoint.PolarInterpolation]  Quot.sound]
+    [ModularEndpoint.PolarInterpolation] 'ModularEndpoint.PolarInterpolation.jordan_kernel_finrank_eq_of_injective_intertwine' depends on axioms: [propext,
+    [ModularEndpoint.PolarInterpolation]  Classical.choice,
+    [ModularEndpoint.PolarInterpolation]  Quot.sound]
+  862s   OK           3.45s  ModularEndpoint.PolarTransport
+    [ModularEndpoint.PolarTransport] 'ModularEndpoint.PolarTransport.resolvent_sylvester_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.PolarTransport] 'ModularEndpoint.PolarTransport.reflected_parameter_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.PolarTransport] 'ModularEndpoint.PolarTransport.polar_step_direct_sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.PolarTransport] 'ModularEndpoint.PolarTransport.polar_step_asymptotic_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.PolarTransport] 'ModularEndpoint.PolarTransport.dyadic_cauchy_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+  862s   OK           3.48s  ModularEndpoint.SpectralEndpoint
+    [ModularEndpoint.SpectralEndpoint] 'ModularEndpoint.SpectralEndpoint.defectOp_isSelfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.SpectralEndpoint] 'ModularEndpoint.SpectralEndpoint.defectOp_eq_zero_iff_critical_line' depends on axioms: [propext,
+    [ModularEndpoint.SpectralEndpoint]  Classical.choice,
+    [ModularEndpoint.SpectralEndpoint]  Quot.sound]
+    [ModularEndpoint.SpectralEndpoint] 'ModularEndpoint.SpectralEndpoint.endpointSemigroup_essential_wall' depends on axioms: [propext,
+    [ModularEndpoint.SpectralEndpoint]  Classical.choice,
+    [ModularEndpoint.SpectralEndpoint]  Quot.sound]
+    [ModularEndpoint.SpectralEndpoint] 'ModularEndpoint.SpectralEndpoint.rescaled_endpointSemigroup_isometry_of_critical_line' depends on axioms: [propext,
+    [ModularEndpoint.SpectralEndpoint]  Classical.choice,
+    [ModularEndpoint.SpectralEndpoint]  Quot.sound]
+  862s   OK           3.29s  PrimeHamiltonian.FiniteProgram
+    [PrimeHamiltonian.FiniteProgram] 'PrimeHamiltonian.FiniteProgram.dyadicY_gt_half_of_gt_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.FiniteProgram] 'PrimeHamiltonian.FiniteProgram.dyadicY_ge_half_scaled_of_le_inv' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteProgram]  Classical.choice,
+    [PrimeHamiltonian.FiniteProgram]  Quot.sound]
+    [PrimeHamiltonian.FiniteProgram] 'PrimeHamiltonian.FiniteProgram.tail_sum_le_of_dyadic_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.FiniteProgram] 'PrimeHamiltonian.FiniteProgram.tieBreak_strict_anti_and_cost' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteProgram]  Classical.choice,
+    [PrimeHamiltonian.FiniteProgram]  Quot.sound]
+    [PrimeHamiltonian.FiniteProgram] 'PrimeHamiltonian.FiniteProgram.rotatedBlockWitness_symm_and_band4' depends on axioms: [propext,
+    [PrimeHamiltonian.FiniteProgram]  Classical.choice,
+    [PrimeHamiltonian.FiniteProgram]  Quot.sound]
+  862s   OK           2.88s  PrimeHamiltonian.SiteConfinement
+    [PrimeHamiltonian.SiteConfinement] 'PrimeHamiltonian.SiteConfinement.functional_calculus_vanishes_of_ordered_supports' depends on axioms: [propext,
+    [PrimeHamiltonian.SiteConfinement]  Classical.choice,
+    [PrimeHamiltonian.SiteConfinement]  Quot.sound]
+    [PrimeHamiltonian.SiteConfinement] 'PrimeHamiltonian.SiteConfinement.gapped_sylvester_hs_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.SiteConfinement] 'PrimeHamiltonian.SiteConfinement.column_sylvester_enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.SiteConfinement] 'PrimeHamiltonian.SiteConfinement.bandwidth_four_opNorm_sq_le' depends on axioms: [propext,
+    [PrimeHamiltonian.SiteConfinement]  Classical.choice,
+    [PrimeHamiltonian.SiteConfinement]  Quot.sound]
+  862s Wave 3/18 (16 modules): ['HilbertPolya.Analytic.ArchimedeanPositivity', 'HilbertPolya.Analytic.HorizontalBound', 'HilbertPolya.Analytic.WeilUnboundedOperator', 'HilbertPolya.DirectSpectrum.Chain', 'HilbertPolya.DirectSpectrum.Residue', 'HilbertPolya.DirectSpectrum.Walks', 'HilbertPolya.PrimeEstimate.Commutator', 'HilbertPolya.PrimeEstimate.ElemRect', 'HilbertPolya.PrimeEstimate.LaplaceIdentity', 'HilbertPolya.PrimeEstimate.SignedCertified', 'HilbertPolya.PrimeJacobi.GradeUnitary', 'HilbertPolya.PrimeJacobi.Hamiltonian', 'ModularEndpoint.BlockDecoupling', 'ModularEndpoint.DyadicPathAssembly', 'PrimeHamiltonian.BandedAssembly', 'PrimeHamiltonian.WaveTraceBridge']
+  868s   OK           6.53s  HilbertPolya.Analytic.ArchimedeanPositivity
+  882s   OK          19.96s  HilbertPolya.Analytic.HorizontalBound
+  882s   OK           4.89s  HilbertPolya.Analytic.WeilUnboundedOperator
+  882s   OK           3.50s  HilbertPolya.DirectSpectrum.Chain
+  882s   OK           6.96s  HilbertPolya.DirectSpectrum.Residue
+  882s   OK           2.90s  HilbertPolya.DirectSpectrum.Walks
+  882s   OK           5.79s  HilbertPolya.PrimeEstimate.Commutator
+  882s   OK           7.53s  HilbertPolya.PrimeEstimate.ElemRect
+  883s   OK          10.22s  HilbertPolya.PrimeEstimate.LaplaceIdentity
+  893s   OK          19.21s  HilbertPolya.PrimeEstimate.SignedCertified
+  893s   OK          14.87s  HilbertPolya.PrimeJacobi.GradeUnitary
+  898s   OK          16.36s  HilbertPolya.PrimeJacobi.Hamiltonian
+  898s   OK           3.47s  ModularEndpoint.BlockDecoupling
+    [ModularEndpoint.BlockDecoupling] 'ModularEndpoint.BlockDecoupling.blockLower_convex_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.BlockDecoupling] 'ModularEndpoint.BlockDecoupling.blockLower_norm_le_of_mem_unit_interval' depends on axioms: [propext,
+    [ModularEndpoint.BlockDecoupling]  Classical.choice,
+    [ModularEndpoint.BlockDecoupling]  Quot.sound]
+    [ModularEndpoint.BlockDecoupling] 'ModularEndpoint.BlockDecoupling.blockLower_scale_intertwine' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.BlockDecoupling] 'ModularEndpoint.BlockDecoupling.lowerLeft_norm_le_sub_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.BlockDecoupling] 'ModularEndpoint.BlockDecoupling.first_split_detects_defect_zero' depends on axioms: [propext,
+    [ModularEndpoint.BlockDecoupling]  Classical.choice,
+    [ModularEndpoint.BlockDecoupling]  Quot.sound]
+  898s   OK           3.25s  ModularEndpoint.DyadicPathAssembly
+    [ModularEndpoint.DyadicPathAssembly] 'ModularEndpoint.DyadicPathAssembly.dyadic_resolvent_limit_and_identity' depends on axioms: [propext,
+    [ModularEndpoint.DyadicPathAssembly]  Classical.choice,
+    [ModularEndpoint.DyadicPathAssembly]  Quot.sound]
+    [ModularEndpoint.DyadicPathAssembly] 'ModularEndpoint.DyadicPathAssembly.norm_limit_isNormal_of_commutator_tendsto_zero' depends on axioms: [propext,
+    [ModularEndpoint.DyadicPathAssembly]  Classical.choice,
+    [ModularEndpoint.DyadicPathAssembly]  Quot.sound]
+    [ModularEndpoint.DyadicPathAssembly] 'ModularEndpoint.DyadicPathAssembly.norm_limit_isNormal_of_dyadic_commutator' depends on axioms: [propext,
+    [ModularEndpoint.DyadicPathAssembly]  Classical.choice,
+    [ModularEndpoint.DyadicPathAssembly]  Quot.sound]
+    [ModularEndpoint.DyadicPathAssembly] 'ModularEndpoint.DyadicPathAssembly.dyadicGlue_at_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.DyadicPathAssembly] 'ModularEndpoint.DyadicPathAssembly.dyadicGlue_tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.DyadicPathAssembly] 'ModularEndpoint.DyadicPathAssembly.dyadicGlue_continuousWithinAt_one' depends on axioms: [propext,
+    [ModularEndpoint.DyadicPathAssembly]  Classical.choice,
+    [ModularEndpoint.DyadicPathAssembly]  Quot.sound]
+  898s   OK           6.01s  PrimeHamiltonian.BandedAssembly
+    [PrimeHamiltonian.BandedAssembly] 'PrimeHamiltonian.BandedAssembly.rvmFn_strictMonoOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.BandedAssembly] 'PrimeHamiltonian.BandedAssembly.existsUnique_rvmDiag' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.BandedAssembly] 'PrimeHamiltonian.BandedAssembly.rvmDiag_ge_two_pi_div_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.BandedAssembly] 'PrimeHamiltonian.BandedAssembly.bandwidth_four_tail_opNorm_le' depends on axioms: [propext,
+    [PrimeHamiltonian.BandedAssembly]  Classical.choice,
+    [PrimeHamiltonian.BandedAssembly]  Quot.sound]
+    [PrimeHamiltonian.BandedAssembly] 'PrimeHamiltonian.BandedAssembly.bandwidth_four_compact_of_column_decay' depends on axioms: [propext,
+    [PrimeHamiltonian.BandedAssembly]  Classical.choice,
+    [PrimeHamiltonian.BandedAssembly]  Quot.sound]
+    [PrimeHamiltonian.BandedAssembly] 'PrimeHamiltonian.BandedAssembly.mixing_leakage_persists_in_limit' depends on axioms: [propext,
+    [PrimeHamiltonian.BandedAssembly]  Classical.choice,
+    [PrimeHamiltonian.BandedAssembly]  Quot.sound]
+  898s   OK           3.34s  PrimeHamiltonian.WaveTraceBridge
+    [PrimeHamiltonian.WaveTraceBridge] 'PrimeHamiltonian.WaveTraceBridge.hadamardW_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.WaveTraceBridge] 'PrimeHamiltonian.WaveTraceBridge.hadamardW_conj_doubledH' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.WaveTraceBridge] 'PrimeHamiltonian.WaveTraceBridge.paired_resolvent_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.WaveTraceBridge] 'PrimeHamiltonian.WaveTraceBridge.paired_resolvent_imag_axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.WaveTraceBridge] 'PrimeHamiltonian.WaveTraceBridge.bohr_oscillating_mean_bound' depends on axioms: [propext,
+    [PrimeHamiltonian.WaveTraceBridge]  Classical.choice,
+    [PrimeHamiltonian.WaveTraceBridge]  Quot.sound]
+    [PrimeHamiltonian.WaveTraceBridge] 'PrimeHamiltonian.WaveTraceBridge.primeRampWindow_of_one_sided_bound' depends on axioms: [propext,
+    [PrimeHamiltonian.WaveTraceBridge]  Classical.choice,
+    [PrimeHamiltonian.WaveTraceBridge]  Quot.sound]
+  898s Wave 4/18 (11 modules): ['HilbertPolya.Analytic.PrimeEngagingPositivity', 'HilbertPolya.DirectSpectrum.Basis', 'HilbertPolya.DirectSpectrum.Contour', 'HilbertPolya.DirectSpectrum.Coordinates', 'HilbertPolya.DirectSpectrum.Cyclic', 'HilbertPolya.DirectSpectrum.Root', 'HilbertPolya.DirectSpectrum.Sign', 'HilbertPolya.PrimeEstimate.ThetaPositive', 'HilbertPolya.PrimeEstimate.ThetaTransform', 'ModularEndpoint.ModelSpaceBridge', 'PrimeHamiltonian.WaveTraceConverse']
+  905s   OK           6.59s  HilbertPolya.Analytic.PrimeEngagingPositivity
+  905s   OK           3.51s  HilbertPolya.DirectSpectrum.Basis
+  905s   OK           6.29s  HilbertPolya.DirectSpectrum.Contour
+  906s   OK           8.27s  HilbertPolya.DirectSpectrum.Coordinates
+  906s   OK           3.32s  HilbertPolya.DirectSpectrum.Cyclic
+  908s   OK           3.80s  HilbertPolya.DirectSpectrum.Root
+  917s   OK          12.20s  HilbertPolya.DirectSpectrum.Sign
+  917s   OK           6.10s  HilbertPolya.PrimeEstimate.ThetaPositive
+  924s   OK          18.02s  HilbertPolya.PrimeEstimate.ThetaTransform
+  924s   OK           3.22s  ModularEndpoint.ModelSpaceBridge
+    [ModularEndpoint.ModelSpaceBridge] 'ModularEndpoint.ModelSpaceBridge.scatteringEig_im_eq_zero_iff' depends on axioms: [propext,
+    [ModularEndpoint.ModelSpaceBridge]  Classical.choice,
+    [ModularEndpoint.ModelSpaceBridge]  Quot.sound]
+    [ModularEndpoint.ModelSpaceBridge] 'ModularEndpoint.ModelSpaceBridge.scatteringEig_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.ModelSpaceBridge] 'ModularEndpoint.ModelSpaceBridge.scatteringEig_conj_of_critical' depends on axioms: [propext,
+    [ModularEndpoint.ModelSpaceBridge]  Classical.choice,
+    [ModularEndpoint.ModelSpaceBridge]  Quot.sound]
+    [ModularEndpoint.ModelSpaceBridge] 'ModularEndpoint.ModelSpaceBridge.scatteringEig_schwarz' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.ModelSpaceBridge] 'ModularEndpoint.ModelSpaceBridge.damped_semigroup_eig_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [ModularEndpoint.ModelSpaceBridge] 'ModularEndpoint.ModelSpaceBridge.abstract_modular_endpoint_theorem' depends on axioms: [propext,
+    [ModularEndpoint.ModelSpaceBridge]  Classical.choice,
+    [ModularEndpoint.ModelSpaceBridge]  Quot.sound]
+  924s   OK           4.40s  PrimeHamiltonian.WaveTraceConverse
+    [PrimeHamiltonian.WaveTraceConverse] 'PrimeHamiltonian.WaveTraceConverse.cosine_mean_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.WaveTraceConverse] 'PrimeHamiltonian.WaveTraceConverse.one_sided_multiplicity_bound' depends on axioms: [propext,
+    [PrimeHamiltonian.WaveTraceConverse]  Classical.choice,
+    [PrimeHamiltonian.WaveTraceConverse]  Quot.sound]
+    [PrimeHamiltonian.WaveTraceConverse] 'PrimeHamiltonian.WaveTraceConverse.fejer_constant_two_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.WaveTraceConverse] 'PrimeHamiltonian.WaveTraceConverse.seven_way_equivalence_cycle' does not depend on any axioms
+  924s Wave 5/18 (3 modules): ['HilbertPolya.Analytic.ArchKernZetaBounds', 'HilbertPolya.DirectSpectrum.Graded', 'HilbertPolya.PrimeEstimate.CrossingIdentity']
+  934s   OK           9.17s  HilbertPolya.Analytic.ArchKernZetaBounds
+  934s   OK           9.40s  HilbertPolya.DirectSpectrum.Graded
+  934s   OK           5.50s  HilbertPolya.PrimeEstimate.CrossingIdentity
+  934s Wave 6/18 (3 modules): ['HilbertPolya.Analytic.WeilTestTransform', 'HilbertPolya.DirectSpectrum.Growth', 'HilbertPolya.DirectSpectrum.Pair']
+  964s   OK          29.94s  HilbertPolya.Analytic.WeilTestTransform
+  964s   OK           6.42s  HilbertPolya.DirectSpectrum.Growth
+  964s   OK          26.58s  HilbertPolya.DirectSpectrum.Pair
+  964s Wave 7/18 (2 modules): ['HilbertPolya.Analytic.WeilExplicitFormula', 'HilbertPolya.DirectSpectrum.Shifts']
+  972s   OK           8.39s  HilbertPolya.Analytic.WeilExplicitFormula
+  974s   OK           9.72s  HilbertPolya.DirectSpectrum.Shifts
+  974s Wave 8/18 (1 modules): ['HilbertPolya.Analytic.WeilPositivityEquiv']
+  992s   OK          18.56s  HilbertPolya.Analytic.WeilPositivityEquiv
+  992s Wave 9/18 (1 modules): ['HilbertPolya.Analytic.TierABridge']
+  997s   OK           5.28s  HilbertPolya.Analytic.TierABridge
+  997s Wave 10/18 (2 modules): ['HilbertPolya.PrimeEstimate.Resolvent', 'HilbertPolya.PrimeEstimate.ThetaODE']
+ 1007s   OK           9.47s  HilbertPolya.PrimeEstimate.Resolvent
+ 1007s   OK           7.73s  HilbertPolya.PrimeEstimate.ThetaODE
+ 1007s Wave 11/18 (2 modules): ['HilbertPolya.DirectSpectrum.Graph', 'HilbertPolya.PrimeEstimate.Assembly']
+ 1013s   OK           6.34s  HilbertPolya.DirectSpectrum.Graph
+ 1018s   OK          10.84s  HilbertPolya.PrimeEstimate.Assembly
+ 1018s Wave 12/18 (2 modules): ['Audit.LegacyBridge', 'HilbertPolya.DirectSpectrum.Levels']
+ 1024s   OK           6.71s  Audit.LegacyBridge
+    [Audit.LegacyBridge] 'HilbertPolya.PrimeJacobi.isHilbertPolyaCompact_primeJacobiCompact_of_diagData' depends on axioms: [propext,
+    [Audit.LegacyBridge]  Classical.choice,
+    [Audit.LegacyBridge]  Quot.sound]
+    [Audit.LegacyBridge] 'HilbertPolya.PrimeJacobi.isHilbertPolyaCompact_primeJacobiCompact_of_primeSumEstimate' depends on axioms: [propext,
+    [Audit.LegacyBridge]  Classical.choice,
+    [Audit.LegacyBridge]  Quot.sound]
+    [Audit.LegacyBridge] 'HilbertPolya.PrimeJacobi.exists_hilbertPolyaCompact_primeJacobi_of_primeSumEstimate' depends on axioms: [propext,
+    [Audit.LegacyBridge]  Classical.choice,
+    [Audit.LegacyBridge]  Quot.sound]
+ 1024s   OK           5.96s  HilbertPolya.DirectSpectrum.Levels
+ 1024s Wave 13/18 (2 modules): ['HilbertPolya.DirectSpectrum.Constant', 'PrimeHamiltonian.SpectralEquivalences']
+ 1031s   OK           6.15s  HilbertPolya.DirectSpectrum.Constant
+ 1031s   OK           6.35s  PrimeHamiltonian.SpectralEquivalences
+    [PrimeHamiltonian.SpectralEquivalences] 'PrimeHamiltonian.SpectralEquivalences.stageV_hasSum_stageTau' depends on axioms: [propext,
+    [PrimeHamiltonian.SpectralEquivalences]  Classical.choice,
+    [PrimeHamiltonian.SpectralEquivalences]  Quot.sound]
+    [PrimeHamiltonian.SpectralEquivalences] 'PrimeHamiltonian.SpectralEquivalences.stageV_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [PrimeHamiltonian.SpectralEquivalences] 'PrimeHamiltonian.SpectralEquivalences.evalMom_hausdorff_poly' depends on axioms: [propext,
+    [PrimeHamiltonian.SpectralEquivalences]  Classical.choice,
+    [PrimeHamiltonian.SpectralEquivalences]  Quot.sound]
+    [PrimeHamiltonian.SpectralEquivalences] 'PrimeHamiltonian.SpectralEquivalences.evalMom_bernsteinPoly_nonneg' depends on axioms: [propext,
+    [PrimeHamiltonian.SpectralEquivalences]  Classical.choice,
+    [PrimeHamiltonian.SpectralEquivalences]  Quot.sound]
+    [PrimeHamiltonian.SpectralEquivalences] 'PrimeHamiltonian.SpectralEquivalences.finite_trace_quartet_obstruction' depends on axioms: [propext,
+    [PrimeHamiltonian.SpectralEquivalences]  Classical.choice,
+    [PrimeHamiltonian.SpectralEquivalences]  Quot.sound]
+    [PrimeHamiltonian.SpectralEquivalences] 'PrimeHamiltonian.SpectralEquivalences.conditional_chain_from_prime_bound' depends on axioms: [propext,
+    [PrimeHamiltonian.SpectralEquivalences]  Classical.choice,
+    [PrimeHamiltonian.SpectralEquivalences]  Quot.sound]
+ 1031s Wave 14/18 (1 modules): ['HilbertPolya.DirectSpectrum.Samples']
+ 1036s   OK           5.72s  HilbertPolya.DirectSpectrum.Samples
+ 1036s Wave 15/18 (1 modules): ['HilbertPolya.DirectSpectrum.Data']
+ 1042s   OK           5.93s  HilbertPolya.DirectSpectrum.Data
+ 1042s Wave 16/18 (2 modules): ['Audit.LegacyCompactControl', 'HilbertPolya.DirectSpectrum.CompactTheorem']
+ 1049s   OK           6.79s  Audit.LegacyCompactControl
+    [Audit.LegacyCompactControl] HilbertPolya.PrimeJacobi.primeJacobiCompact: no forbidden dependencies (34589 constants checked)
+    [Audit.LegacyCompactControl] 'HilbertPolya.DirectSpectrum.compact_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Audit.LegacyCompactControl] 'HilbertPolya.DirectSpectrum.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 1050s   OK           7.59s  HilbertPolya.DirectSpectrum.CompactTheorem
+    [HilbertPolya.DirectSpectrum.CompactTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/CompactTheorem.lean:78:2: warning: Try this: 
+    [HilbertPolya.DirectSpectrum.CompactTheorem]   letI̵
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The goal is a proposition, so `let` is preferred over `letI`.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The difference between `let` and `letI` is that `letI` inlines the value.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] But this is not relevant for proofs because of proof irrelevance.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+    [HilbertPolya.DirectSpectrum.CompactTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/CompactTheorem.lean:84:2: warning: Try this: 
+    [HilbertPolya.DirectSpectrum.CompactTheorem]   letI̵
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The goal is a proposition, so `let` is preferred over `letI`.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The difference between `let` and `letI` is that `letI` inlines the value.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] But this is not relevant for proofs because of proof irrelevance.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+    [HilbertPolya.DirectSpectrum.CompactTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/CompactTheorem.lean:114:2: warning: Try this: 
+    [HilbertPolya.DirectSpectrum.CompactTheorem]   letI̵
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The goal is a proposition, so `let` is preferred over `letI`.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The difference between `let` and `letI` is that `letI` inlines the value.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] But this is not relevant for proofs because of proof irrelevance.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+    [HilbertPolya.DirectSpectrum.CompactTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/CompactTheorem.lean:220:4: warning: Try this: 
+    [HilbertPolya.DirectSpectrum.CompactTheorem]   letI̵
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The goal is a proposition, so `let` is preferred over `letI`.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The difference between `let` and `letI` is that `letI` inlines the value.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] But this is not relevant for proofs because of proof irrelevance.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+    [HilbertPolya.DirectSpectrum.CompactTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/CompactTheorem.lean:221:4: warning: Try this: 
+    [HilbertPolya.DirectSpectrum.CompactTheorem]   letI̵
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The goal is a proposition, so `let` is preferred over `letI`.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] The difference between `let` and `letI` is that `letI` inlines the value.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] But this is not relevant for proofs because of proof irrelevance.
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 
+    [HilbertPolya.DirectSpectrum.CompactTheorem] Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+    [HilbertPolya.DirectSpectrum.CompactTheorem] HilbertPolya.PrimeJacobi.primeJacobiCompact: no forbidden dependencies (34589 constants checked)
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 'HilbertPolya.DirectSpectrum.Direct.intrinsic_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 'HilbertPolya.DirectSpectrum.Direct.rank_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 'HilbertPolya.DirectSpectrum.Direct.orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 'HilbertPolya.DirectSpectrum.Direct.compact_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [HilbertPolya.DirectSpectrum.CompactTheorem] 'HilbertPolya.DirectSpectrum.Direct.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 1050s Wave 17/18 (3 modules): ['Audit.CompactAudit', 'Audit.LegacySignedControl', 'HilbertPolya.DirectSpectrum.SignedTheorem']
+ 1076s   OK          25.97s  Audit.CompactAudit
+    [Audit.CompactAudit] HilbertPolya.DirectSpectrum.compact_statement old=true visited=66693 unresolved=0 nonstandard=0 CD=32 sample=[HilbertPolya.cdMass_eq_atom_weight,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent,
+    [Audit.CompactAudit]  HilbertPolya.PrimeJacobi.floor_cdMass_eq_zeroOrder_of_rh,
+    [Audit.CompactAudit]  HilbertPolya.weilCDResolvent_isCompactOperator_of_rh,
+    [Audit.CompactAudit]  HilbertPolya.CDHilbert,
+    [Audit.CompactAudit]  HilbertPolya.PrimeJacobi.primeJacobiToCDUnitary._proof_1,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_ker_eq_bot,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_isCompact_of_discrete._proof_1_1,
+    [Audit.CompactAudit]  HilbertPolya.cdMass,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_spectral_characterization._simp_1_2,
+    [Audit.CompactAudit]  HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh._simp_1_1,
+    [Audit.CompactAudit]  HilbertPolya.weilCDResolvent_isSelfAdjoint,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_isSelfAdjoint,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent._proof_1,
+    [Audit.CompactAudit]  HilbertPolya.weilCDResolvent.eq_1,
+    [Audit.CompactAudit]  HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_spectral_characterization._simp_1_1,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_spectral_characterization,
+    [Audit.CompactAudit]  HilbertPolya.PrimeJacobi.primeJacobiToCDUnitary._proof_3,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_apply]
+    [Audit.CompactAudit] HilbertPolya.DirectSpectrum.compact_statement route check passed
+    [Audit.CompactAudit] HilbertPolya.DirectSpectrum.witnessed old=true visited=66694 unresolved=0 nonstandard=0 CD=32 sample=[HilbertPolya.cdMass_eq_atom_weight,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent,
+    [Audit.CompactAudit]  HilbertPolya.PrimeJacobi.floor_cdMass_eq_zeroOrder_of_rh,
+    [Audit.CompactAudit]  HilbertPolya.weilCDResolvent_isCompactOperator_of_rh,
+    [Audit.CompactAudit]  HilbertPolya.CDHilbert,
+    [Audit.CompactAudit]  HilbertPolya.PrimeJacobi.primeJacobiToCDUnitary._proof_1,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_ker_eq_bot,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_isCompact_of_discrete._proof_1_1,
+    [Audit.CompactAudit]  HilbertPolya.cdMass,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_spectral_characterization._simp_1_2,
+    [Audit.CompactAudit]  HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh._simp_1_1,
+    [Audit.CompactAudit]  HilbertPolya.weilCDResolvent_isSelfAdjoint,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_isSelfAdjoint,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent._proof_1,
+    [Audit.CompactAudit]  HilbertPolya.weilCDResolvent.eq_1,
+    [Audit.CompactAudit]  HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_spectral_characterization._simp_1_1,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_spectral_characterization,
+    [Audit.CompactAudit]  HilbertPolya.PrimeJacobi.primeJacobiToCDUnitary._proof_3,
+    [Audit.CompactAudit]  HilbertPolya.cdResolvent_apply]
+    [Audit.CompactAudit] HilbertPolya.DirectSpectrum.witnessed route check passed
+    [Audit.CompactAudit] HilbertPolya.DirectSpectrum.Direct.compact_statement old=false visited=65911 unresolved=0 nonstandard=0 CD=0 sample=[]
+    [Audit.CompactAudit] HilbertPolya.DirectSpectrum.Direct.compact_statement route check passed
+    [Audit.CompactAudit] HilbertPolya.DirectSpectrum.Direct.witnessed old=false visited=65912 unresolved=0 nonstandard=0 CD=0 sample=[]
+    [Audit.CompactAudit] HilbertPolya.DirectSpectrum.Direct.witnessed route check passed
+    [Audit.CompactAudit] HilbertPolya.PrimeJacobi.primeJacobiCompact: no forbidden dependencies (34589 constants checked)
+    [Audit.CompactAudit] 'HilbertPolya.DirectSpectrum.Direct.compact_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Audit.CompactAudit] 'HilbertPolya.DirectSpectrum.Direct.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 1076s   OK          10.16s  Audit.LegacySignedControl
+    [Audit.LegacySignedControl] /tmp/v3_work/repo/Audit/LegacySignedControl.lean:173:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+    [Audit.LegacySignedControl] 
+    [Audit.LegacySignedControl] Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+    [Audit.LegacySignedControl] /tmp/v3_work/repo/Audit/LegacySignedControl.lean:173:4: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+    [Audit.LegacySignedControl] 
+    [Audit.LegacySignedControl] Note: This linter can be disabled with `set_option linter.unusedTactic false`
+    [Audit.LegacySignedControl] HilbertPolya.PrimeJacobi.primeJacobiHamiltonian: no forbidden dependencies (53062 constants checked)
+    [Audit.LegacySignedControl] 'HilbertPolya.DirectSpectrum.graph_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Audit.LegacySignedControl] 'HilbertPolya.DirectSpectrum.both_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 1076s   OK          16.63s  HilbertPolya.DirectSpectrum.SignedTheorem
+    [HilbertPolya.DirectSpectrum.SignedTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/SignedTheorem.lean:173:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 
+    [HilbertPolya.DirectSpectrum.SignedTheorem] Hint: Replace the deprecated name:
+    [HilbertPolya.DirectSpectrum.SignedTheorem]   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+    [HilbertPolya.DirectSpectrum.SignedTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/SignedTheorem.lean:175:4: warning: Try this: 
+    [HilbertPolya.DirectSpectrum.SignedTheorem]   letI̵
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 
+    [HilbertPolya.DirectSpectrum.SignedTheorem] The goal is a proposition, so `let` is preferred over `letI`.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] The difference between `let` and `letI` is that `letI` inlines the value.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] But this is not relevant for proofs because of proof irrelevance.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 
+    [HilbertPolya.DirectSpectrum.SignedTheorem] Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+    [HilbertPolya.DirectSpectrum.SignedTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/SignedTheorem.lean:179:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 
+    [HilbertPolya.DirectSpectrum.SignedTheorem] Hint: Replace the deprecated name:
+    [HilbertPolya.DirectSpectrum.SignedTheorem]   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+    [HilbertPolya.DirectSpectrum.SignedTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/SignedTheorem.lean:180:4: warning: Try this: 
+    [HilbertPolya.DirectSpectrum.SignedTheorem]   letI̵
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 
+    [HilbertPolya.DirectSpectrum.SignedTheorem] The goal is a proposition, so `let` is preferred over `letI`.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] The difference between `let` and `letI` is that `letI` inlines the value.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] But this is not relevant for proofs because of proof irrelevance.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 
+    [HilbertPolya.DirectSpectrum.SignedTheorem] Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+    [HilbertPolya.DirectSpectrum.SignedTheorem] /tmp/v3_work/repo/HilbertPolya/DirectSpectrum/SignedTheorem.lean:183:4: warning: Try this: 
+    [HilbertPolya.DirectSpectrum.SignedTheorem]   letI̵
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 
+    [HilbertPolya.DirectSpectrum.SignedTheorem] The goal is a proposition, so `let` is preferred over `letI`.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] The difference between `let` and `letI` is that `letI` inlines the value.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] But this is not relevant for proofs because of proof irrelevance.
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 
+    [HilbertPolya.DirectSpectrum.SignedTheorem] Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+    [HilbertPolya.DirectSpectrum.SignedTheorem] HilbertPolya.PrimeJacobi.primeJacobiCompact: no forbidden dependencies (34589 constants checked)
+    [HilbertPolya.DirectSpectrum.SignedTheorem] HilbertPolya.PrimeJacobi.primeJacobiHamiltonian: no forbidden dependencies (53062 constants checked)
+    [HilbertPolya.DirectSpectrum.SignedTheorem] HilbertPolya.DirectSpectrum.Direct.graph: no forbidden dependencies (53926 constants checked)
+    [HilbertPolya.DirectSpectrum.SignedTheorem] HilbertPolya.DirectSpectrum.Direct.resolvent_pair: no forbidden dependencies (53948 constants checked)
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 'HilbertPolya.DirectSpectrum.Direct.signed_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 'HilbertPolya.DirectSpectrum.Direct.signed_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 'HilbertPolya.DirectSpectrum.Direct.compact_with_raw_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [HilbertPolya.DirectSpectrum.SignedTheorem] 'HilbertPolya.DirectSpectrum.Direct.both_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 1076s Wave 18/18 (1 modules): ['Audit.SignedAudit']
+ 1113s   OK          36.56s  Audit.SignedAudit
+    [Audit.SignedAudit] exact signed type comparison passed
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.both_forms old=true visited=70632 unresolved=0 nonstandard=0 CD=67 sample=[_private.HilbertPolya.Analytic.WeilUnboundedOperator.0.HilbertPolya.cdHamiltonian_ker_finrank_of_finite,
+    [Audit.SignedAudit]  HilbertPolya.cdHamiltonian_apply,
+    [Audit.SignedAudit]  HilbertPolya.isHilbertPolyaUnboundedStrip_weilCDHamiltonian_of_weilPositivity,
+    [Audit.SignedAudit]  HilbertPolya.cdMass_eq_atom_weight,
+    [Audit.SignedAudit]  HilbertPolya.cdResolvent,
+    [Audit.SignedAudit]  HilbertPolya.PrimeJacobi.floor_cdMass_eq_zeroOrder_of_rh,
+    [Audit.SignedAudit]  HilbertPolya.weilCDResolvent_isCompactOperator_of_rh,
+    [Audit.SignedAudit]  HilbertPolya.CDHilbert,
+    [Audit.SignedAudit]  HilbertPolya.PrimeJacobi.primeJacobiToCDUnitary._proof_1,
+    [Audit.SignedAudit]  HilbertPolya.cdResolvent_ker_eq_bot,
+    [Audit.SignedAudit]  HilbertPolya.cdResolvent_isCompact_of_discrete._proof_1_1,
+    [Audit.SignedAudit]  HilbertPolya.cdMass]
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.both_forms signed route check passed
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.same_signature old=false visited=70444 unresolved=0 nonstandard=0 CD=0 sample=[]
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.same_signature signed route check passed
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.Raw.raw_spectrum raw check passed on 54028 names
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.Raw.prime_pair raw check passed on 54051 names
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.Direct.resolvent_pair raw check passed on 53948 names
+    [Audit.SignedAudit] HilbertPolya.PrimeJacobi.primeJacobiCompact: no forbidden dependencies (34589 constants checked)
+    [Audit.SignedAudit] HilbertPolya.PrimeJacobi.primeJacobiHamiltonian: no forbidden dependencies (53062 constants checked)
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.Raw.raw_spectrum: no forbidden dependencies (54028 constants checked)
+    [Audit.SignedAudit] HilbertPolya.DirectSpectrum.Raw.prime_pair: no forbidden dependencies (54051 constants checked)
+    [Audit.SignedAudit] 'HilbertPolya.DirectSpectrum.both_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Audit.SignedAudit] 'HilbertPolya.DirectSpectrum.same_signature' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 1113s STAGE 2: Compiling 7 Tier 2 Applied modules sequentially (with upstream RH @ c592e91e) ...
+ 1113s Compiling Applied.RHBridge ...
+ 1167s   OK          54.16s  Applied.RHBridge (peak child RSS 78.17 GiB)
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:239:52: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:241:63: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:243:69: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:245:60: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:247:87: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:249:68: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:255:62: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:257:66: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:259:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:261:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:263:79: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:265:85: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:269:62: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:271:64: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:273:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:277:82: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:279:61: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:283:92: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:285:86: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:287:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:291:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:293:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:295:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:297:85: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:299:85: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:301:72: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:307:76: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:309:79: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:313:74: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:315:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:317:76: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:319:83: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:321:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:327:78: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:329:78: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:331:74: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:335:80: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:337:86: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:341:72: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:343:76: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:345:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:347:75: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:349:68: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:351:82: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:353:67: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:355:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:357:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:359:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:361:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:363:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:365:75: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:367:68: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:369:83: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:371:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:373:85: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:375:76: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:377:83: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:379:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:381:87: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:383:84: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:385:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:387:86: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:389:85: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:393:75: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:395:85: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:399:69: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:401:76: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:403:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:405:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:407:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:411:78: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:413:87: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:415:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:417:69: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:419:79: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:421:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:423:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:429:89: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:431:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:433:76: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:435:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:437:68: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:439:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:447:88: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:449:83: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:451:80: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:453:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:455:82: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:457:72: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:459:84: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:461:83: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:463:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:465:79: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:467:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:469:84: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:471:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:473:66: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:475:61: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:477:80: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:483:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:485:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:487:90: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:489:67: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:491:76: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:493:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:495:80: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:497:83: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:499:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:501:85: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:503:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:509:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:511:86: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:515:92: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:517:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:519:84: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:521:78: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:523:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:525:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:527:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:529:79: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:531:86: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:535:72: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:537:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:539:80: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:541:80: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:543:74: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:545:91: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:549:77: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:555:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:557:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:559:87: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:561:82: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:563:69: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:565:74: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:569:68: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:571:61: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:573:74: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:575:81: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:577:75: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:579:59: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:581:61: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:583:70: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:587:72: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:589:72: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:591:63: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:593:71: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:595:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:599:79: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:601:85: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:603:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:605:73: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] /tmp/v3_work/repo/Applied/RHBridge.lean:607:75: warning: Variable name `O` is not explicitly referenced.
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+    [Applied.RHBridge]   [apply] _O
+    [Applied.RHBridge] 
+    [Applied.RHBridge] Note: This linter can be disabled with `set_option linter.unusedVariables false`
+    [Applied.RHBridge] 'RHBridge.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 1167s Compiling Applied.PrimeEstimateFromRH ...
+ 1224s   OK          57.19s  Applied.PrimeEstimateFromRH (peak child RSS 81.47 GiB)
+    [Applied.PrimeEstimateFromRH] HilbertPolya.weilCDResolvent: no forbidden dependencies (34568 constants checked)
+    [Applied.PrimeEstimateFromRH] HilbertPolya.weilCDHamiltonian: no forbidden dependencies (33823 constants checked)
+    [Applied.PrimeEstimateFromRH] 'HilbertPolya.PrimeEstimate.projected_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.PrimeEstimateFromRH] 'HilbertPolya.PrimeEstimate.joint_from_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.PrimeEstimateFromRH] 'HilbertPolya.PrimeEstimate.compact_from_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 1224s Compiling Applied.CompactApplied ...
+ 1820s   OK         595.98s  Applied.CompactApplied (peak child RSS 83.99 GiB)
+    [Applied.CompactApplied] HilbertPolya.PrimeJacobi.primeJacobiCompact: no forbidden dependencies (34589 constants checked)
+    [Applied.CompactApplied] 'HilbertPolya.DirectSpectrum.Direct.compact_from_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.CompactApplied] 'HilbertPolya.DirectSpectrum.Direct.witness_from_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.CompactApplied] Applied exact target type check passed
+    [Applied.CompactApplied] Applied HilbertPolya.PrimeEstimate.compact_from_arithmetic exact application of HilbertPolya.PrimeEstimate.exists_hilbertPolyaCompact_of_primeSumEstimate to PrimeEstimate.projected_estimate passed
+    [Applied.CompactApplied] Applied HilbertPolya.DirectSpectrum.Direct.compact_from_projected exact application of HilbertPolya.DirectSpectrum.Direct.compact_statement to PrimeEstimate.projected_estimate passed
+    [Applied.CompactApplied] Applied HilbertPolya.DirectSpectrum.Direct.witness_from_projected exact application of HilbertPolya.DirectSpectrum.Direct.witnessed to PrimeEstimate.projected_estimate passed
+    [Applied.CompactApplied] AppliedCompact old=true visited=66694 unresolved=0 nonstandard=0 CD=32 sample=[HilbertPolya.cdMass_eq_atom_weight,
+    [Applied.CompactApplied]  HilbertPolya.cdResolvent,
+    [Applied.CompactApplied]  HilbertPolya.PrimeJacobi.floor_cdMass_eq_zeroOrder_of_rh,
+    [Applied.CompactApplied]  HilbertPolya.weilCDResolvent_isCompactOperator_of_rh,
+    [Applied.CompactApplied]  HilbertPolya.CDHilbert,
+    [Applied.CompactApplied]  HilbertPolya.PrimeJacobi.primeJacobiToCDUnitary._proof_1,
+    [Applied.CompactApplied]  HilbertPolya.cdResolvent_ker_eq_bot,
+    [Applied.CompactApplied]  HilbertPolya.cdResolvent_isCompact_of_discrete._proof_1_1,
+    [Applied.CompactApplied]  HilbertPolya.cdMass,
+    [Applied.CompactApplied]  HilbertPolya.cdResolvent_spectral_characterization._simp_1_2,
+    [Applied.CompactApplied]  HilbertPolya.isHilbertPolyaCompact_weilCDResolvent_of_rh._simp_1_1,
+    [Applied.CompactApplied]  HilbertPolya.weilCDResolvent_isSelfAdjoint]
+    [Applied.CompactApplied] Applied compact legacy control passed
+    [Applied.CompactApplied] AppliedCompact old=false visited=1492283 unresolved=0 nonstandard=0 CD=0 sample=[]
+    [Applied.CompactApplied] Applied compact direct route check passed
+ 1820s Compiling Applied.SignedApplied ...
+ 2428s   OK         608.03s  Applied.SignedApplied (peak child RSS 84.00 GiB)
+    [Applied.SignedApplied] HilbertPolya.PrimeJacobi.primeJacobiCompact: no forbidden dependencies (34589 constants checked)
+    [Applied.SignedApplied] HilbertPolya.PrimeJacobi.primeJacobiHamiltonian: no forbidden dependencies (53062 constants checked)
+    [Applied.SignedApplied] HilbertPolya.DirectSpectrum.Raw.raw_spectrum: no forbidden dependencies (54028 constants checked)
+    [Applied.SignedApplied] HilbertPolya.DirectSpectrum.Direct.resolvent_pair: no forbidden dependencies (53948 constants checked)
+    [Applied.SignedApplied] 'HilbertPolya.DirectSpectrum.Direct.both_from_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.SignedApplied] Applied exact signed conclusion check passed
+    [Applied.SignedApplied] Applied exact application Direct.both_forms to PrimeEstimate.projected_estimate passed
+    [Applied.SignedApplied] AppliedSigned HilbertPolya.DirectSpectrum.both_forms old=true visited=70632 unresolved=0 nonstandard=0 CD=67 sample=[_private.HilbertPolya.Analytic.WeilUnboundedOperator.0.HilbertPolya.cdHamiltonian_ker_finrank_of_finite,
+    [Applied.SignedApplied]  HilbertPolya.cdHamiltonian_apply,
+    [Applied.SignedApplied]  HilbertPolya.isHilbertPolyaUnboundedStrip_weilCDHamiltonian_of_weilPositivity,
+    [Applied.SignedApplied]  HilbertPolya.cdMass_eq_atom_weight,
+    [Applied.SignedApplied]  HilbertPolya.cdResolvent,
+    [Applied.SignedApplied]  HilbertPolya.PrimeJacobi.floor_cdMass_eq_zeroOrder_of_rh,
+    [Applied.SignedApplied]  HilbertPolya.weilCDResolvent_isCompactOperator_of_rh,
+    [Applied.SignedApplied]  HilbertPolya.CDHilbert,
+    [Applied.SignedApplied]  HilbertPolya.PrimeJacobi.primeJacobiToCDUnitary._proof_1,
+    [Applied.SignedApplied]  HilbertPolya.cdResolvent_ker_eq_bot,
+    [Applied.SignedApplied]  HilbertPolya.cdResolvent_isCompact_of_discrete._proof_1_1,
+    [Applied.SignedApplied]  HilbertPolya.cdMass]
+    [Applied.SignedApplied] AppliedSigned HilbertPolya.DirectSpectrum.both_forms signed route check passed
+    [Applied.SignedApplied] AppliedSigned HilbertPolya.DirectSpectrum.Direct.both_from_projected old=false visited=1492589 unresolved=0 nonstandard=0 CD=0 sample=[]
+    [Applied.SignedApplied] AppliedSigned HilbertPolya.DirectSpectrum.Direct.both_from_projected signed route check passed
+ 2428s Compiling Applied.Solution ...
+ 2480s   OK          52.28s  Applied.Solution (peak child RSS 84.00 GiB)
+    [Applied.Solution] HilbertPolya.PrimeJacobi.primeJacobiCompact: no forbidden dependencies (34589 constants checked)
+    [Applied.Solution] 'Solution.exists_hilbertPolyaCompact' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 2480s Compiling Applied.ModularEndpointApplied ...
+ 2531s   OK          50.93s  Applied.ModularEndpointApplied (peak child RSS 84.00 GiB)
+    [Applied.ModularEndpointApplied] 'ModularEndpoint.Applied.riemannHypothesis_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.ModularEndpointApplied] 'ModularEndpoint.Applied.re_eq_half_of_nontrivial_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.ModularEndpointApplied] 'ModularEndpoint.Applied.modular_endpoint_selfAdjoint_unconditional' depends on axioms: [propext,
+    [Applied.ModularEndpointApplied]  Classical.choice,
+    [Applied.ModularEndpointApplied]  Quot.sound]
+    [Applied.ModularEndpointApplied] 'ModularEndpoint.Applied.abstract_modular_model_unconditional' depends on axioms: [propext,
+    [Applied.ModularEndpointApplied]  Classical.choice,
+    [Applied.ModularEndpointApplied]  Quot.sound]
+ 2531s Compiling Applied.PrimeHamiltonianApplied ...
+ 2582s   OK          50.73s  Applied.PrimeHamiltonianApplied (peak child RSS 84.00 GiB)
+    [Applied.PrimeHamiltonianApplied] 'PrimeHamiltonian.Applied.primeRampWindow_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.PrimeHamiltonianApplied] 'PrimeHamiltonian.Applied.riemannHypothesis_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.PrimeHamiltonianApplied] 'PrimeHamiltonian.Applied.weilExplicitFormula_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.PrimeHamiltonianApplied] 'PrimeHamiltonian.Applied.weilPositivity_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+    [Applied.PrimeHamiltonianApplied] 'PrimeHamiltonian.Applied.primeHamiltonian_applied_bundle' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 2582s PASS ALL 88/88 MODULES (81 TIER 1 + 7 TIER 2 APPLIED, 113 EXTENSION+APPLIED THEOREMS) GREEN! Peak RSS 84.0 GiB.
+worker exit 0

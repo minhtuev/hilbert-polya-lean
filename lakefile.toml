@@ -1,5 +1,5 @@
 name = "hilbertPolya"
-defaultTargets = ["HilbertPolya", "Audit"]
+defaultTargets = ["HilbertPolya", "Audit", "ModularEndpoint", "PrimeHamiltonian"]
 
 [leanOptions]
 autoImplicit = false
@@ -91,7 +91,7 @@ roots = [
   "Audit.SignedAudit",
 ]
 
-# Tier 2: Optional applied RH closure (5 modules; requires upstream riemann-hypothesis @ c592e91e on LEAN_PATH)
+# Tier 2: Optional applied RH closure (7 modules; requires upstream riemann-hypothesis @ c592e91e on LEAN_PATH)
 [[lean_lib]]
 name = "Applied"
 moreLeanArgs = ["--tstack=400000", "-DmaxSynthPendingDepth=3"]
@@ -101,4 +101,43 @@ roots = [
   "Applied.CompactApplied",
   "Applied.SignedApplied",
   "Applied.Solution",
+  "Applied.ModularEndpointApplied",
+  "Applied.PrimeHamiltonianApplied",
+]
+
+# Extensions: Construction III (Modular Scattering Normal Endpoint, Hexagon 2612.07064v1)
+[[lean_lib]]
+name = "ModularEndpoint"
+moreLeanArgs = ["--tstack=400000"]
+roots = [
+  "ModularEndpoint.Sylvester",
+  "ModularEndpoint.ObliqueProjection",
+  "ModularEndpoint.EssentialWall",
+  "ModularEndpoint.SpectralEndpoint",
+  "ModularEndpoint.PolarTransport",
+  "ModularEndpoint.BlockDecoupling",
+  "ModularEndpoint.PolarInterpolation",
+  "ModularEndpoint.DuhamelConvergence",
+  "ModularEndpoint.DyadicPathAssembly",
+  "ModularEndpoint.ModelSpaceBridge",
+]
+
+# Extensions: Construction II (Banded Prime-Form Hamiltonian, PrimeHamiltonian)
+[[lean_lib]]
+name = "PrimeHamiltonian"
+moreLeanArgs = ["--tstack=400000"]
+roots = [
+  "PrimeHamiltonian.RotationStencil",
+  "PrimeHamiltonian.PowersStormer",
+  "PrimeHamiltonian.NewtonPeeling",
+  "PrimeHamiltonian.FiniteGroupReduction",
+  "PrimeHamiltonian.JacksonSeparation",
+  "PrimeHamiltonian.SiteConfinement",
+  "PrimeHamiltonian.TauberianSmoothing",
+  "PrimeHamiltonian.WaveTraceBridge",
+  "PrimeHamiltonian.FiniteProgram",
+  "PrimeHamiltonian.LimitOperator",
+  "PrimeHamiltonian.WaveTraceConverse",
+  "PrimeHamiltonian.BandedAssembly",
+  "PrimeHamiltonian.SpectralEquivalences",
 ]

@@ -1,0 +1,297 @@
+{
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "modules_compiled": 8,
+  "total_wall_s": 85.31,
+  "timings": {
+    "ModularEndpoint.EssentialWall": 2.79,
+    "ModularEndpoint.ObliqueProjection": 4.0,
+    "ModularEndpoint.Sylvester": 3.2,
+    "PrimeHamiltonian.FiniteGroupReduction": 3.03,
+    "PrimeHamiltonian.NewtonPeeling": 2.77,
+    "PrimeHamiltonian.PowersStormer": 3.57,
+    "PrimeHamiltonian.RotationStencil": 6.88,
+    "ModularEndpoint.SpectralEndpoint": 3.4
+  },
+  "axioms_verified": [
+    {
+      "module": "ModularEndpoint.EssentialWall",
+      "theorem": "ModularEndpoint.EssentialWall.essential_wall_finite_rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.EssentialWall",
+      "theorem": "ModularEndpoint.EssentialWall.essential_wall_compact_closure",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.EssentialWall",
+      "theorem": "ModularEndpoint.EssentialWall.no_bounded_similarity_of_null_vectors",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.EssentialWall",
+      "theorem": "ModularEndpoint.EssentialWall.modular_endpoint_wall_at_u",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.ObliqueProjection",
+      "theorem": "ModularEndpoint.ObliqueProjection.katoW_intertwine",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.ObliqueProjection",
+      "theorem": "_mul_katoW",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.ObliqueProjection",
+      "theorem": "ModularEndpoint.ObliqueProjection.finrank_range_eq_of_norm_sub_lt_one",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.SpectralEndpoint",
+      "theorem": "ModularEndpoint.SpectralEndpoint.defectOp_isSelfAdjoint",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.SpectralEndpoint",
+      "theorem": "ModularEndpoint.SpectralEndpoint.defectOp_eq_zero_iff_critical_line",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.SpectralEndpoint",
+      "theorem": "ModularEndpoint.SpectralEndpoint.endpointSemigroup_essential_wall",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.SpectralEndpoint",
+      "theorem": "ModularEndpoint.SpectralEndpoint.rescaled_endpointSemigroup_isometry_of_critical_line",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.Sylvester",
+      "theorem": "ModularEndpoint.Sylvester.sylvester_hs_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.Sylvester",
+      "theorem": "ModularEndpoint.Sylvester.direct_sum_sylvester_hs_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.FiniteGroupReduction",
+      "theorem": "PrimeHamiltonian.FiniteGroupReduction.three_twist_indicator",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.FiniteGroupReduction",
+      "theorem": "PrimeHamiltonian.FiniteGroupReduction.linear_constant_cancellation",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.FiniteGroupReduction",
+      "theorem": "PrimeHamiltonian.FiniteGroupReduction.two_point_remainder_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.FiniteGroupReduction",
+      "theorem": "PrimeHamiltonian.FiniteGroupReduction.corollary_A3_exponent_gap",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.NewtonPeeling",
+      "theorem": "PrimeHamiltonian.NewtonPeeling.peelCoeff_newton_shift",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.NewtonPeeling",
+      "theorem": "PrimeHamiltonian.NewtonPeeling.translateCoeff_comp",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.NewtonPeeling",
+      "theorem": "PrimeHamiltonian.NewtonPeeling.translateCoeff_neg_comp",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.norm_resolventInv_le_four",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.cayleyK_sub_eq",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.norm_cayleyK_sub_le",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.norm_two_cayleyK_sub_le",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.quadratic_sub_factorization",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.powers_stormer_eigenbasis",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.U_transpose_mul",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.U_support_radius_le_two",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.conj_diag_bandwidth_le_four",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.cutLeakageSq_eq_quarter",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.cutLeakageSq_ge_one_eighth",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

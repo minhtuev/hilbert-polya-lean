@@ -1,6 +1,6 @@
 # Verification & Offline Audit Guide
 
-This document specifies the exact toolchain pins, elaboration options, library architecture, `v2.0.0` 63-module verification receipts, Tier 2 reproduction procedure, and replay diagnostics for `hilbert-polya-lean` (`v2.0.0`), alongside the historical `v1.0.0` verification receipts archived under [`verification/`](verification/README.md).
+This document specifies the exact toolchain pins, elaboration options, six-library architecture, `v3.0.0` 88-module and `v2.0.0` 63-module verification receipts, Tier 2 reproduction procedure, and replay diagnostics for `hilbert-polya-lean`, alongside the historical `v1.0.0` verification receipts archived under [`verification/`](verification/README.md).
 
 ## 1. Exact Toolchain & Dependency Pins
 
@@ -15,20 +15,24 @@ This document specifies the exact toolchain pins, elaboration options, library a
 | Other elaboration options | `Applied/RHBridge.lean` sets `synthInstance.maxHeartbeats 200000` file-wide (Lean's default is `20000`), and `genInjectivity false` and `genSizeOfSpec false` for one declaration. No other `set_option` appears in the tracked sources apart from `autoImplicit false` and `relaxedAutoImplicit false` |
 | Accepted axioms | `propext`, `Classical.choice`, `Quot.sound` only |
 
-## 2. Four-Library Architecture (63 Modules Total)
+## 2. Six-Library Architecture (88 Modules Total)
 
 1. **`Challenge` (1 module, frozen verbatim):**
    `Challenge.lean` at repo root, byte-for-byte identical to `v1.0.0` (SHA-256 `17bf22934909c28bc61d56d826bd1e0f7d6b760b50e5ab295daa366fa1d6730b`), preserving its single documented open `sorry` at line 77. Note that `IsHilbertPolyaUnbounded` (`Challenge.lean:58–68`) lacks an `IsNontrivialZero` guard at trivial zeros and is vacuously unsatisfiable; the signed Hamiltonian theorems therefore target the corrected `IsHilbertPolyaUnboundedStrip` (`HilbertPolya/Analytic/WeilExplicitFormula.lean:752`).
-2. **`HilbertPolya` (52 modules, Tier 1 Mathlib-only core):**
+2. **`HilbertPolya` (52 modules, Tier 1 Mathlib-only core for Construction I — *Prime Jacobi*):**
    - `HilbertPolya/PrimeJacobi/` (4): `Naturality`, `CompactOperator`, `Hamiltonian`, `GradeUnitary`
    - `HilbertPolya/PrimeEstimate/` (12): `PrimeRamp`, `ThetaKernel`, `ThetaODE`, `ThetaPositive`, `ThetaTransform`, `LaplaceIdentity`, `ElemRect`, `CrossingIdentity`, `Commutator`, `Resolvent`, `SignedCertified`, `Assembly`
    - `HilbertPolya/Analytic/` (16): `ZeroSummability`, `HorizontalBound`, `RectResidue`, `WeilTestTransform`, `WeilExplicitFormula`, `WeilPositivityEquiv`, `TierABridge`, `WeilForm`, `ArchimedeanPositivity`, `ArchKernZetaBounds`, `FiniteLPositivity`, `PrimeEngagingPositivity`, `FormResolvent`, `SchurCertificate`, `WeilGNSOperator`, `WeilUnboundedOperator`
    - `HilbertPolya/DirectSpectrum/` (20): `Levels`, `Growth`, `Contour`, `Residue`, `Constant`, `Samples`, `Root`, `Walks`, `Chain`, `Cyclic`, `Basis`, `Graph`, `Data`, `Coordinates`, `CompactTheorem`, `Sign`, `Graded`, `Pair`, `Shifts`, `SignedTheorem`
    - Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
 3. **`Audit` (5 modules, Tier 1b Mathlib-only route-separation checks):**
-   `LegacyBridge`, `LegacyCompactControl`, `LegacySignedControl`, `CompactAudit` (`#hp_check_compact_routes`), `SignedAudit` (`#hp_check_signed_routes`). In these audits, **`CD`** counts transitive hits against the eight named legacy Weil–Christoffel–Darboux witness/transfer fragments (`weilCDResolvent`, `weilCDHamiltonian`, `CDIndex`, `CDHilbert`, `primeJacobiToCDUnitary`, `cdMass`, `cdResolvent`, `cdHamiltonian`): direct proofs score `CD = 0`, while legacy controls score `CD > 0`.
-4. **`Applied` (5 modules, Tier 2 — requires upstream `riemann-hypothesis @ c592e91e` on `LEAN_PATH`):**
-   `RHBridge` (uses Lean 4.36 `module` / `public import` / `@[expose]` to interoperate with upstream `.olean` archives), `PrimeEstimateFromRH`, `CompactApplied`, `SignedApplied` (with `type_of%` conclusion matching), and `Solution` (proving `type_of% @HilbertPolya.exists_hilbertPolyaCompact`).
+   `LegacyBridge`, `LegacyCompactControl`, `LegacySignedControl`, `CompactAudit` (`#hp_check_compact_routes`), `SignedAudit` (`#hp_check_signed_routes`). Direct proofs score `CD = 0`, while legacy controls score `CD > 0`.
+4. **`ModularEndpoint` (10 modules, Tier 1 Mathlib-only formalization for Construction III — *Modular Scattering Normal Endpoint*, Hexagon `2612.07064v1`):**
+   `Sylvester`, `ObliqueProjection`, `EssentialWall`, `SpectralEndpoint`, `PolarTransport`, `BlockDecoupling`, `PolarInterpolation`, `DuhamelConvergence`, `DyadicPathAssembly`, `ModelSpaceBridge`. Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
+5. **`PrimeHamiltonian` (13 modules, Tier 1 Mathlib + `HilbertPolya` formalization for Construction II — *Banded Prime-Form Hamiltonian*):**
+   `RotationStencil`, `PowersStormer`, `NewtonPeeling`, `FiniteGroupReduction`, `JacksonSeparation`, `SiteConfinement`, `TauberianSmoothing`, `WaveTraceBridge`, `FiniteProgram`, `LimitOperator`, `WaveTraceConverse`, `BandedAssembly`, `SpectralEquivalences`. Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
+6. **`Applied` (7 modules, Tier 2 — requires upstream `riemann-hypothesis @ c592e91e` on `LEAN_PATH`):**
+   `RHBridge` (uses Lean 4.36 `module` / `public import` / `@[expose]` to interoperate with upstream `.olean` archives), `PrimeEstimateFromRH`, `CompactApplied`, `SignedApplied` (with `type_of%` conclusion matching), `Solution` (proving `type_of% @HilbertPolya.exists_hilbertPolyaCompact`), `ModularEndpointApplied`, and `PrimeHamiltonianApplied`.
 
 ## 3. Running the Offline Audit Suite
 
@@ -36,13 +40,12 @@ This document specifies the exact toolchain pins, elaboration options, library a
 python3 -B scripts/verify_export.py
 ```
 
-Verifies all 63 `.lean` files, zero internal ticket/agent leaks, comment-stripped import resolution, DAG acyclicity, layer separation, `tomllib`-parsed `lakefile.toml` root coverage, untouched `Challenge.lean`, zero unauthorized `sorry`/`admit`/`axiom`, the `v2.0.0` full 63-module verification receipt (`verification/v2.0.0/`) plus all 13 historical `v1.0.0` `SHA256SUMS` manifests and replay pins, all 11 historical offline receipt readers, and privacy/hygiene scans.
+Verifies all 88 `.lean` files, zero internal ticket/agent leaks, comment-stripped import resolution, DAG acyclicity, layer separation, `tomllib`-parsed `lakefile.toml` root coverage, untouched `Challenge.lean`, zero unauthorized `sorry`/`admit`/`axiom`, the `v3.0.0` 88-module receipt (`verification/v3.0.0/`), intermediate extension receipts, the `v2.0.0` 63-module receipt (`verification/v2.0.0/`), all 13 historical `v1.0.0` `SHA256SUMS` manifests and replay pins, all 11 historical offline receipt readers, and privacy/hygiene scans.
 
-## 3b. Verified `v2.0.0` Build Summary
+## 3b. Verified `v3.0.0` (88-Module) & `v2.0.0` (63-Module) Build Summaries
 
-A clean end-to-end Lean `4.36.0` build of all **63 / 63** modules from commit `63e26a75529d43812933b6ca55d4cdbdc8ef74af` (same `.lean` sources as `v2.0.0`) passed on isolated Linux (`8` vCPU, `128` GiB RAM request, peak child RSS `84.01` GiB, wall time `2,384.04 s`); full verbatim logs, structured timings, `.olean` digests, and SHA-256 checksums are archived in [`verification/v2.0.0/`](verification/v2.0.0/README.md):
-- **Tier 1 (`58 / 58` modules, Mathlib-only `LEAN_PATH`):** `19 / 19` CI assertions passed (`Audit.CompactAudit` `CD=0` vs control `CD=32`; `Audit.SignedAudit` `exact signed type comparison passed`, `CD=0` vs control `CD=67`, 3 raw checks passed).
-- **Tier 2 (`Applied/`, `5 / 5` modules, compiled upstream `riemann-hypothesis @ c592e91e` imports):** `18 / 18` applied assertions passed, including `Applied.CompactApplied` (`visited=1,492,283`, `CD=0`), `Applied.SignedApplied` (`Applied exact signed conclusion check passed`, `visited=1,492,589`, `CD=0`), and `Applied.Solution` (`Solution.exists_hilbertPolyaCompact : type_of% @HilbertPolya.exists_hilbertPolyaCompact`), all with standard axioms `[propext, Classical.choice, Quot.sound]` only and zero `sorryAx`.
+- **`v3.0.0` Full 88-Module Build (`verification/v3.0.0/`):** A clean end-to-end Lean `4.36.0` build of all **88 / 88** modules passed on isolated Linux (`8` vCPU, `128` GiB RAM request, peak child RSS `84.00` GiB, wall time `2,582.39 s`), compiling **81 / 81** Tier 1 Mathlib-only modules (`Challenge`, `HilbertPolya`, `Audit`, `ModularEndpoint`, `PrimeHamiltonian`) and **7 / 7** Tier 2 `Applied/` modules (`113` extension + applied theorems checked via `#print axioms`, `0` errors, `0` warnings across all extension/applied modules, `0` `sorryAx` outside `Challenge.lean:77`, standard axioms `[propext, Classical.choice, Quot.sound]` only); full verbatim logs, structured timings, `.olean` digests, and SHA-256 checksums are archived in [`verification/v3.0.0/`](verification/v3.0.0/README.md).
+- **`v2.0.0` 63-Module Baseline (`verification/v2.0.0/`):** Clean end-to-end Lean `4.36.0` build of all **63 / 63** `PrimeJacobi` modules (`58` Tier 1 + `5` Tier 2 `Applied/`, `19/19` Tier 1 + `18/18` Tier 2 assertions passed, `CD = 0`, peak child RSS `84.01` GiB, wall time `2,384.04 s`); archived in [`verification/v2.0.0/`](verification/v2.0.0/README.md).
 
 ## 4. Reproducing Tier 2 Applied Checks (`Applied/`)
 
@@ -50,9 +53,9 @@ To run `Applied/CompactApplied.lean`, `Applied/SignedApplied.lean`, and `Applied
 
 1. Build Tier 1 (`lake exe cache get && lake build`) using Lean `v4.36.0` (`611c117b`).
 2. Stage the precompiled `.olean` archives of `leanprover-community/riemann-hypothesis` at commit `c592e91eb8f41bfd149227c09460fae0c17bf3c5` (the community RH cache published at `https://rh-cache.taucetiproject.org` alongside the November 2026 Lean FRO / community RH verification; exact manifest SHA-256 `0289e5c3…` and fetch logic are archived in [`verification/DirectApplied/verify.py.txt`](verification/DirectApplied/verify.py.txt)).
-3. Export `LEAN_PATH` containing the staged upstream `.olean` directory, Mathlib's `.lake/packages/*/.lake/build/lib/lean`, and `.lake/build/lib/lean`, and compile the five `Applied/` modules in topological order (`Applied/RHBridge.lean`, `Applied/PrimeEstimateFromRH.lean`, `Applied/CompactApplied.lean`, `Applied/SignedApplied.lean`, `Applied/Solution.lean`):
+3. Export `LEAN_PATH` containing the staged upstream `.olean` directory, Mathlib's `.lake/packages/*/.lake/build/lib/lean`, and `.lake/build/lib/lean`, and compile the seven `Applied/` modules in topological order (`Applied/RHBridge.lean`, `Applied/PrimeEstimateFromRH.lean`, `Applied/CompactApplied.lean`, `Applied/SignedApplied.lean`, `Applied/Solution.lean`, `Applied/ModularEndpointApplied.lean`, `Applied/PrimeHamiltonianApplied.lean`):
    ```bash
-   for mod in Applied/RHBridge Applied/PrimeEstimateFromRH Applied/CompactApplied Applied/SignedApplied Applied/Solution; do
+   for mod in Applied/RHBridge Applied/PrimeEstimateFromRH Applied/CompactApplied Applied/SignedApplied Applied/Solution Applied/ModularEndpointApplied Applied/PrimeHamiltonianApplied; do
      lean -j1 -R . -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 --tstack=400000 \
        -o ".lake/build/lib/lean/${mod}.olean" "${mod}.lean"
    done

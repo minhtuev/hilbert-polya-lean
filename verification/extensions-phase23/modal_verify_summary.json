@@ -1,0 +1,642 @@
+{
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "extension_modules_compiled": 16,
+  "bridge_deps_compiled": 2,
+  "total_wall_s": 118.58,
+  "timings": {
+    "HilbertPolya.PrimeJacobi.Naturality": 1.87,
+    "ModularEndpoint.DuhamelConvergence": 4.43,
+    "ModularEndpoint.EssentialWall": 3.34,
+    "ModularEndpoint.ObliqueProjection": 4.71,
+    "ModularEndpoint.Sylvester": 3.05,
+    "PrimeHamiltonian.FiniteGroupReduction": 2.82,
+    "PrimeHamiltonian.JacksonSeparation": 5.46,
+    "PrimeHamiltonian.NewtonPeeling": 3.39,
+    "PrimeHamiltonian.PowersStormer": 4.44,
+    "PrimeHamiltonian.RotationStencil": 8.63,
+    "PrimeHamiltonian.TauberianSmoothing": 10.48,
+    "HilbertPolya.PrimeEstimate.PrimeRamp": 11.53,
+    "ModularEndpoint.PolarInterpolation": 4.64,
+    "ModularEndpoint.PolarTransport": 4.48,
+    "ModularEndpoint.SpectralEndpoint": 4.56,
+    "PrimeHamiltonian.SiteConfinement": 3.32,
+    "ModularEndpoint.BlockDecoupling": 4.39,
+    "PrimeHamiltonian.WaveTraceBridge": 4.27
+  },
+  "axioms_verified_count": 68,
+  "axioms_verified": [
+    {
+      "module": "ModularEndpoint.BlockDecoupling",
+      "theorem": "ModularEndpoint.BlockDecoupling.blockLower_convex_identity",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.BlockDecoupling",
+      "theorem": "ModularEndpoint.BlockDecoupling.blockLower_norm_le_of_mem_unit_interval",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.BlockDecoupling",
+      "theorem": "ModularEndpoint.BlockDecoupling.blockLower_scale_intertwine",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.BlockDecoupling",
+      "theorem": "ModularEndpoint.BlockDecoupling.lowerLeft_norm_le_sub_upper",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.BlockDecoupling",
+      "theorem": "ModularEndpoint.BlockDecoupling.first_split_detects_defect_zero",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.DuhamelConvergence",
+      "theorem": "ModularEndpoint.DuhamelConvergence.common_center_resolvent_shift",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.DuhamelConvergence",
+      "theorem": "ModularEndpoint.DuhamelConvergence.common_center_outer_norm_le",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.DuhamelConvergence",
+      "theorem": "ModularEndpoint.DuhamelConvergence.limiting_resolvent_injective",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.DuhamelConvergence",
+      "theorem": "ModularEndpoint.DuhamelConvergence.duhamel_identity",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.DuhamelConvergence",
+      "theorem": "ModularEndpoint.DuhamelConvergence.duhamel_perturbation_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.EssentialWall",
+      "theorem": "ModularEndpoint.EssentialWall.essential_wall_finite_rank",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.EssentialWall",
+      "theorem": "ModularEndpoint.EssentialWall.essential_wall_compact_closure",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.EssentialWall",
+      "theorem": "ModularEndpoint.EssentialWall.no_bounded_similarity_of_null_vectors",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.EssentialWall",
+      "theorem": "ModularEndpoint.EssentialWall.modular_endpoint_wall_at_u",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.ObliqueProjection",
+      "theorem": "ModularEndpoint.ObliqueProjection.katoW_intertwine",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.ObliqueProjection",
+      "theorem": "_mul_katoW",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.ObliqueProjection",
+      "theorem": "ModularEndpoint.ObliqueProjection.finrank_range_eq_of_norm_sub_lt_one",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.PolarInterpolation",
+      "theorem": "ModularEndpoint.PolarInterpolation.interpOp_intertwine",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.PolarInterpolation",
+      "theorem": "ModularEndpoint.PolarInterpolation.polar_interp_hs_log_convex",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.PolarInterpolation",
+      "theorem": "ModularEndpoint.PolarInterpolation.jordan_kernel_finrank_eq_of_injective_intertwine",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.PolarTransport",
+      "theorem": "ModularEndpoint.PolarTransport.resolvent_sylvester_identity",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.PolarTransport",
+      "theorem": "ModularEndpoint.PolarTransport.reflected_parameter_margin",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.PolarTransport",
+      "theorem": "ModularEndpoint.PolarTransport.polar_step_direct_sum_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.PolarTransport",
+      "theorem": "ModularEndpoint.PolarTransport.polar_step_asymptotic_rate",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.PolarTransport",
+      "theorem": "ModularEndpoint.PolarTransport.dyadic_cauchy_limit",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.SpectralEndpoint",
+      "theorem": "ModularEndpoint.SpectralEndpoint.defectOp_isSelfAdjoint",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.SpectralEndpoint",
+      "theorem": "ModularEndpoint.SpectralEndpoint.defectOp_eq_zero_iff_critical_line",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.SpectralEndpoint",
+      "theorem": "ModularEndpoint.SpectralEndpoint.endpointSemigroup_essential_wall",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.SpectralEndpoint",
+      "theorem": "ModularEndpoint.SpectralEndpoint.rescaled_endpointSemigroup_isometry_of_critical_line",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.Sylvester",
+      "theorem": "ModularEndpoint.Sylvester.sylvester_hs_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "ModularEndpoint.Sylvester",
+      "theorem": "ModularEndpoint.Sylvester.direct_sum_sylvester_hs_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.FiniteGroupReduction",
+      "theorem": "PrimeHamiltonian.FiniteGroupReduction.three_twist_indicator",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.FiniteGroupReduction",
+      "theorem": "PrimeHamiltonian.FiniteGroupReduction.linear_constant_cancellation",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.FiniteGroupReduction",
+      "theorem": "PrimeHamiltonian.FiniteGroupReduction.two_point_remainder_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.FiniteGroupReduction",
+      "theorem": "PrimeHamiltonian.FiniteGroupReduction.corollary_A3_exponent_gap",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.JacksonSeparation",
+      "theorem": "PrimeHamiltonian.JacksonSeparation.jackson_weight_sq_sum",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.JacksonSeparation",
+      "theorem": "PrimeHamiltonian.JacksonSeparation.jackson_moment_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.JacksonSeparation",
+      "theorem": "PrimeHamiltonian.JacksonSeparation.dyadicY_step_identity",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.JacksonSeparation",
+      "theorem": "PrimeHamiltonian.JacksonSeparation.dyadicY_tail_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.JacksonSeparation",
+      "theorem": "PrimeHamiltonian.JacksonSeparation.dual_l1_eigenvalue_separation",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.NewtonPeeling",
+      "theorem": "PrimeHamiltonian.NewtonPeeling.peelCoeff_newton_shift",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.NewtonPeeling",
+      "theorem": "PrimeHamiltonian.NewtonPeeling.translateCoeff_comp",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.NewtonPeeling",
+      "theorem": "PrimeHamiltonian.NewtonPeeling.translateCoeff_neg_comp",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.norm_resolventInv_le_four",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.cayleyK_sub_eq",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.norm_cayleyK_sub_le",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.norm_two_cayleyK_sub_le",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.quadratic_sub_factorization",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.PowersStormer",
+      "theorem": "PrimeHamiltonian.PowersStormer.powers_stormer_eigenbasis",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.U_transpose_mul",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.U_support_radius_le_two",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.conj_diag_bandwidth_le_four",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.cutLeakageSq_eq_quarter",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.RotationStencil",
+      "theorem": "PrimeHamiltonian.RotationStencil.cutLeakageSq_ge_one_eighth",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.SiteConfinement",
+      "theorem": "PrimeHamiltonian.SiteConfinement.functional_calculus_vanishes_of_ordered_supports",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.SiteConfinement",
+      "theorem": "PrimeHamiltonian.SiteConfinement.gapped_sylvester_hs_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.SiteConfinement",
+      "theorem": "PrimeHamiltonian.SiteConfinement.column_sylvester_enclosure",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.SiteConfinement",
+      "theorem": "PrimeHamiltonian.SiteConfinement.bandwidth_four_opNorm_sq_le",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.TauberianSmoothing",
+      "theorem": "PrimeHamiltonian.TauberianSmoothing.secondOrderKernel_eq",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.TauberianSmoothing",
+      "theorem": "PrimeHamiltonian.TauberianSmoothing.tauberianErrorL_neg",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.TauberianSmoothing",
+      "theorem": "PrimeHamiltonian.TauberianSmoothing.tauberianErrorL_cubic_tail",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.TauberianSmoothing",
+      "theorem": "PrimeHamiltonian.TauberianSmoothing.hasDerivAt_rvmMainTerm",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.WaveTraceBridge",
+      "theorem": "PrimeHamiltonian.WaveTraceBridge.hadamardW_sq",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.WaveTraceBridge",
+      "theorem": "PrimeHamiltonian.WaveTraceBridge.hadamardW_conj_doubledH",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.WaveTraceBridge",
+      "theorem": "PrimeHamiltonian.WaveTraceBridge.paired_resolvent_scalar",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.WaveTraceBridge",
+      "theorem": "PrimeHamiltonian.WaveTraceBridge.paired_resolvent_imag_axis",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.WaveTraceBridge",
+      "theorem": "PrimeHamiltonian.WaveTraceBridge.bohr_oscillating_mean_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PrimeHamiltonian.WaveTraceBridge",
+      "theorem": "PrimeHamiltonian.WaveTraceBridge.primeRampWindow_of_one_sided_bound",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

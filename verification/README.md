@@ -1,12 +1,17 @@
-# Verification Receipts (`v2.0.0` & Historical `v1.0.0`)
+# Verification Receipts (`v3.0.0`, `v2.0.0` & Historical `v1.0.0`)
 
-- **[`v2.0.0/`](v2.0.0/README.md) (Current Release):** Complete exit-`0` Lean `4.36.0` build and route-separation verification receipts for all **63 / 63** refactored modules (`58` Tier 1 Mathlib-only + `5` Tier 2 `Applied/` including `Applied.CompactApplied`, `Applied.SignedApplied`, and `Applied.Solution`; `19/19` Tier 1 + `18/18` Tier 2 assertions passed, `CD = 0`, peak RSS `84.01 GiB`, wall time `2,384.04 s`).
+- **[`v3.0.0/`](v3.0.0/README.md) (Latest Full 88-Module Build):** Complete exit-`0` Lean `4.36.0` build and verification receipts across all **88 / 88** modules (`81` Tier 1 Mathlib-only including `ModularEndpoint` (10) and `PrimeHamiltonian` (13) + `7` Tier 2 `Applied/` including `ModularEndpointApplied` and `PrimeHamiltonianApplied`; `113` extension+applied theorems verified with `0` warnings and standard axioms only, `CD = 0`, peak RSS `84.00 GiB`, wall time `2,582.39 s`).
+- **[`v2.0.0/`](v2.0.0/README.md) (`PrimeJacobi` Baseline Release):** Complete exit-`0` Lean `4.36.0` build and route-separation verification receipts for all **63 / 63** refactored modules (`58` Tier 1 Mathlib-only + `5` Tier 2 `Applied/`; `19/19` Tier 1 + `18/18` Tier 2 assertions passed, `CD = 0`, peak RSS `84.01 GiB`, wall time `2,384.04 s`).
 - **Historical `v1.0.0` baseline folders below:** Preserve the immutable SHA-256-pinned text verification receipts from the initial **`v1.0.0`** baseline release (tagged `v1.0.0` on `main`). Because the `v1.0.0` receipt manifests pin exact pre-refactor filenames (`K212*`, `K230*`, `K1070*`, `IbisPrime.lean.txt`, `JacobiSigned.lean.txt`) and development run logs verbatim, those historical filenames and internal development labels appear inside the archived `.txt` and `README.md` files here and are intentionally left unmodified so every `SHA256SUMS` manifest and offline checker remains verifiable.
 
 ## Directory Index
 
 | Folder | Scope | Status | Offline Checker |
 | --- | --- | --- | --- |
+| `v3.0.0/` | Full 88-module build (`Challenge`, `HilbertPolya`, `Audit`, `ModularEndpoint`, `PrimeHamiltonian`, `Applied`; 113 extension+applied theorems) | **PASS** (Tier 1 Mathlib-only; Tier 2 compiled imports) | `SHA256SUMS` |
+| `extensions-phase4/` | Earlier 84-module extension milestone (87 extension+applied theorems) | PASS (Tier 1 Mathlib-only; Tier 2 compiled imports) | `SHA256SUMS` |
+| `extensions-phase23/` | Earlier 16-module analytic extension milestone (68 theorems) | PASS (Mathlib-only) | `SHA256SUMS` |
+| `extensions-phase1/` | Initial 8-module extension milestone (31 theorems) | PASS (Mathlib-only) | `SHA256SUMS` |
 | `v2.0.0/` | Full 63-module `v2.0.0` build (`Challenge`, `HilbertPolya`, `Audit`, `Applied` including `SignedApplied`) | **PASS** (Tier 1 Mathlib-only; Tier 2 compiled imports) | `SHA256SUMS` |
 | `K307/` | Initial upstream RH bridge (`IbisPrime.lean`) compilation against `c592e91e` | PASS (compiled imports) | `SHA256SUMS` |
 | `K365/` | Earlier applied joint closure (`JointK357.lean`) | PASS (compiled imports) | `SHA256SUMS` |
