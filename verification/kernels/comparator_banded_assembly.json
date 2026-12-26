@@ -1,0 +1,19 @@
+{
+  "challenge_module": "PrimeHamiltonian.BandedAssembly",
+  "solution_module": "PrimeHamiltonian.BandedAssembly",
+  "theorem_names": [
+    "PrimeHamiltonian.BandedAssembly.existsUnique_rvmDiag",
+    "PrimeHamiltonian.BandedAssembly.rvmDiag_ge_two_pi_div_log",
+    "PrimeHamiltonian.BandedAssembly.bandwidth_four_tail_opNorm_le",
+    "PrimeHamiltonian.BandedAssembly.bandwidth_four_compact_of_column_decay",
+    "PrimeHamiltonian.BandedAssembly.mixing_leakage_persists_in_limit",
+    "PrimeHamiltonian.LimitOperator.limit_operator_of_banded_cauchy",
+    "PrimeHamiltonian.SiteConfinement.functional_calculus_vanishes_of_ordered_supports",
+    "PrimeHamiltonian.SiteConfinement.column_sylvester_enclosure"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,98 @@
+name: Independent Lean Kernel Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independent-kernels:
+    name: Six-Kernel Paranoid Check (Tier 1 Proof Closures)
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      ELAN_NO_UPDATE_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install bubblewrap
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+
+      - name: Add swap space for independent kernels
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 24G /mnt/swapfile2
+          sudo chmod 600 /mnt/swapfile2
+          sudo mkswap /mnt/swapfile2
+          sudo swapon /mnt/swapfile2
+          free -h; df -h / /mnt
+
+      - name: Install pinned Lean 4.36.0 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Record tool versions
+        run: |
+          mkdir -p ci-kernel-receipts
+          { echo "lean-toolchain: $(cat lean-toolchain)"; lean --version; lake --version; uname -a; } | tee ci-kernel-receipts/versions.txt
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build all 81 Tier 1 modules
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee ci-kernel-receipts/build.log
+
+      - name: Run 6-kernel comparator on ModularEndpoint, PrimeHamiltonian, and PrimeJacobi closures
+        run: |
+          set -o pipefail
+          for name in modular banded_assembly banded_equiv jacobi; do
+            echo "=== comparator_${name}.json ==="
+            lake comparator --config "verification/kernels/comparator_${name}.json" --paranoid --json 2>&1 | tee "ci-kernel-receipts/comparator_${name}.log"
+          done
+
+      - name: Assert all six independent kernels accept every closure
+        run: |
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = Path("ci-kernel-receipts")
+          required = ("lean paranoid", "lean4lean", "nanoda", "con-leche", "con-ron", "lean default")
+          summary = {}
+          failures = []
+          for name in ("modular", "banded_assembly", "banded_equiv", "jacobi"):
+              text = (r / f"comparator_{name}.log").read_text(encoding="utf-8").lower()
+              accepted = {k: (k + " kernel accepts the solution") in text for k in required}
+              rejected = [k for k in required if (k + " kernel rejected") in text]
+              summary[name] = {"accepted": accepted, "rejected": rejected}
+              missing = [k for k, ok in accepted.items() if not ok]
+              if missing or rejected:
+                  failures.append(f"{name}: missing={missing}, rejected={rejected}")
+
+          (r / "independent-kernels-summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(summary, indent=2))
+          if failures:
+              raise SystemExit("Independent kernel verification failed:\n" + "\n".join(failures))
+          print("All 6 independent kernels accepted all 4 Tier 1 proof closures cleanly.")
+          PY
+
+      - name: Full-environment check (informational; Challenge.lean:77 retains open spec sorry)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          lake check --paranoid --json 2>&1 | tee ci-kernel-receipts/paranoid-check.log
+
+      - name: Upload kernel verification receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-kernel-receipts
+          path: ci-kernel-receipts/

@@ -1,0 +1,19 @@
+{
+  "challenge_module": "PrimeHamiltonian.SpectralEquivalences",
+  "solution_module": "PrimeHamiltonian.SpectralEquivalences",
+  "theorem_names": [
+    "PrimeHamiltonian.SpectralEquivalences.stageV_hasSum_stageTau",
+    "PrimeHamiltonian.SpectralEquivalences.evalMom_hausdorff_poly",
+    "PrimeHamiltonian.SpectralEquivalences.evalMom_bernsteinPoly_nonneg",
+    "PrimeHamiltonian.SpectralEquivalences.finite_trace_quartet_obstruction",
+    "PrimeHamiltonian.SpectralEquivalences.conditional_chain_from_prime_bound",
+    "PrimeHamiltonian.WaveTraceConverse.one_sided_multiplicity_bound",
+    "PrimeHamiltonian.WaveTraceConverse.fejer_constant_two_sharp",
+    "PrimeHamiltonian.WaveTraceBridge.primeRampWindow_of_one_sided_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

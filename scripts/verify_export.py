@@ -491,11 +491,40 @@ def check_metadata_and_privacy() -> None:
         "VERIFICATION.md",
         "LICENSE",
         "CITATION.cff",
+        "paper_lean_map.json",
         ".gitignore",
         ".github/workflows/ci.yml",
+        ".github/workflows/lean-kernels.yml",
         "verification/README.md",
     ):
         require((ROOT / req).is_file(), f"Missing required repository file: {req}")
+
+    # Validate machine-readable paper_lean_map.json against actual .lean modules and declarations
+    pmap = json.loads((ROOT / "paper_lean_map.json").read_text(encoding="utf-8"))
+    allowed_statuses = set(pmap.get("statuses", []))
+    require(pmap.get("schema_version") == 1, "paper_lean_map.json schema_version != 1")
+    require(set(pmap.get("papers", {}).keys()) == {"PrimeJacobi", "PrimeHamiltonian", "ModularEndpoint"}, "paper_lean_map.json papers mismatch")
+    entries = pmap.get("entries", [])
+    require(len(entries) >= 15, f"paper_lean_map.json has too few entries ({len(entries)})")
+    for idx, entry in enumerate(entries):
+        require(entry.get("paper") in pmap["papers"], f"paper_lean_map.json entry {idx}: unknown paper {entry.get('paper')}")
+        require(entry.get("status") in allowed_statuses, f"paper_lean_map.json entry {idx}: unknown status {entry.get('status')}")
+        mods = entry.get("lean_modules", [])
+        decls = entry.get("lean_declarations", [])
+        if entry["status"] == "paper-only":
+            require(not mods and not decls, f"paper_lean_map.json entry {idx}: paper-only entry should not list lean modules/decls")
+            continue
+        require(bool(mods) and bool(decls), f"paper_lean_map.json entry {idx}: non-paper-only entry missing lean_modules or lean_declarations")
+        combined_code = []
+        for m in mods:
+            require(m in EXPECTED_MODULES, f"paper_lean_map.json entry {idx}: unknown Lean module {m}")
+            rel = Path(*m.split(".")).with_suffix(".lean")
+            combined_code.append(strip_lean_comments((ROOT / rel).read_text(encoding="utf-8")))
+        blob = "\n".join(combined_code)
+        for d in decls:
+            short = d.split(".")[-1]
+            pat = rf"\b(?:theorem|lemma|def|abbrev|structure|inductive)\s+(?:[A-Za-z0-9_]+\.)*{re.escape(short)}\b"
+            require(bool(re.search(pat, blob)), f"paper_lean_map.json entry {idx}: declaration `{d}` not found in {mods}")
 
     for p in ROOT.rglob("*"):
         if ".git" in p.parts or ".lake" in p.parts:

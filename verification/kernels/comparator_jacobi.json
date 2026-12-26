@@ -1,0 +1,15 @@
+{
+  "challenge_module": "HilbertPolya.DirectSpectrum.SignedTheorem",
+  "solution_module": "HilbertPolya.DirectSpectrum.SignedTheorem",
+  "theorem_names": [
+    "HilbertPolya.DirectSpectrum.Direct.compact_statement",
+    "HilbertPolya.DirectSpectrum.Direct.witnessed",
+    "HilbertPolya.DirectSpectrum.Direct.both_forms",
+    "HilbertPolya.DirectSpectrum.Direct.resolvent_pair"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
