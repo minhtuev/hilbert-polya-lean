@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      full_env_check:
+        description: "Also run the 4+ hour full-environment lake check --paranoid sweep"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -84,7 +89,8 @@ jobs:
           print("All 6 independent kernels accepted all 4 Tier 1 proof closures cleanly.")
           PY
 
-      - name: Full-environment check (informational; Challenge.lean:77 retains open spec sorry)
+      - name: Full-environment check (optional manual sweep; Challenge.lean:77 retains open spec sorry)
+        if: github.event_name == 'workflow_dispatch' && inputs.full_env_check == true
         continue-on-error: true
         run: |
           set -o pipefail
