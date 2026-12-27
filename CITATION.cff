@@ -3,6 +3,7 @@ message: "If you use this Lean 4 formalization or verification archive, please c
 title: "hilbert-polya-lean: Lean 4 Formalization of Intrinsic Hilbert-Polya Operators"
 type: software
 version: 3.0.0
+doi: "10.5281/zenodo.25677019"
 date-released: "2026-12-26"
 license: Apache-2.0
 repository-code: "https://github.com/minhtuev/hilbert-polya-lean"

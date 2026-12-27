@@ -1,16 +1,22 @@
 # `hilbert-polya-lean`
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25677019.svg)](https://doi.org/10.5281/zenodo.25677019)
+[![Verify Lean 4 Export](https://github.com/minhtuev/hilbert-polya-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/minhtuev/hilbert-polya-lean/actions/workflows/ci.yml)
+[![Independent Lean Kernel Verification](https://github.com/minhtuev/hilbert-polya-lean/actions/workflows/lean-kernels.yml/badge.svg)](https://github.com/minhtuev/hilbert-polya-lean/actions/workflows/lean-kernels.yml)
+
 Lean `4.36.0` formalization and verification archive accompanying the three intrinsic Hilbert–Pólya constructions by **Minh-Tue Vo** (December 2026):
 
-1. **Construction I — Prime Jacobi Operators (`HilbertPolya/`, `Audit/`, `Applied/`):** Complete direct-coordinate formalization of **`HilbertPolya.PrimeJacobi.primeJacobiCompact`** ($K$) and **`HilbertPolya.PrimeJacobi.primeJacobiHamiltonian`** ($H$), accompanying *The Prime Jacobi Operator as a Spectral Corollary of the Riemann Hypothesis* (Hexagon `2612.07052v1`).
-2. **Construction II — Banded Prime-Form Hamiltonian (`PrimeHamiltonian/`, `Applied/PrimeHamiltonianApplied.lean`):** Machine-checked algebraic, operator-theoretic, Tauberian, converse, finite-group, and applied RH closure modules accompanying *A Banded Prime-Form Hilbert–Pólya Operator as a Spectral Corollary of the Riemann Hypothesis* (Hexagon `2612.07477v1`).
-3. **Construction III — Modular Scattering Normal Endpoint (`ModularEndpoint/`, `Applied/ModularEndpointApplied.lean`):** Machine-checked Sylvester, polar-transport, log-convexity, Duhamel, oblique-projection, essential-norm wall, dyadic path assembly, and applied RH closure modules accompanying *An Intrinsic Modular Hilbert–Pólya Operator as a Spectral Corollary of the Riemann Hypothesis* (Hexagon `2612.07064v1`).
+1. **Construction I — Prime Jacobi Operators (`HilbertPolya/`, `Audit/`, `Applied/`):** Complete direct-coordinate formalization of **`HilbertPolya.PrimeJacobi.primeJacobiCompact`** ($K$) and **`HilbertPolya.PrimeJacobi.primeJacobiHamiltonian`** ($H$), accompanying [*The Prime Jacobi Operator as a Spectral Corollary of the Riemann Hypothesis*](https://hexagonmath.org/2612.07052v1) (Hexagon [`2612.07052v1`](https://hexagonmath.org/2612.07052v1)).
+2. **Construction II — Banded Prime-Form Hamiltonian (`PrimeHamiltonian/`, `Applied/PrimeHamiltonianApplied.lean`):** Machine-checked algebraic, operator-theoretic, Tauberian, converse, finite-group, and applied RH building-block/wrapper modules accompanying [*A Banded Prime-Form Hilbert–Pólya Operator as a Spectral Corollary of the Riemann Hypothesis*](https://hexagonmath.org/2612.07477v1) (Hexagon [`2612.07477v1`](https://hexagonmath.org/2612.07477v1)).
+3. **Construction III — Modular Scattering Normal Endpoint (`ModularEndpoint/`, `Applied/ModularEndpointApplied.lean`):** Machine-checked Sylvester, polar-transport, log-convexity, Duhamel, oblique-projection, essential-norm wall, dyadic path assembly, and applied RH building-block/wrapper modules accompanying [*An Intrinsic Modular Hilbert–Pólya Operator as a Spectral Corollary of the Riemann Hypothesis*](https://hexagonmath.org/2612.07064v1) (Hexagon [`2612.07064v1`](https://hexagonmath.org/2612.07064v1)).
+
+> **Permanent Zenodo Archive:** `v3.0.0` DOI [`10.5281/zenodo.25677019`](https://doi.org/10.5281/zenodo.25677019) · All-versions Concept DOI [`10.5281/zenodo.25677018`](https://doi.org/10.5281/zenodo.25677018)
 
 ---
 
 ## Paper-to-Lean Correspondence
 
-### 1. Construction I: *The Prime Jacobi Operator* (Hexagon `2612.07052v1`)
+### 1. Construction I: [*The Prime Jacobi Operator*](https://hexagonmath.org/2612.07052v1) (Hexagon [`2612.07052v1`](https://hexagonmath.org/2612.07052v1))
 
 | Paper Object / Result | Lean File & Declaration | Notes / Scope |
 | --- | --- | --- |
@@ -29,7 +35,7 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 
 ---
 
-### 2. Construction II: *A Banded Prime-Form Hilbert–Pólya Operator* (Hexagon `2612.07477v1`, `PrimeHamiltonian/`, 13 modules + `Applied/PrimeHamiltonianApplied.lean`)
+### 2. Construction II: [*A Banded Prime-Form Hilbert–Pólya Operator*](https://hexagonmath.org/2612.07477v1) (Hexagon [`2612.07477v1`](https://hexagonmath.org/2612.07477v1), `PrimeHamiltonian/`, 13 modules + `Applied/PrimeHamiltonianApplied.lean`)
 
 | Paper Result | Lean File & Key Declarations | Scope / Boundaries |
 | --- | --- | --- |
@@ -50,7 +56,7 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 
 ---
 
-### 3. Construction III: *An Intrinsic Modular Hilbert–Pólya Operator* (Hexagon `2612.07064v1`, `ModularEndpoint/`, 10 modules + `Applied/ModularEndpointApplied.lean`)
+### 3. Construction III: [*An Intrinsic Modular Hilbert–Pólya Operator*](https://hexagonmath.org/2612.07064v1) (Hexagon [`2612.07064v1`](https://hexagonmath.org/2612.07064v1), `ModularEndpoint/`, 10 modules + `Applied/ModularEndpointApplied.lean`)
 
 | Paper Result | Lean File & Key Declarations | Scope / Boundaries |
 | --- | --- | --- |
