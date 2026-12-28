@@ -1,6 +1,6 @@
 # Verification & Offline Audit Guide
 
-This document specifies the exact toolchain pins, elaboration options, six-library architecture, `v3.0.0` 88-module and `v2.0.0` 63-module verification receipts, Tier 2 reproduction procedure, and replay diagnostics for `hilbert-polya-lean`, alongside the historical `v1.0.0` verification receipts archived under [`verification/`](verification/README.md).
+This document specifies the exact toolchain pins, elaboration options, six-library architecture, `v3.1.0` 90-module, `v3.0.0` 88-module, and `v2.0.0` 63-module verification receipts, Tier 2 reproduction procedure, and replay diagnostics for `hilbert-polya-lean`, alongside the historical `v1.0.0` verification receipts archived under [`verification/`](verification/README.md).
 
 ## 1. Exact Toolchain & Dependency Pins
 
@@ -15,7 +15,7 @@ This document specifies the exact toolchain pins, elaboration options, six-libra
 | Other elaboration options | `Applied/RHBridge.lean` sets `synthInstance.maxHeartbeats 200000` file-wide (Lean's default is `20000`), and `genInjectivity false` and `genSizeOfSpec false` for one declaration. No other `set_option` appears in the tracked sources apart from `autoImplicit false` and `relaxedAutoImplicit false` |
 | Accepted axioms | `propext`, `Classical.choice`, `Quot.sound` only |
 
-## 2. Six-Library Architecture (88 Modules Total)
+## 2. Six-Library Architecture (90 Modules Total)
 
 1. **`Challenge` (1 module, frozen verbatim):**
    `Challenge.lean` at repo root, byte-for-byte identical to `v1.0.0` (SHA-256 `17bf22934909c28bc61d56d826bd1e0f7d6b760b50e5ab295daa366fa1d6730b`), preserving its single documented open `sorry` at line 77. Note that `IsHilbertPolyaUnbounded` (`Challenge.lean:58–68`) lacks an `IsNontrivialZero` guard at trivial zeros and is vacuously unsatisfiable; the signed Hamiltonian theorems therefore target the corrected `IsHilbertPolyaUnboundedStrip` (`HilbertPolya/Analytic/WeilExplicitFormula.lean:752`).
@@ -27,10 +27,10 @@ This document specifies the exact toolchain pins, elaboration options, six-libra
    - Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
 3. **`Audit` (5 modules, Tier 1b Mathlib-only route-separation checks):**
    `LegacyBridge`, `LegacyCompactControl`, `LegacySignedControl`, `CompactAudit` (`#hp_check_compact_routes`), `SignedAudit` (`#hp_check_signed_routes`). Direct proofs score `CD = 0`, while legacy controls score `CD > 0`.
-4. **`ModularEndpoint` (10 modules, Tier 1 Mathlib-only formalization for Construction III — *Modular Scattering Normal Endpoint*, Hexagon `2612.07064v1`):**
-   `Sylvester`, `ObliqueProjection`, `EssentialWall`, `SpectralEndpoint`, `PolarTransport`, `BlockDecoupling`, `PolarInterpolation`, `DuhamelConvergence`, `DyadicPathAssembly`, `ModelSpaceBridge`. Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
-5. **`PrimeHamiltonian` (13 modules, Tier 1 Mathlib + `HilbertPolya` formalization for Construction II — *Banded Prime-Form Hamiltonian*, Hexagon `2612.07477v1`):**
-   `RotationStencil`, `PowersStormer`, `NewtonPeeling`, `FiniteGroupReduction`, `JacksonSeparation`, `SiteConfinement`, `TauberianSmoothing`, `WaveTraceBridge`, `FiniteProgram`, `LimitOperator`, `WaveTraceConverse`, `BandedAssembly`, `SpectralEquivalences`. Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
+4. **`ModularEndpoint` (11 modules, Tier 1 Mathlib-only formalization for Construction III — *Modular Scattering Normal Endpoint*, Hexagon `2612.07064v1`):**
+   `Sylvester`, `ObliqueProjection`, `EssentialWall`, `SpectralEndpoint`, `PolarTransport`, `BlockDecoupling`, `PolarInterpolation`, `DuhamelConvergence`, `DyadicPathAssembly`, `ModelSpaceBridge`, `ZetaScatteringInner`. Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
+5. **`PrimeHamiltonian` (14 modules, Tier 1 Mathlib + `HilbertPolya` formalization for Construction II — *Banded Prime-Form Hamiltonian*, Hexagon `2612.07477v1`):**
+   `RotationStencil`, `PowersStormer`, `NewtonPeeling`, `FiniteGroupReduction`, `JacksonSeparation`, `SiteConfinement`, `TauberianSmoothing`, `WaveTraceBridge`, `FiniteProgram`, `LimitOperator`, `WaveTraceConverse`, `BandedAssembly`, `SpectralEquivalences`, `ConcreteBandedOperator`. Strictly zero imports from `Audit`, `Applied`, or upstream `Development.*`.
 6. **`Applied` (7 modules, Tier 2 — requires upstream `riemann-hypothesis @ c592e91e` on `LEAN_PATH`):**
    `RHBridge` (uses Lean 4.36 `module` / `public import` / `@[expose]` to interoperate with upstream `.olean` archives), `PrimeEstimateFromRH`, `CompactApplied`, `SignedApplied` (with `type_of%` conclusion matching), `Solution` (proving `type_of% @HilbertPolya.exists_hilbertPolyaCompact`), `ModularEndpointApplied`, and `PrimeHamiltonianApplied`.
 
@@ -40,11 +40,12 @@ This document specifies the exact toolchain pins, elaboration options, six-libra
 python3 -B scripts/verify_export.py
 ```
 
-Verifies all 88 `.lean` files, zero internal ticket/agent leaks, comment-stripped import resolution, DAG acyclicity, layer separation, `tomllib`-parsed `lakefile.toml` root coverage, untouched `Challenge.lean`, zero unauthorized `sorry`/`admit`/`axiom`, the `v3.0.0` 88-module receipt (`verification/v3.0.0/`), intermediate extension receipts, the `v2.0.0` 63-module receipt (`verification/v2.0.0/`), all 13 historical `v1.0.0` `SHA256SUMS` manifests and replay pins, all 11 historical offline receipt readers, and privacy/hygiene scans.
+Verifies all 90 `.lean` files, zero internal ticket/agent leaks, comment-stripped import resolution, DAG acyclicity, layer separation, `tomllib`-parsed `lakefile.toml` root coverage, untouched `Challenge.lean`, zero unauthorized `sorry`/`admit`/`axiom`, the `v3.1.0` 90-module receipt (`verification/v3.1.0/`), the `v3.0.0` 88-module receipt (`verification/v3.0.0/`), intermediate extension receipts, the `v2.0.0` 63-module receipt (`verification/v2.0.0/`), all 13 historical `v1.0.0` `SHA256SUMS` manifests and replay pins, all 11 historical offline receipt readers, and privacy/hygiene scans.
 
-## 3b. Verified `v3.0.0` (88-Module) & `v2.0.0` (63-Module) Build Summaries
+## 3b. Verified `v3.1.0` (90-Module), `v3.0.0` (88-Module) & `v2.0.0` (63-Module) Build Summaries
 
-- **`v3.0.0` Full 88-Module Build (`verification/v3.0.0/`):** A clean end-to-end Lean `4.36.0` build of all **88 / 88** modules passed on isolated Linux (`8` vCPU, `128` GiB RAM request, peak child RSS `84.00` GiB, wall time `2,582.39 s`), compiling **81 / 81** Tier 1 Mathlib-only modules (`Challenge`, `HilbertPolya`, `Audit`, `ModularEndpoint`, `PrimeHamiltonian`) and **7 / 7** Tier 2 `Applied/` modules (`113` extension + applied theorems checked via `#print axioms`, `0` errors, `0` warnings across all extension/applied modules, `0` `sorryAx` outside `Challenge.lean:77`, standard axioms `[propext, Classical.choice, Quot.sound]` only); full verbatim logs, structured timings, `.olean` digests, and SHA-256 checksums are archived in [`verification/v3.0.0/`](verification/v3.0.0/README.md).
+- **`v3.1.0` Full 90-Module Build (`verification/v3.1.0/`):** Clean end-to-end Lean `4.36.0` build of all **90 / 90** modules on isolated Linux (`8` vCPU, `128` GiB RAM request, peak child RSS `84.00` GiB, wall time `2,813.01 s`), compiling **83 / 83** Tier 1 Mathlib-only modules (adding `PrimeHamiltonian.ConcreteBandedOperator` and `ModularEndpoint.ZetaScatteringInner`) and **7 / 7** Tier 2 `Applied/` modules (`139` extension + applied theorems checked via `#print axioms`, `0` errors, `0` warnings across all extension/applied modules, `0` `sorryAx` outside `Challenge.lean:77`, standard axioms `[propext, Classical.choice, Quot.sound]` only); full verbatim logs, structured timings, `.olean` digests, and SHA-256 checksums are archived in [`verification/v3.1.0/`](verification/v3.1.0/README.md).
+- **`v3.0.0` Full 88-Module Build (`verification/v3.0.0/`):** Clean end-to-end Lean `4.36.0` build of all **88 / 88** modules on isolated Linux (`8` vCPU, `128` GiB RAM request, peak child RSS `84.00` GiB, wall time `2,582.39 s`), compiling **81 / 81** Tier 1 Mathlib-only modules and **7 / 7** Tier 2 `Applied/` modules (`113` extension + applied theorems checked via `#print axioms`); archived in [`verification/v3.0.0/`](verification/v3.0.0/README.md).
 - **`v2.0.0` 63-Module Baseline (`verification/v2.0.0/`):** Clean end-to-end Lean `4.36.0` build of all **63 / 63** `PrimeJacobi` modules (`58` Tier 1 + `5` Tier 2 `Applied/`, `19/19` Tier 1 + `18/18` Tier 2 assertions passed, `CD = 0`, peak child RSS `84.01` GiB, wall time `2,384.04 s`); archived in [`verification/v2.0.0/`](verification/v2.0.0/README.md).
 
 ## 4. Reproducing Tier 2 Applied Checks (`Applied/`)

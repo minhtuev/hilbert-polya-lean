@@ -120,6 +120,7 @@ roots = [
   "ModularEndpoint.DuhamelConvergence",
   "ModularEndpoint.DyadicPathAssembly",
   "ModularEndpoint.ModelSpaceBridge",
+  "ModularEndpoint.ZetaScatteringInner",
 ]
 
 # Extensions: Construction II (Banded Prime-Form Hamiltonian, PrimeHamiltonian)
@@ -140,4 +141,5 @@ roots = [
   "PrimeHamiltonian.WaveTraceConverse",
   "PrimeHamiltonian.BandedAssembly",
   "PrimeHamiltonian.SpectralEquivalences",
+  "PrimeHamiltonian.ConcreteBandedOperator",
 ]

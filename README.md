@@ -35,7 +35,7 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 
 ---
 
-### 2. Construction II: [*A Banded Prime-Form Hilbert–Pólya Operator*](https://hexagonmath.org/2612.07477v1) (Hexagon [`2612.07477v1`](https://hexagonmath.org/2612.07477v1), `PrimeHamiltonian/`, 13 modules + `Applied/PrimeHamiltonianApplied.lean`)
+### 2. Construction II: [*A Banded Prime-Form Hilbert–Pólya Operator*](https://hexagonmath.org/2612.07477v1) (Hexagon [`2612.07477v1`](https://hexagonmath.org/2612.07477v1), `PrimeHamiltonian/`, 14 modules + `Applied/PrimeHamiltonianApplied.lean`)
 
 | Paper Result | Lean File & Key Declarations | Scope / Boundaries |
 | --- | --- | --- |
@@ -52,11 +52,12 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 | §§2, 5.2, 6.1, 7.1 (doubled diagonalization, paired resolvent, Bohr mean, bridge to `(P)`) | `PrimeHamiltonian/WaveTraceBridge.lean`: `hadamardW_conj_doubledH`, `paired_resolvent_imag_axis`, `bohr_oscillating_mean_bound`, `primeRampWindow_of_one_sided_bound` | Links `PrimeHamiltonian`'s one-sided prime bound `(P)` directly into `HilbertPolya.PrimeRampWindow`. |
 | Thm. 7.1(2), Lemma 7.3, Prop. 7.4, Thm. 8.4 (one-sided constant `2`, Fejér sharpness, 7-way cycle) | `PrimeHamiltonian/WaveTraceConverse.lean`: `cosine_mean_bound`, `one_sided_multiplicity_bound`, `fejer_constant_two_sharp`, `seven_way_equivalence_cycle` | Proves `|Δ_{k₀}| ≤ 2M` for finite cosine polynomials and exact Fejér sharpness `D_N(u) ≤ 1`; full infinite Bohr/Laplace converse and analytic 7-way equivalences are paper-only. |
 | Appendix A (Lemma A.1, Cor. A.3: three-twist indicator & `61/8 < 8` saving) | `PrimeHamiltonian/FiniteGroupReduction.lean`: `three_twist_indicator`, `linear_constant_cancellation`, `two_point_remainder_bound`, `corollary_A3_exponent_gap` | Algebraic three-twist indicator, drift cancellation, abstract power-law remainder, and exact $5 + 21/8 = 61/8 < 8$ accounting. |
-| Applied RH closure | `Applied/PrimeHamiltonianApplied.lean`: `primeRampWindow_unconditional`, `riemannHypothesis_unconditional`, `weilExplicitFormula_unconditional`, `weilPositivity_unconditional`, `primeHamiltonian_applied_bundle` | Unconditional `(P)`, RH, zeta-zero $C_c^2(\mathbb{R})$ Weil explicit formula & nonnegativity (via `c592e91e`), bundled with RvM diagonal existence and stagewise budget. **Paper-only:** operator wave-trace contour Thm. 6.3, strict logarithmic-domain positivity Prop. 6.4, Fredholm determinant Thm. 8.3. |
+| Thm. 1.1 & §§4–5 (concrete RvM diagonal, fail-safe seed & compact tail difference, assembled stage limit, chiral operators $K, R = H^{-1}, H, \Gamma$) | `PrimeHamiltonian/ConcreteBandedOperator.lean`: `rvmDiagSeq`, `failSafeSeed`, `failSafeDiffOp_compact`, `BandedStageSequence`, `failSafeStageSequence`, `assembledSeed_properties`, `chiralGamma_anticomm_bandedBoundedInv`, `bandedK_mul_one_add_quarter_R_sq`, `assembledSeed_resolvent_factorization` | Constructs concrete RvM diagonal & fail-safe seed/compact tail on $\ell^2(\mathbb{N},\mathbb{C})$, norm-limit all-power polynomial four-site confinement (Prop. 5.1), explicit non-vacuity witness, and doubled chiral operators $(K, R = H^{-1}, H = R^{-1}, \Gamma)$ with $\Gamma R + R\Gamma = 0$ and $K(I + \frac14 R^2) = R^2$ specialized to `assembledSeed S`. **Paper-only:** Borel/time-evolution confinement $e^{-itH}$ (Prop. 5.2), unbounded domain/self-adjointness of `bandedHamiltonian`, and $\ker(\text{assembledSeed } S) = \{0\}$. |
+| Applied RH closure | `Applied/PrimeHamiltonianApplied.lean`: `primeRampWindow_unconditional`, `riemannHypothesis_unconditional`, `weilExplicitFormula_unconditional`, `weilPositivity_unconditional`, `primeHamiltonian_applied_bundle`, `primeHamiltonian_concrete_stage_applied` | Unconditional `(P)`, RH, zeta-zero $C_c^2(\mathbb{R})$ Weil explicit formula & nonnegativity (via `c592e91e`), bundled with RvM diagonal existence, stagewise budget, concrete assembled-stage confinement, chiral anticommutation, resolvent factorization, and fail-safe tail compactness. **Paper-only:** operator wave-trace contour Thm. 6.3, strict logarithmic-domain positivity Prop. 6.4, Fredholm determinant Thm. 8.3. |
 
 ---
 
-### 3. Construction III: [*An Intrinsic Modular Hilbert–Pólya Operator*](https://hexagonmath.org/2612.07064v1) (Hexagon [`2612.07064v1`](https://hexagonmath.org/2612.07064v1), `ModularEndpoint/`, 10 modules + `Applied/ModularEndpointApplied.lean`)
+### 3. Construction III: [*An Intrinsic Modular Hilbert–Pólya Operator*](https://hexagonmath.org/2612.07064v1) (Hexagon [`2612.07064v1`](https://hexagonmath.org/2612.07064v1), `ModularEndpoint/`, 11 modules + `Applied/ModularEndpointApplied.lean`)
 
 | Paper Result | Lean File & Key Declarations | Scope / Boundaries |
 | --- | --- | --- |
@@ -70,9 +71,10 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 | Prop. 1.3 (essential-norm wall & non-similarity) | `ModularEndpoint/EssentialWall.lean`: `modular_endpoint_wall_at_u` | Abstract Banach-space wall `c ≤ ‖S - (T + K)‖` for `K ∈ closure(FiniteRank)` and non-similarity. |
 | Thm. 1.1(3), Cor. 1.2, Prop. 1.3 (normal endpoint `defectOp` & `endpointSemigroup`) | `ModularEndpoint/SpectralEndpoint.lean`: `defectOp_isSelfAdjoint`, `defectOp_eq_zero_iff_critical_line`, `endpointSemigroup_essential_wall`, `rescaled_endpointSemigroup_isometry_of_critical_line` | Explicit diagonal `defectOp` (`‖C‖ ≤ 1/2`, `C = 0 ↔ ∀ k, Re(ρ_k) = 1/2`), damped contraction `T_u`, `e^{-u}` wall, and critical-line isometry on `ℓ²(ι, ℂ)`. |
 | §§2–3, Thm. 1.1, Cor. 1.2, Prop. 1.3 (scattering symmetries & abstract interface) | `ModularEndpoint/ModelSpaceBridge.lean`: `scatteringEig_conj`, `scatteringEig_schwarz`, `damped_semigroup_eig_eq`, `abstract_modular_endpoint_theorem` | Exact `λ(ρ) = i(ρ - 1/2)` symmetries and damped eigenvalue identity `e^{-u/2} e^{i u λ(ρ)} = e^{-u ρ}`. `AbstractModularModel` bundles the dyadic resolvent half on `K` alongside the diagonal endpoint wall half on `ZeroSpace ι` for `u > 0` (matching the adjoint compression $Z_{\mathbb{K}}(u)^*$). |
-| Applied Cor. 1.2 & Prop. 7.1 | `Applied/ModularEndpointApplied.lean`: `modular_endpoint_selfAdjoint_unconditional`, `abstract_modular_model_unconditional` | Unconditional `defectOp = 0`, real scattering eigenvalues, critical-line isometry, and empty upper half-strip for any family of nontrivial zeros of `riemannZeta` (via `c592e91e`). |
+| §§2–3, Thm. 1.1, Cor. 1.2, Prop. 1.3 (concrete $\Theta(q) = \xi(q)/\xi(1+q)$ & coupled single-space model on $K$) | `ModularEndpoint/ZetaScatteringInner.lean`: `modularXi`, `modularTheta`, `modularTheta_eq_blaschke_mul_completedRatio`, `differentiableAt_modularTheta_of_re_nonneg`, `norm_modularTheta_on_imag_axis`, `modularTheta_eq_zero_iff_riemannZeta_eq_zero`, `CoupledModularEndpointModel`, `coupled_modular_endpoint_theorem`, `nonempty_coupledModularEndpointModel` | Builds $\Theta(q) = \xi(q)/\xi(1+q)$ (eq. (2.4)) directly from Mathlib's `completedRiemannZeta₀`, proving eq. (2.1) pole cancellation, holomorphy on $\operatorname{Re} q \ge 0$, exact unimodularity $|\Theta(iy)| = 1$ (Lemma 2.1), and critical-strip zero equivalence $\Theta(q) = 0 \iff \zeta(q) = 0$; couples the dyadic resolvent and normal endpoint $(C_K, T_K(u), e^{-u}\text{ wall})$ on a single Hilbert space $K$ via postulated limiting diagonalization `eigUnitary` (with non-vacuity witness and proved $C_K R_\infty(z) = R_\infty(z) C_K$). |
+| Applied Cor. 1.2 & Prop. 7.1 | `Applied/ModularEndpointApplied.lean`: `modular_endpoint_selfAdjoint_unconditional`, `abstract_modular_model_unconditional`, `modularTheta_zeros_on_critical_line_unconditional`, `coupled_modular_endpoint_unconditional` | Unconditional critical-line location of `modularTheta` zeros, `defectOp`/`defectOpOnK = 0`, real scattering eigenvalues, critical-line isometry, essential-norm wall on $K$, and empty upper half-strip (via `c592e91e`). |
 
-**Paper-Only / Not Formalized in Lean for Construction III:** Concrete modular surface $\mathrm{PSL}_2(\mathbb{Z})\backslash\mathbb{H}$ realization (Eisenstein series $E(\tau,s)$, unfolding isometry, equivalence with Uetake's generator $-2A_c$), Hardy space $H^2$ and strip-quotient model spaces $K_\Theta(I)$, Blaschke-jet / no-singular-inner-factor proof, uniform HS resolvent estimates on strips, infinite-dimensional $\mathfrak{S}_2$ spectral calculus, and the reproducing-kernel sequence proving `HasNullVectorsOnFiniteCodim` for $Z_{\mathbb{K}}(u)^*$ ($u > 0$).
+**Paper-Only / Not Formalized in Lean for Construction III:** Interior contraction $|\Theta(q)| \le 1$ on $\operatorname{Re} q > 0$, real-ray decay $\Theta(R) \sim \sqrt{2\pi/R}$, absence of a singular inner factor (Prop. 2.2), concrete modular surface $\mathrm{PSL}_2(\mathbb{Z})\backslash\mathbb{H}$ realization (Eisenstein series $E(\tau,s)$, unfolding isometry, equivalence with Uetake's generator $-2A_c$), Hardy space $H^2$ and strip-quotient model spaces $K_\Theta(I)$, uniform HS resolvent estimates on strips, infinite-dimensional $\mathfrak{S}_2$ spectral calculus, derivation of `eigUnitary` from polar transport, and the reproducing-kernel sequence proving `HasNullVectorsOnFiniteCodim` for $Z_{\mathbb{K}}(u)^*$ ($u > 0$).
 
 ---
 
@@ -89,7 +91,7 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 
 ---
 
-## Repository Layout (88 Modules across 6 Libraries)
+## Repository Layout (90 Modules across 6 Libraries)
 
 ```text
 ├── lean-toolchain                  # leanprover/lean4:v4.36.0
@@ -102,8 +104,8 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 │   ├── Analytic/                   #  16 modules: ZeroSummability, ..., WeilUnboundedOperator
 │   └── DirectSpectrum/             #  20 modules: Levels, ..., CompactTheorem, Sign..SignedTheorem
 ├── Audit/                          # Tier 1b route-separation audits & legacy controls (5 modules)
-├── ModularEndpoint/                # Construction III formalization (10 modules, Mathlib only)
-├── PrimeHamiltonian/               # Construction II formalization (13 modules, Mathlib + HilbertPolya bridge)
+├── ModularEndpoint/                # Construction III formalization (11 modules, Mathlib only)
+├── PrimeHamiltonian/               # Construction II formalization (14 modules, Mathlib + HilbertPolya bridge)
 ├── Applied/                        # Tier 2 applied RH closure (7 modules; requires upstream RH @ c592e91e)
 │   ├── RHBridge.lean
 │   ├── PrimeEstimateFromRH.lean
@@ -115,7 +117,7 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 ├── scripts/
 │   └── verify_export.py            # Zero-dependency offline layout, closure, hygiene & receipt auditor
 ├── paper_lean_map.json             # Machine-readable paper-to-Lean coverage map for all 3 papers
-├── verification/                   # Full 88-module v3.0.0 + v2.0.0 + historical v1.0.0 receipts & kernel configs
+├── verification/                   # Full 90-module v3.1.0 + v3.0.0 + v2.0.0 + historical v1.0.0 receipts & kernel configs
 ├── VERIFICATION.md                 # Exact build options, Tier 2 reproduction, and replay diagnostics
 ├── CITATION.cff
 └── LICENSE                         # Apache-2.0
@@ -127,7 +129,7 @@ Lean `4.36.0` formalization and verification archive accompanying the three intr
 
 ### Mode A — Conditional & Extension Build (Mathlib Only, Standard Machine / CI)
 
-Compiles all **81** Tier 1 Mathlib-only modules (`Challenge` + `HilbertPolya` + `Audit` + `ModularEndpoint` + `PrimeHamiltonian`), running `#hp_check_compact_routes`, `#hp_check_signed_routes`, `#hp_natural`, and `#print axioms`:
+Compiles all **83** Tier 1 Mathlib-only modules (`Challenge` + `HilbertPolya` + `Audit` + `ModularEndpoint` + `PrimeHamiltonian`), running `#hp_check_compact_routes`, `#hp_check_signed_routes`, `#hp_natural`, and `#print axioms`:
 
 ```bash
 lake exe cache get
@@ -154,7 +156,7 @@ The seven modules under `Applied/` import 26 upstream modules from `leanprover-c
 
 ## Attribution & AI-Assisted Development Disclosure
 
-Authored and directed by **Minh-Tue Vo** (`minhtuev@alum.mit.edu`), developed with assistance from large language model coding and theorem-proving agents (Claude, Codex, and Gemini) used for Lean proof drafting, static auditing, and verification packaging under human review. All 87 proof and audit modules (outside the untouched open specification statement at `Challenge.lean:77`) compile cleanly under Lean `4.36.0` with zero `sorry`s and standard axioms `[propext, Classical.choice, Quot.sound]` only, within the explicit trust boundaries documented above and in [`VERIFICATION.md`](VERIFICATION.md).
+Authored and directed by **Minh-Tue Vo** (`minhtuev@alum.mit.edu`), developed with assistance from large language model coding and theorem-proving agents (Claude, Codex, and Gemini) used for Lean proof drafting, static auditing, and verification packaging under human review. All 89 proof and audit modules (outside the untouched open specification statement at `Challenge.lean:77`) compile cleanly under Lean `4.36.0` with zero `sorry`s and standard axioms `[propext, Classical.choice, Quot.sound]` only, within the explicit trust boundaries documented above and in [`VERIFICATION.md`](VERIFICATION.md).
 
 ## License
 

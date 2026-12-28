@@ -3,6 +3,7 @@ import HilbertPolya.DirectSpectrum.Levels
 import ModularEndpoint.SpectralEndpoint
 import ModularEndpoint.BlockDecoupling
 import ModularEndpoint.ModelSpaceBridge
+import ModularEndpoint.ZetaScatteringInner
 
 /-!
 # `Applied.ModularEndpointApplied` (Applied RH Closure for Construction III)
@@ -20,6 +21,10 @@ Unconditional applied closure of `ModularEndpoint` against `Applied.RHBridge`
    - **Real scattering eigenvalues:** `∀ k, (ModularEndpoint.ModelSpaceBridge.scatteringEig (ρ k)).im = 0`.
 3. Specializes `ModularEndpoint.ModelSpaceBridge.abstract_modular_endpoint_theorem` unconditionally
    to any `AbstractModularModel` whose zeros are nontrivial zeros of `riemannZeta`.
+4. Proves unconditional critical-line location of all critical-strip zeros of the concrete
+   scattering function `ModularEndpoint.ZetaScatteringInner.modularTheta`
+   (`modularTheta_zeros_on_critical_line_unconditional`) and specializes
+   `coupled_modular_endpoint_theorem` directly on `K` (`coupled_modular_endpoint_unconditional`).
 -/
 
 set_option autoImplicit false
@@ -110,9 +115,55 @@ theorem abstract_modular_model_unconditional
     hmain.2.2.2 hC0,
     fun u hu => (hmain.2.2.1 u hu).1⟩
 
+/--
+**Unconditional Critical-Line Location of `modularTheta` Zeros (`ModularEndpoint`, §§2–3):**
+Every zero `q` of the concrete scattering function `modularTheta q = ξ(q) / ξ(1 + q)` in
+the critical strip `0 < q.re < 1` lies on the critical line `q.re = 1 / 2` (via `c592e91e`).
+-/
+theorem modularTheta_zeros_on_critical_line_unconditional {q : ℂ}
+    (hlo : 0 < q.re) (hhi : q.re < 1)
+    (hΘ : ModularEndpoint.ZetaScatteringInner.modularTheta q = 0) :
+    q.re = 1 / 2 := by
+  have hζ : riemannZeta q = 0 :=
+    (ModularEndpoint.ZetaScatteringInner.modularTheta_eq_zero_iff_riemannZeta_eq_zero hlo hhi).mp hΘ
+  exact re_eq_half_of_nontrivial_zero hζ hlo hhi
+
+/--
+**Unconditional Coupled Single-Space Modular Endpoint Closure directly on `K` (`ModularEndpoint`, Thm. 1.1 & Cor. 1.2):**
+For any `CoupledModularEndpointModel K ι` whose critical-strip zeros are zeros of the concrete
+scattering function `modularTheta`, unconditionally on `K` (via `c592e91e`):
+1. `M.defectOpOnK = 0` identically on `K`;
+2. Every scattering eigenvalue `scatteringEig (M.zeros k)` is real (`Im = 0`);
+3. `e^{u/2} • M.endpointOnK u hu` is an exact isometry on `K` for all `u ≥ 0`;
+4. The essential-norm wall `e^{-u} ≤ ‖M.initialOnK u hu - (M.endpointOnK u + F)‖` holds directly
+   on `K` for every `u > 0` and every `F` in the closure of finite-rank operators on `K`.
+-/
+theorem coupled_modular_endpoint_unconditional
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (M : ModularEndpoint.ZetaScatteringInner.CoupledModularEndpointModel K ι)
+    (hΘ : ∀ k : ι, ModularEndpoint.ZetaScatteringInner.modularTheta (M.zeros k) = 0 ∧
+      0 < (M.zeros k).re ∧ (M.zeros k).re < 1) :
+    M.defectOpOnK = 0 ∧
+      (∀ k : ι, (ModularEndpoint.ModelSpaceBridge.scatteringEig (M.zeros k)).im = 0) ∧
+      (∀ (u : ℝ) (hu : 0 ≤ u) (x : K),
+        ‖(Real.exp (u / 2) : ℂ) • M.endpointOnK u hu x‖ = ‖x‖) ∧
+      (∀ (u : ℝ) (hu : 0 < u),
+        ∀ F ∈ closure {F : K →L[ℂ] K | ModularEndpoint.EssentialWall.IsFiniteRankCLM F},
+          Real.exp (-u) ≤ ‖M.initialOnK u hu - (M.endpointOnK u hu.le + F)‖) := by
+  have hcrit : ∀ k : ι, (M.zeros k).re = 1 / 2 :=
+    fun k => modularTheta_zeros_on_critical_line_unconditional (hΘ k).2.1 (hΘ k).2.2 (hΘ k).1
+  have hmain := ModularEndpoint.ZetaScatteringInner.coupled_modular_endpoint_theorem M
+  have hC0 : M.defectOpOnK = 0 := hmain.2.1.2.2.mpr hcrit
+  refine ⟨hC0,
+    fun k => (ModularEndpoint.ModelSpaceBridge.scatteringEig_im_eq_zero_iff (M.zeros k)).mpr (hcrit k),
+    hmain.2.2.2 hC0,
+    fun u hu => (hmain.2.2.1 u hu).1⟩
+
 #print axioms riemannHypothesis_unconditional
 #print axioms re_eq_half_of_nontrivial_zero
 #print axioms modular_endpoint_selfAdjoint_unconditional
 #print axioms abstract_modular_model_unconditional
+#print axioms modularTheta_zeros_on_critical_line_unconditional
+#print axioms coupled_modular_endpoint_unconditional
 
 end ModularEndpoint.Applied

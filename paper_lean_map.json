@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "https://github.com/minhtuev/hilbert-polya-lean",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "upstream_rh_rev": "c592e91eb8f41bfd149227c09460fae0c17bf3c5",
@@ -282,6 +282,35 @@
     },
     {
       "paper": "PrimeHamiltonian",
+      "item": "Theorem 1.1 & Sections 4-5: Concrete RvM reference diagonal, fail-safe diagonal seed & compact tail difference, assembled banded stage limit with all-power four-site confinement, and concrete doubled chiral operators K, R = H^(-1), H, Gamma",
+      "status": "partial-kernel",
+      "lean_modules": [
+        "PrimeHamiltonian.ConcreteBandedOperator"
+      ],
+      "lean_declarations": [
+        "rvmDiagSeq",
+        "rvmDiagSeq_strictMono",
+        "failSafeSeed",
+        "failSafeSeed_strict_contraction",
+        "failSafeDiffOp",
+        "failSafeDiffOp_compact",
+        "BandedStageSequence",
+        "failSafeStageSequence",
+        "assembledSeed",
+        "assembledSeed_properties",
+        "chiralGamma",
+        "bandedK",
+        "bandedBoundedInv",
+        "bandedHamiltonian",
+        "chiralGamma_anticomm_bandedBoundedInv",
+        "bandedBoundedInv_isSelfAdjoint",
+        "bandedK_mul_one_add_quarter_R_sq",
+        "assembledSeed_resolvent_factorization"
+      ],
+      "scope_note": "Constructs the concrete RvM diagonal sequence, fail-safe diagonal seed and compact tail difference on l^2(N, C), non-vacuity witness failSafeStageSequence, norm-limit all-power polynomial four-site confinement (Prop. 5.1), and the concrete doubled chiral operators (K, R = H^(-1), H = R^(-1), Gamma) on l^2(N, C) oplus l^2(N, C) with exact anticommutation Gamma R + R Gamma = 0 and cleared-denominator factorization K(I + 1/4 R^2) = R^2 specialized directly to assembledSeed S. Concrete Tarski quantifier elimination (Lemma 4.2), analytic Harnack-Green bounds (Sections 2-3), Borel/time-evolution confinement e^(-i t H) (Prop. 5.2), unbounded domain/self-adjointness of bandedHamiltonian and ker(assembledSeed S) = {0}, and Schatten-1 trace-norm convergence remain paper-only."
+    },
+    {
+      "paper": "PrimeHamiltonian",
       "item": "Applied RH closure supporting Construction II",
       "status": "applied",
       "lean_modules": [
@@ -292,9 +321,10 @@
         "riemannHypothesis_unconditional",
         "weilExplicitFormula_unconditional",
         "weilPositivity_unconditional",
-        "primeHamiltonian_applied_bundle"
+        "primeHamiltonian_applied_bundle",
+        "primeHamiltonian_concrete_stage_applied"
       ],
-      "scope_note": "Unconditional (P), RH, and zeta-zero C_c^2 Weil explicit formula / nonnegativity via Applied.RHBridge (c592e91e), bundled with RvM diagonal existence and stagewise budget."
+      "scope_note": "Unconditional (P), RH, and zeta-zero C_c^2 Weil explicit formula / nonnegativity via Applied.RHBridge (c592e91e), bundled with RvM diagonal existence, stagewise budget, concrete assembled stage confinement, chiral anticommutation, and fail-safe tail compactness."
     },
     {
       "paper": "ModularEndpoint",
@@ -380,7 +410,31 @@
     },
     {
       "paper": "ModularEndpoint",
-      "item": "Applied Corollary 1.2 & Proposition 7.1: Unconditional C = 0 and critical-line isometry via cited RH theorem",
+      "item": "Sections 2-3, Theorem 1.1, Corollary 1.2 & Proposition 1.3: Concrete zeta scattering function Theta(q) = xi(q)/xi(1+q) and coupled single-space modular endpoint model on K",
+      "status": "partial-kernel",
+      "lean_modules": [
+        "ModularEndpoint.ZetaScatteringInner"
+      ],
+      "lean_declarations": [
+        "modularXi",
+        "modularXi_one_sub",
+        "modularXi_conj",
+        "modularXi_ne_zero_of_one_le_re",
+        "modularTheta",
+        "modularTheta_eq_blaschke_mul_completedRatio",
+        "differentiableAt_modularTheta_of_re_nonneg",
+        "norm_modularTheta_on_imag_axis",
+        "modularTheta_eq_zero_iff_riemannZeta_eq_zero",
+        "modularTheta_strip_zero_iff",
+        "CoupledModularEndpointModel",
+        "coupled_modular_endpoint_theorem",
+        "nonempty_coupledModularEndpointModel"
+      ],
+      "scope_note": "Constructs Theta(q) = xi(q)/xi(1+q) (eq. (2.4)) directly from Mathlib's completedRiemannZeta_0, proves entireness/functional equation/conjugation of modularXi, pole-cancellation Blaschke ratio (eq. (2.1)), holomorphy on Re q >= 0, exact unimodularity |Theta(i y)| = 1 on Re q = 0 (Lemma 2.1), and exact critical-strip zero equivalence Theta(q) = 0 <-> riemannZeta(q) = 0; also couples the dyadic resolvent path and normal endpoint (C_K, T_K(u), e^(-u) wall) directly on a single Hilbert space K via postulated limiting diagonalization eigUnitary (with non-vacuity witness nonempty_coupledModularEndpointModel and proved commutation C_K * R_inf z = R_inf z * C_K; initialOnK represents the adjoint compression Z_K(u)^* and is not coupled by an axiom to dyadicRes 0). Interior contraction |Theta(q)| <= 1 on Re q > 0, real-ray decay, and absence of a singular inner factor (Prop. 2.2) remain paper-only."
+    },
+    {
+      "paper": "ModularEndpoint",
+      "item": "Applied Corollary 1.2 & Proposition 7.1: Unconditional C = 0, modularTheta critical-line zeros, and coupled single-space closure via cited RH theorem",
       "status": "applied",
       "lean_modules": [
         "Applied.ModularEndpointApplied"
@@ -388,9 +442,11 @@
       "lean_declarations": [
         "riemannHypothesis_unconditional",
         "modular_endpoint_selfAdjoint_unconditional",
-        "abstract_modular_model_unconditional"
+        "abstract_modular_model_unconditional",
+        "modularTheta_zeros_on_critical_line_unconditional",
+        "coupled_modular_endpoint_unconditional"
       ],
-      "scope_note": "Unconditional vanishing of defectOp, real scattering eigenvalues, critical-line isometry, and empty upper half-strip via Applied.RHBridge (c592e91e)."
+      "scope_note": "Unconditional critical-line location of modularTheta zeros, vanishing of defectOp / defectOpOnK, real scattering eigenvalues, critical-line isometry, essential-norm wall on K, and empty upper half-strip via Applied.RHBridge (c592e91e)."
     },
     {
       "paper": "ModularEndpoint",
@@ -398,7 +454,7 @@
       "status": "paper-only",
       "lean_modules": [],
       "lean_declarations": [],
-      "scope_note": "Concrete automorphic scattering and Hardy-space realization on PSL_2(Z)\\H remain paper-only in ModularEndpoint.pdf."
+      "scope_note": "While the scattering function Theta(q) = xi(q)/xi(1+q) itself is formalized in ModularEndpoint.ZetaScatteringInner, the concrete automorphic Eisenstein series, unfolding isometry W, Uetake equivalence, Hardy model spaces K_Theta(I), and reproducing-kernel null sequence on PSL_2(Z)\\H remain paper-only in ModularEndpoint.pdf."
     }
   ]
 }

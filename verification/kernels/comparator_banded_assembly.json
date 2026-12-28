@@ -1,7 +1,13 @@
 {
-  "challenge_module": "PrimeHamiltonian.BandedAssembly",
-  "solution_module": "PrimeHamiltonian.BandedAssembly",
+  "challenge_module": "PrimeHamiltonian.ConcreteBandedOperator",
+  "solution_module": "PrimeHamiltonian.ConcreteBandedOperator",
   "theorem_names": [
+    "PrimeHamiltonian.ConcreteBandedOperator.rvmDiagSeq_strictMono",
+    "PrimeHamiltonian.ConcreteBandedOperator.failSafeDiffOp_compact",
+    "PrimeHamiltonian.ConcreteBandedOperator.assembledSeed_properties",
+    "PrimeHamiltonian.ConcreteBandedOperator.chiralGamma_anticomm_bandedBoundedInv",
+    "PrimeHamiltonian.ConcreteBandedOperator.bandedK_mul_one_add_quarter_R_sq",
+    "PrimeHamiltonian.ConcreteBandedOperator.assembledSeed_resolvent_factorization",
     "PrimeHamiltonian.BandedAssembly.existsUnique_rvmDiag",
     "PrimeHamiltonian.BandedAssembly.rvmDiag_ge_two_pi_div_log",
     "PrimeHamiltonian.BandedAssembly.bandwidth_four_tail_opNorm_le",

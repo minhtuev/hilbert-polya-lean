@@ -5,6 +5,7 @@ import PrimeHamiltonian.WaveTraceBridge
 import PrimeHamiltonian.WaveTraceConverse
 import PrimeHamiltonian.BandedAssembly
 import PrimeHamiltonian.SpectralEquivalences
+import PrimeHamiltonian.ConcreteBandedOperator
 
 /-!
 # `Applied.PrimeHamiltonianApplied` (Applied RH Closure for Construction II)
@@ -19,10 +20,15 @@ Weil positivity layers supporting `PrimeHamiltonian` against `Applied.RHBridge`
    and nonnegative Weil positivity (`0 ≤ (weilFormZetaFull f).re`). (The operator wave-trace
    identity of `PrimeHamiltonian` Theorem 6.3 and strict logarithmic-domain positivity of Prop. 6.4
    are established by conventional proof in the companion paper.)
+4. `primeHamiltonian_concrete_stage_applied`: concrete assembled-seed, chiral anticommutation,
+   cleared-denominator resolvent factorization `K (I + 1/4 R²) = R²`, and fail-safe tail
+   compactness closure (`PrimeHamiltonian.ConcreteBandedOperator`) combined with `(P)` and RH.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
+
+open scoped InnerProductSpace
 
 namespace PrimeHamiltonian.Applied
 
@@ -70,10 +76,55 @@ theorem primeHamiltonian_applied_bundle :
    fun n => PrimeHamiltonian.SpectralEquivalences.stageV_hasSum_stageTau n,
    fun _ hf => ⟨weilExplicitFormula_unconditional hf, weilPositivity_unconditional hf⟩⟩
 
+/--
+**Concrete Banded Stage & Fail-Safe Applied Closure (`PrimeHamiltonian`, Thm. 1.1 & §§4–5):**
+For any `BandedStageSequence S`, unconditionally combines:
+1. Self-adjointness, positivity, strict contraction (`‖X‖ < 1`), and all-power polynomial
+   four-site confinement of `assembledSeed S`;
+2. Self-adjointness, exact chiral anticommutation `Γ R + R Γ = 0`, and exact cleared-denominator
+   resolvent factorization `K (I + 1/4 R²) = R²` of `bandedBoundedInv (assembledSeed S)` and
+   `bandedK (assembledSeed S)`;
+3. Compactness of any rational fail-safe tail difference `failSafeDiffOp s hdiff`;
+4. Unconditional `(P)` and `RiemannHypothesis` (via `c592e91e`).
+-/
+theorem primeHamiltonian_concrete_stage_applied
+    (S : PrimeHamiltonian.ConcreteBandedOperator.BandedStageSequence) :
+    let X := PrimeHamiltonian.ConcreteBandedOperator.assembledSeed S
+    let R := PrimeHamiltonian.ConcreteBandedOperator.bandedBoundedInv X
+    IsSelfAdjoint X ∧
+      (∀ u : PrimeHamiltonian.LimitOperator.HalfLine, 0 ≤ (⟪u, X u⟫_ℂ).re) ∧
+      ‖X‖ < 1 ∧
+      (∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
+        ⟪PrimeHamiltonian.LimitOperator.stdBasis i,
+          (X ^ k) (PrimeHamiltonian.LimitOperator.stdBasis j)⟫_ℂ = 0) ∧
+      IsSelfAdjoint R ∧
+      PrimeHamiltonian.ConcreteBandedOperator.chiralGamma * R +
+        R * PrimeHamiltonian.ConcreteBandedOperator.chiralGamma = 0 ∧
+      PrimeHamiltonian.ConcreteBandedOperator.bandedK X *
+        (1 + (1 / 4 : ℂ) • (R * R)) = R * R ∧
+      (∀ (s : ℕ → ℝ) (hdiff : ∀ j : ℕ,
+          |s j - PrimeHamiltonian.ConcreteBandedOperator.rvmDiagSeq j| ≤ 1 / ((j : ℝ) + 1)),
+        PrimeHamiltonian.ConcreteBandedOperator.failSafeDiffOp s hdiff ∈
+          closure {F : PrimeHamiltonian.LimitOperator.HalfLine →L[ℂ]
+              PrimeHamiltonian.LimitOperator.HalfLine |
+            ModularEndpoint.EssentialWall.IsFiniteRankCLM F}) ∧
+      HilbertPolya.PrimeRampWindow ∧
+      RiemannHypothesis := by
+  intro X R
+  have hprop := PrimeHamiltonian.ConcreteBandedOperator.assembledSeed_properties S
+  exact ⟨hprop.1, hprop.2.1, hprop.2.2.1, hprop.2.2.2,
+    PrimeHamiltonian.ConcreteBandedOperator.bandedBoundedInv_isSelfAdjoint X,
+    PrimeHamiltonian.ConcreteBandedOperator.chiralGamma_anticomm_bandedBoundedInv X,
+    PrimeHamiltonian.ConcreteBandedOperator.assembledSeed_resolvent_factorization S,
+    fun s hdiff => PrimeHamiltonian.ConcreteBandedOperator.failSafeDiffOp_compact s hdiff,
+    primeRampWindow_unconditional,
+    riemannHypothesis_unconditional⟩
+
 #print axioms primeRampWindow_unconditional
 #print axioms riemannHypothesis_unconditional
 #print axioms weilExplicitFormula_unconditional
 #print axioms weilPositivity_unconditional
 #print axioms primeHamiltonian_applied_bundle
+#print axioms primeHamiltonian_concrete_stage_applied
 
 end PrimeHamiltonian.Applied

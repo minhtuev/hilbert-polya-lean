@@ -19,7 +19,7 @@ jobs:
         run: python3 -B scripts/verify_export.py
 
   lean-conditional-build:
-    name: Lean 4.36.0 Conditional Build (81 Mathlib-only modules)
+    name: Lean 4.36.0 Conditional Build (83 Mathlib-only modules)
     runs-on: ubuntu-latest
     needs: offline-audit
     steps:
@@ -87,6 +87,9 @@ jobs:
               r"'ModularEndpoint\.DyadicPathAssembly\.dyadic_resolvent_limit_and_identity' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'ModularEndpoint\.DyadicPathAssembly\.dyadicGlue_continuousWithinAt_one' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'ModularEndpoint\.ModelSpaceBridge\.abstract_modular_endpoint_theorem' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.ZetaScatteringInner\.norm_modularTheta_on_imag_axis' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.ZetaScatteringInner\.modularTheta_eq_zero_iff_riemannZeta_eq_zero' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.ZetaScatteringInner\.coupled_modular_endpoint_theorem' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'PrimeHamiltonian\.RotationStencil\.cutLeakageSq_eq_quarter' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
               r"'PrimeHamiltonian\.PowersStormer\.powers_stormer_eigenbasis' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
               r"'PrimeHamiltonian\.NewtonPeeling\.peelCoeff_newton_shift' depends on axioms: \[propext, Classical\.choice, Quot\.sound\]",
@@ -104,6 +107,10 @@ jobs:
               r"'PrimeHamiltonian\.SpectralEquivalences\.stageV_hasSum_stageTau' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'PrimeHamiltonian\.SpectralEquivalences\.evalMom_bernsteinPoly_nonneg' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'PrimeHamiltonian\.SpectralEquivalences\.finite_trace_quartet_obstruction' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.ConcreteBandedOperator\.failSafeDiffOp_compact' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.ConcreteBandedOperator\.assembledSeed_properties' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.ConcreteBandedOperator\.chiralGamma_anticomm_bandedBoundedInv' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.ConcreteBandedOperator\.bandedK_mul_one_add_quarter_R_sq' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
           ]
           missing = [p for p in patterns if not re.search(p, log)]
           if missing:

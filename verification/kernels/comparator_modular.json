@@ -1,7 +1,13 @@
 {
-  "challenge_module": "ModularEndpoint.ModelSpaceBridge",
-  "solution_module": "ModularEndpoint.ModelSpaceBridge",
+  "challenge_module": "ModularEndpoint.ZetaScatteringInner",
+  "solution_module": "ModularEndpoint.ZetaScatteringInner",
   "theorem_names": [
+    "ModularEndpoint.ZetaScatteringInner.modularTheta_eq_blaschke_mul_completedRatio",
+    "ModularEndpoint.ZetaScatteringInner.differentiableAt_modularTheta_of_re_nonneg",
+    "ModularEndpoint.ZetaScatteringInner.norm_modularTheta_on_imag_axis",
+    "ModularEndpoint.ZetaScatteringInner.modularTheta_eq_zero_iff_riemannZeta_eq_zero",
+    "ModularEndpoint.ZetaScatteringInner.coupled_modular_endpoint_theorem",
+    "ModularEndpoint.ZetaScatteringInner.nonempty_coupledModularEndpointModel",
     "ModularEndpoint.ModelSpaceBridge.abstract_modular_endpoint_theorem",
     "ModularEndpoint.ModelSpaceBridge.damped_semigroup_eig_eq",
     "ModularEndpoint.DyadicPathAssembly.dyadic_resolvent_limit_and_identity",

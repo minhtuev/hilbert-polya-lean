@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this Lean 4 formalization or verification archive, please cite it as below."
 title: "hilbert-polya-lean: Lean 4 Formalization of Intrinsic Hilbert-Polya Operators"
 type: software
-version: 3.0.0
-doi: "10.5281/zenodo.25677019"
-date-released: "2026-12-26"
+version: 3.1.0
+doi: "10.5281/zenodo.25677018"
+date-released: "2026-12-27"
 license: Apache-2.0
 repository-code: "https://github.com/minhtuev/hilbert-polya-lean"
 authors:
@@ -15,11 +15,11 @@ abstract: >-
   Lean 4.36.0 formalization and verification archive accompanying three
   intrinsic Hilbert-Polya operator constructions: the Prime Jacobi operators
   (HilbertPolya, Audit, Challenge; Hexagon 2612.07052v1), the Banded
-  Prime-Form Hamiltonian (PrimeHamiltonian, 13 modules; Hexagon 2612.07477v1),
-  and the Modular Scattering Normal Endpoint (ModularEndpoint, 10 modules;
+  Prime-Form Hamiltonian (PrimeHamiltonian, 14 modules; Hexagon 2612.07477v1),
+  and the Modular Scattering Normal Endpoint (ModularEndpoint, 11 modules;
   Hexagon 2612.07064v1), together with 7 Applied RH closure modules verified
   against compiled imports of the November 2026 community Riemann hypothesis
-  formalization (88 modules total).
+  formalization (90 modules total).
 keywords:
   - Lean 4
   - formal verification

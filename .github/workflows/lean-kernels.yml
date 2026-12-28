@@ -50,7 +50,7 @@ jobs:
       - name: Fetch Mathlib cache
         run: lake exe cache get
 
-      - name: Build all 81 Tier 1 modules
+      - name: Build all 83 Tier 1 modules
         run: |
           set -o pipefail
           lake build 2>&1 | tee ci-kernel-receipts/build.log
