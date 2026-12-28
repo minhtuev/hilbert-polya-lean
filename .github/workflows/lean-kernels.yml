@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   independent-kernels:
-    name: Six-Kernel Paranoid Check (Tier 1 Proof Closures)
+    name: Comparator checks on 41 selected Tier 1 roots
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
@@ -44,7 +44,10 @@ jobs:
 
       - name: Record tool versions
         run: |
+          lean --version | grep -Eq '^Lean \(version 4\.36\.0, [^,]+, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release\)$'
           mkdir -p ci-kernel-receipts
+          git rev-parse HEAD > ci-kernel-receipts/source-commit.txt
+          sha256sum verification/kernels/comparator_*.json > ci-kernel-receipts/configs.sha256
           { echo "lean-toolchain: $(cat lean-toolchain)"; lean --version; lake --version; uname -a; } | tee ci-kernel-receipts/versions.txt
 
       - name: Fetch Mathlib cache
@@ -55,7 +58,7 @@ jobs:
           set -o pipefail
           lake build 2>&1 | tee ci-kernel-receipts/build.log
 
-      - name: Run 6-kernel comparator on ModularEndpoint, PrimeHamiltonian, and PrimeJacobi closures
+      - name: Run four comparators with two Lean modes and four other checkers
         run: |
           set -o pipefail
           for name in modular banded_assembly banded_equiv jacobi; do
@@ -63,7 +66,7 @@ jobs:
             lake comparator --config "verification/kernels/comparator_${name}.json" --paranoid --json 2>&1 | tee "ci-kernel-receipts/comparator_${name}.log"
           done
 
-      - name: Assert all six independent kernels accept every closure
+      - name: Check for six acceptance messages per configuration
         run: |
           python3 -B - <<'PY'
           import json
@@ -86,7 +89,7 @@ jobs:
           print(json.dumps(summary, indent=2))
           if failures:
               raise SystemExit("Independent kernel verification failed:\n" + "\n".join(failures))
-          print("All 6 independent kernels accepted all 4 Tier 1 proof closures cleanly.")
+          print("All six acceptance messages were present for all four Tier 1 configurations.")
           PY
 
       - name: Full-environment check (optional manual sweep; Challenge.lean:77 retains open spec sorry)

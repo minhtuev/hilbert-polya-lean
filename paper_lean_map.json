@@ -42,24 +42,24 @@
         "HilbertPolya.PrimeJacobi.Hamiltonian"
       ],
       "lean_declarations": [
-        "primeJacobiG",
-        "primeJacobiF",
-        "primeJacobiMoment",
-        "cfPivot",
-        "cappedB",
-        "primeJacobiL0",
-        "primeJacobiJ",
-        "primeJacobiSeedOp",
-        "primeJacobiB",
-        "gradeSpace",
-        "gradedX",
-        "gradedK0",
-        "primeJacobiCompact",
-        "gradedY",
-        "primeJacobiBoundedInv",
-        "primeJacobiHamiltonian"
+        "HilbertPolya.PrimeJacobi.primeJacobiG",
+        "HilbertPolya.PrimeJacobi.primeJacobiF",
+        "HilbertPolya.PrimeJacobi.primeJacobiMoment",
+        "HilbertPolya.PrimeJacobi.cfPivot",
+        "HilbertPolya.PrimeJacobi.cappedB",
+        "HilbertPolya.PrimeJacobi.primeJacobiL0",
+        "HilbertPolya.PrimeJacobi.primeJacobiJ",
+        "HilbertPolya.PrimeJacobi.primeJacobiSeedOp",
+        "HilbertPolya.PrimeJacobi.primeJacobiB",
+        "HilbertPolya.PrimeJacobi.gradeSpace",
+        "HilbertPolya.PrimeJacobi.gradedX",
+        "HilbertPolya.PrimeJacobi.gradedK0",
+        "HilbertPolya.PrimeJacobi.primeJacobiCompact",
+        "HilbertPolya.PrimeJacobi.gradedY",
+        "HilbertPolya.PrimeJacobi.primeJacobiBoundedInv",
+        "HilbertPolya.PrimeJacobi.primeJacobiHamiltonian"
       ],
-      "scope_note": "Both primeJacobiCompact and primeJacobiHamiltonian pass the #hp_natural transitive linter confirming zero dependence on riemannZeta, zero sets, or nonstandard axioms. Unconditional commutatorAvg uses a classical else-0 fallback."
+      "scope_note": "The operator definitions do not take a list of zeros as input. The transitive name scan on the two definitions reports no listed forbidden fragments or nonstandard axioms. This is a syntactic test. The unconditional commutatorAvg definition includes a fallback to zero."
     },
     {
       "paper": "PrimeJacobi",
@@ -73,12 +73,14 @@
         "HilbertPolya.DirectSpectrum.SignedTheorem"
       ],
       "lean_declarations": [
-        "compact_properties",
-        "prime_pair",
-        "raw_spectrum",
-        "resolvent_pair"
+        "HilbertPolya.DirectSpectrum.Raw.compact_properties",
+        "HilbertPolya.DirectSpectrum.Raw.inverse_properties",
+        "HilbertPolya.DirectSpectrum.Raw.inverse_identities",
+        "HilbertPolya.DirectSpectrum.Raw.prime_pair",
+        "HilbertPolya.DirectSpectrum.Raw.raw_spectrum",
+        "HilbertPolya.DirectSpectrum.Direct.resolvent_pair"
       ],
-      "scope_note": "Proves compactness, self-adjointness, trivial kernel, ||X|| < 1, compact shifted resolvents, and K = (H^2 + 1/4 I)^(-1) unconditionally for arbitrary real sequences. Paper-only supplements: trace-class bounds (Tr J <= c, Tr X <= 2c, Tr K <= 4c/(1 - 3c/4)), primeJacobiCompact.IsPositive, and SeparableSpace."
+      "scope_note": "The raw sequence results include compactness, self-adjointness and injectivity of K, self-adjointness of H, compact shifted resolvents and both inverse identities. The prime pair specializes these results. Trace-class estimates, positivity of K, separability, unconditional pinching uniqueness and reduction by all grades are proved on paper."
     },
     {
       "paper": "PrimeJacobi",
@@ -90,11 +92,11 @@
         "HilbertPolya.DirectSpectrum.Levels"
       ],
       "lean_declarations": [
-        "primeRampG",
-        "PrimeSumEstimate",
-        "rh_of_estimate"
+        "HilbertPolya.primeRampG",
+        "HilbertPolya.PrimeEstimate.PrimeSumEstimate",
+        "HilbertPolya.DirectSpectrum.rh_of_estimate"
       ],
-      "scope_note": "Proves necessity (P) => RH unconditionally in Lean via locally uniform holomorphic approximants and Cauchy's argument principle. Sufficiency RH => (P) is proved in the paper only; Applied.RHBridge extracts (P) from an intermediate upstream theorem."
+      "scope_note": "The formal implication is from the window estimate to RH by holomorphic approximation and the argument principle. Replacing epsilon by epsilon/9 relates the paper exponent to the Lean exponent. The reverse implication is on paper. Applied.PrimeEstimateFromRH projects the window from the upstream development."
     },
     {
       "paper": "PrimeJacobi",
@@ -107,16 +109,16 @@
         "Audit.SignedAudit"
       ],
       "lean_declarations": [
-        "compact_statement",
-        "witnessed",
-        "both_forms",
-        "same_signature"
+        "HilbertPolya.DirectSpectrum.Direct.compact_statement",
+        "HilbertPolya.DirectSpectrum.Direct.witnessed",
+        "HilbertPolya.DirectSpectrum.Direct.both_forms",
+        "HilbertPolya.DirectSpectrum.same_signature"
       ],
-      "scope_note": "Direct-coordinate conditional spectral identification under PrimeSumEstimate matching IsHilbertPolyaCompact and IsHilbertPolyaUnboundedStrip, verified CD = 0 against active legacy Weil-CD controls."
+      "scope_note": "Under PrimeSumEstimate, the compact spectrum and the signed eigenvalues with multiplicities are identified directly. IsHilbertPolyaUnboundedStrip guards the multiplicity clause at nontrivial zeros. CD = 0 is the recorded result at named roots, with legacy controls giving positive counts."
     },
     {
       "paper": "PrimeJacobi",
-      "item": "Corollary 1.2: Unconditional compact and signed realization via cited RH theorem",
+      "item": "Corollary 1.2. Compact target and strip-guarded signed result using compiled imports",
       "status": "applied",
       "lean_modules": [
         "Applied.RHBridge",
@@ -126,11 +128,11 @@
         "Applied.Solution"
       ],
       "lean_declarations": [
-        "projected_estimate",
-        "exists_hilbertPolyaCompact",
-        "both_from_projected"
+        "HilbertPolya.PrimeEstimate.projected_estimate",
+        "Solution.exists_hilbertPolyaCompact",
+        "HilbertPolya.DirectSpectrum.Direct.both_from_projected"
       ],
-      "scope_note": "Closes Challenge.lean:77 (exact type via type_of%) and IsHilbertPolyaUnboundedStrip with CD = 0 against SHA-256-pinned precompiled .olean imports of leanprover-community/riemann-hypothesis @ c592e91e. Independent empty-kernel replay of the 1.49M-declaration upstream archive remains incomplete."
+      "scope_note": "Solution.exists_hilbertPolyaCompact proves the exact frozen compact target in a separate declaration. Challenge.lean retains its placeholder. The signed result uses the strip-guarded predicate. The applied proofs use compiled upstream imports. Full independent replay of the applied import closure is incomplete."
     },
     {
       "paper": "PrimeJacobi",
@@ -138,7 +140,7 @@
       "status": "paper-only",
       "lean_modules": [],
       "lean_declarations": [],
-      "scope_note": "Established by conventional proof in PrimeJacobi.pdf."
+      "scope_note": "These results are proved on paper. This row cites no Lean declaration."
     },
     {
       "paper": "PrimeHamiltonian",
@@ -148,9 +150,9 @@
         "PrimeHamiltonian.NewtonPeeling"
       ],
       "lean_declarations": [
-        "peelCoeff_newton_shift",
-        "translateCoeff_comp",
-        "translateCoeff_neg_comp"
+        "PrimeHamiltonian.NewtonPeeling.peelCoeff_newton_shift",
+        "PrimeHamiltonian.NewtonPeeling.translateCoeff_comp",
+        "PrimeHamiltonian.NewtonPeeling.translateCoeff_neg_comp"
       ],
       "scope_note": "Formalizes the exact algebraic (1 - q w) peeling shift and binomial translation inversion. Analytic entireness and zero residual mass (Proposition 3.3) remain paper-only."
     },
@@ -162,9 +164,9 @@
         "PrimeHamiltonian.SpectralEquivalences"
       ],
       "lean_declarations": [
-        "hausdorffDiff",
-        "evalMom_hausdorff_poly",
-        "evalMom_bernsteinPoly_nonneg"
+        "PrimeHamiltonian.SpectralEquivalences.hausdorffDiff",
+        "PrimeHamiltonian.SpectralEquivalences.evalMom_hausdorff_poly",
+        "PrimeHamiltonian.SpectralEquivalences.evalMom_bernsteinPoly_nonneg"
       ],
       "scope_note": "Formalizes evalMom m (X^k (1 - X)^nu) = hausdorffDiff m k nu and nonnegativity on Bernstein polynomials B_n f for f >= 0 on [0, 1]. Monomial-limit passage to all nonnegative polynomials remains paper-only."
     },
@@ -176,12 +178,12 @@
         "PrimeHamiltonian.RotationStencil"
       ],
       "lean_declarations": [
-        "U_transpose_mul",
-        "U_mul_transpose",
-        "U_support_radius_le_two",
-        "conj_diag_bandwidth_le_four",
-        "cutLeakageSq_eq_quarter",
-        "cutLeakageSq_ge_one_eighth"
+        "PrimeHamiltonian.RotationStencil.U_transpose_mul",
+        "PrimeHamiltonian.RotationStencil.U_mul_transpose",
+        "PrimeHamiltonian.RotationStencil.U_support_radius_le_two",
+        "PrimeHamiltonian.RotationStencil.conj_diag_bandwidth_le_four",
+        "PrimeHamiltonian.RotationStencil.cutLeakageSq_eq_quarter",
+        "PrimeHamiltonian.RotationStencil.cutLeakageSq_ge_one_eighth"
       ],
       "scope_note": "Complete finite-block formalization on Fin (2*m): orthogonality, support radius <= 2, bandwidth <= 4, and exact squared HS cut leakage 1/4 >= 1/8 across every interior cut."
     },
@@ -193,10 +195,10 @@
         "PrimeHamiltonian.JacksonSeparation"
       ],
       "lean_declarations": [
-        "jackson_moment_bound",
-        "dyadicY_step_identity",
-        "dyadicY_tail_bound",
-        "dual_l1_eigenvalue_separation"
+        "PrimeHamiltonian.JacksonSeparation.jackson_moment_bound",
+        "PrimeHamiltonian.JacksonSeparation.dyadicY_step_identity",
+        "PrimeHamiltonian.JacksonSeparation.dyadicY_tail_bound",
+        "PrimeHamiltonian.JacksonSeparation.dual_l1_eigenvalue_separation"
       ],
       "scope_note": "Formalizes exact Jackson normalization/second-moment bound, dyadic rescaling identities, and dual l^1 separation. Analytic trigonometric convolution approximation error |p_b - vartheta_b| <= 9 pi sqrt(3)/(4J) remains paper-only."
     },
@@ -208,9 +210,9 @@
         "PrimeHamiltonian.FiniteProgram"
       ],
       "lean_declarations": [
-        "tail_sum_le_of_dyadic_moment",
-        "tieBreak_strict_anti_and_cost",
-        "rotatedBlockWitness_symm_and_band4"
+        "PrimeHamiltonian.FiniteProgram.tail_sum_le_of_dyadic_moment",
+        "PrimeHamiltonian.FiniteProgram.tieBreak_strict_anti_and_cost",
+        "PrimeHamiltonian.FiniteProgram.rotatedBlockWitness_symm_and_band4"
       ],
       "scope_note": "Formalizes constructive witness ingredients. Finite-prime Chebyshev bounds (Lemma 4.1), Tarski quantifier elimination over real closed fields (Lemma 4.2), and full inductive stage feasibility remain paper-only."
     },
@@ -227,25 +229,25 @@
         "PrimeHamiltonian.SpectralEquivalences"
       ],
       "lean_declarations": [
-        "stageV_hasSum_stageTau",
-        "existsUnique_rvmDiag",
-        "rvmDiag_ge_two_pi_div_log",
-        "limit_operator_of_banded_cauchy",
-        "finite_section_preserves_reducing_eigenvector",
-        "finite_section_eigenvector_below_gap",
-        "functional_calculus_vanishes_of_ordered_supports",
-        "column_sylvester_enclosure",
-        "powers_stormer_eigenbasis",
-        "tauberianErrorL_cubic_tail",
-        "bandwidth_four_tail_opNorm_le",
-        "bandwidth_four_compact_of_column_decay",
-        "mixing_leakage_persists_in_limit"
+        "PrimeHamiltonian.SpectralEquivalences.stageV_hasSum_stageTau",
+        "PrimeHamiltonian.BandedAssembly.existsUnique_rvmDiag",
+        "PrimeHamiltonian.BandedAssembly.rvmDiag_ge_two_pi_div_log",
+        "PrimeHamiltonian.LimitOperator.limit_operator_of_banded_cauchy",
+        "PrimeHamiltonian.LimitOperator.finite_section_preserves_reducing_eigenvector",
+        "PrimeHamiltonian.LimitOperator.finite_section_eigenvector_below_gap",
+        "PrimeHamiltonian.SiteConfinement.functional_calculus_vanishes_of_ordered_supports",
+        "PrimeHamiltonian.SiteConfinement.column_sylvester_enclosure",
+        "PrimeHamiltonian.PowersStormer.powers_stormer_eigenbasis",
+        "PrimeHamiltonian.TauberianSmoothing.tauberianErrorL_cubic_tail",
+        "PrimeHamiltonian.BandedAssembly.bandwidth_four_tail_opNorm_le",
+        "PrimeHamiltonian.BandedAssembly.bandwidth_four_compact_of_column_decay",
+        "PrimeHamiltonian.BandedAssembly.mixing_leakage_persists_in_limit"
       ],
-      "scope_note": "Formalizes operator-norm Cauchy limit and bandwidth-4 compactness on l^2(N, C), exact budget tau_n, RvM diagonal bounds, finite-section rules for bounded A, finite spectral-coordinate confinement/Sylvester/Powers-Stormer, and Tauberian kernel 2P_1 - P_2. Schatten-1 trace-norm convergence, unbounded domain core, and translated Poisson limit (Lemma 5.5) remain paper-only."
+      "scope_note": "The proofs cover operator-norm convergence for supplied stages, bandwidth estimates, compactness under additional conditions, the budget, reference diagonal and selected finite-section, confinement and smoothing lemmas. The trace-norm limit, unbounded domain core and translated Poisson limit remain paper arguments."
     },
     {
       "paper": "PrimeHamiltonian",
-      "item": "Sections 6-8: Doubled Hamiltonian algebra, Bohr mean, one-sided constant 2 & Fejer sharpness, quartet obstruction, and conditional chain",
+      "item": "Sections 6–8. Doubled operator algebra, finite cosines, moment obstruction and a sufficient prime estimate",
       "status": "partial-kernel",
       "lean_modules": [
         "PrimeHamiltonian.WaveTraceBridge",
@@ -253,17 +255,17 @@
         "PrimeHamiltonian.SpectralEquivalences"
       ],
       "lean_declarations": [
-        "hadamardW_conj_doubledH",
-        "paired_resolvent_imag_axis",
-        "bohr_oscillating_mean_bound",
-        "primeRampWindow_of_one_sided_bound",
-        "one_sided_multiplicity_bound",
-        "fejer_constant_two_sharp",
-        "seven_way_equivalence_cycle",
-        "finite_trace_quartet_obstruction",
-        "conditional_chain_from_prime_bound"
+        "PrimeHamiltonian.WaveTraceBridge.hadamardW_conj_doubledH",
+        "PrimeHamiltonian.WaveTraceBridge.paired_resolvent_imag_axis",
+        "PrimeHamiltonian.WaveTraceBridge.bohr_oscillating_mean_bound",
+        "PrimeHamiltonian.WaveTraceBridge.primeRampWindow_of_one_sided_bound",
+        "PrimeHamiltonian.WaveTraceConverse.one_sided_multiplicity_bound",
+        "PrimeHamiltonian.WaveTraceConverse.fejer_constant_two_sharp",
+        "PrimeHamiltonian.WaveTraceConverse.seven_way_equivalence_cycle",
+        "PrimeHamiltonian.SpectralEquivalences.finite_trace_quartet_obstruction",
+        "PrimeHamiltonian.SpectralEquivalences.conditional_chain_from_prime_bound"
       ],
-      "scope_note": "Formalizes doubled-Hamiltonian diagonalization, finite-cosine constant 2 with Fejer sharpness, weighted power-moment quartet obstruction via Vandermonde invertibility, and the conditional chain (P) => PrimeRampWindow => RH => C_c^2 Weil formula. Operator wave-trace contour Thm 6.3, strict logarithmic-domain positivity Prop 6.4, infinite-sum Bohr/Laplace converse Thm 7.1, Fredholm determinant Thm 8.3, and unweighted IFT Prop 8.5 remain paper-only."
+      "scope_note": "The finite cosine bound and finite Fejer witnesses address the constant 2. The conditional chain starts from an eventual global prime bound, sufficient for the paper's window. It gives RH and a real-part identity and nonnegativity for IsCc2Test. The operator wave trace, strict Weil positivity, infinite-time discrepancy theorem, determinant and unweighted implicit-function argument remain on paper."
     },
     {
       "paper": "PrimeHamiltonian",
@@ -273,58 +275,58 @@
         "PrimeHamiltonian.FiniteGroupReduction"
       ],
       "lean_declarations": [
-        "three_twist_indicator",
-        "linear_constant_cancellation",
-        "two_point_remainder_bound",
-        "corollary_A3_exponent_gap"
+        "PrimeHamiltonian.FiniteGroupReduction.three_twist_indicator",
+        "PrimeHamiltonian.FiniteGroupReduction.linear_constant_cancellation",
+        "PrimeHamiltonian.FiniteGroupReduction.two_point_remainder_bound",
+        "PrimeHamiltonian.FiniteGroupReduction.corollary_A3_exponent_gap"
       ],
-      "scope_note": "Formalizes the three-twist indicator identity, linear-drift cancellation, abstract power-law remainder, and exact 5 + 21/8 = 61/8 < 8 arithmetic. Full single-scale Fourier-balance Theorem A.2 remains paper-only."
+      "scope_note": "The Lean results isolate the three-twist indicator, cancellation of the linear term, the abstract growth estimate and 5 + 21/8 = 61/8 < 8. The simultaneous arithmetic hypotheses enter separately."
     },
     {
       "paper": "PrimeHamiltonian",
-      "item": "Theorem 1.1 & Sections 4-5: Concrete RvM reference diagonal, fail-safe diagonal seed & compact tail difference, assembled banded stage limit with all-power four-site confinement, and concrete doubled chiral operators K, R = H^(-1), H, Gamma",
+      "item": "Theorem 1.1 and Sections 4–5. Supplied stages, diagonal tail, norm limit and bounded doubled operators",
       "status": "partial-kernel",
       "lean_modules": [
         "PrimeHamiltonian.ConcreteBandedOperator"
       ],
       "lean_declarations": [
-        "rvmDiagSeq",
-        "rvmDiagSeq_strictMono",
-        "failSafeSeed",
-        "failSafeSeed_strict_contraction",
-        "failSafeDiffOp",
-        "failSafeDiffOp_compact",
-        "BandedStageSequence",
-        "failSafeStageSequence",
-        "assembledSeed",
-        "assembledSeed_properties",
-        "chiralGamma",
-        "bandedK",
-        "bandedBoundedInv",
-        "bandedHamiltonian",
-        "chiralGamma_anticomm_bandedBoundedInv",
-        "bandedBoundedInv_isSelfAdjoint",
-        "bandedK_mul_one_add_quarter_R_sq",
-        "assembledSeed_resolvent_factorization"
+        "PrimeHamiltonian.ConcreteBandedOperator.rvmDiagSeq",
+        "PrimeHamiltonian.ConcreteBandedOperator.rvmDiagSeq_strictMono",
+        "PrimeHamiltonian.ConcreteBandedOperator.failSafeSeed",
+        "PrimeHamiltonian.ConcreteBandedOperator.failSafeSeed_strict_contraction",
+        "PrimeHamiltonian.ConcreteBandedOperator.failSafeDiffOp",
+        "PrimeHamiltonian.ConcreteBandedOperator.failSafeDiffOp_compact",
+        "PrimeHamiltonian.ConcreteBandedOperator.BandedStageSequence",
+        "PrimeHamiltonian.ConcreteBandedOperator.failSafeStageSequence",
+        "PrimeHamiltonian.ConcreteBandedOperator.assembledSeed",
+        "PrimeHamiltonian.ConcreteBandedOperator.assembledSeed_properties",
+        "PrimeHamiltonian.ConcreteBandedOperator.chiralGamma",
+        "PrimeHamiltonian.ConcreteBandedOperator.bandedK",
+        "PrimeHamiltonian.ConcreteBandedOperator.bandedBoundedInv",
+        "PrimeHamiltonian.ConcreteBandedOperator.bandedHamiltonian",
+        "PrimeHamiltonian.ConcreteBandedOperator.chiralGamma_anticomm_bandedBoundedInv",
+        "PrimeHamiltonian.ConcreteBandedOperator.bandedBoundedInv_isSelfAdjoint",
+        "PrimeHamiltonian.ConcreteBandedOperator.bandedK_mul_one_add_quarter_R_sq",
+        "PrimeHamiltonian.ConcreteBandedOperator.assembledSeed_resolvent_factorization"
       ],
-      "scope_note": "Constructs the concrete RvM diagonal sequence, fail-safe diagonal seed and compact tail difference on l^2(N, C), non-vacuity witness failSafeStageSequence, norm-limit all-power polynomial four-site confinement (Prop. 5.1), and the concrete doubled chiral operators (K, R = H^(-1), H = R^(-1), Gamma) on l^2(N, C) oplus l^2(N, C) with exact anticommutation Gamma R + R Gamma = 0 and cleared-denominator factorization K(I + 1/4 R^2) = R^2 specialized directly to assembledSeed S. Concrete Tarski quantifier elimination (Lemma 4.2), analytic Harnack-Green bounds (Sections 2-3), Borel/time-evolution confinement e^(-i t H) (Prop. 5.2), unbounded domain/self-adjointness of bandedHamiltonian and ker(assembledSeed S) = {0}, and Schatten-1 trace-norm convergence remain paper-only."
+      "scope_note": "BandedStageSequence supplies positive self-adjoint stages with a common norm ceiling below one, summable increments and all-power confinement within distance four. The limit has these operator properties and satisfies Gamma R + R Gamma = 0 and K(I + R^2/4) = R^2. The partial-map inverse is defined. The witness uses a constant reference diagonal. The assumptions admit both zero stages and I/2 stages, so they do not imply injectivity or compactness. The prime-stage construction, unbounded inverse laws, spectral comparison and time evolution in the paper require further arguments."
     },
     {
       "paper": "PrimeHamiltonian",
-      "item": "Applied RH closure supporting Construction II",
+      "item": "Applied arithmetic and banded identities for a supplied sequence",
       "status": "applied",
       "lean_modules": [
         "Applied.PrimeHamiltonianApplied"
       ],
       "lean_declarations": [
-        "primeRampWindow_unconditional",
-        "riemannHypothesis_unconditional",
-        "weilExplicitFormula_unconditional",
-        "weilPositivity_unconditional",
-        "primeHamiltonian_applied_bundle",
-        "primeHamiltonian_concrete_stage_applied"
+        "PrimeHamiltonian.Applied.primeRampWindow_unconditional",
+        "PrimeHamiltonian.Applied.riemannHypothesis_unconditional",
+        "PrimeHamiltonian.Applied.weilExplicitFormula_unconditional",
+        "PrimeHamiltonian.Applied.weilPositivity_unconditional",
+        "PrimeHamiltonian.Applied.primeHamiltonian_applied_bundle",
+        "PrimeHamiltonian.Applied.primeHamiltonian_concrete_stage_applied"
       ],
-      "scope_note": "Unconditional (P), RH, and zeta-zero C_c^2 Weil explicit formula / nonnegativity via Applied.RHBridge (c592e91e), bundled with RvM diagonal existence, stagewise budget, concrete assembled stage confinement, chiral anticommutation, and fail-safe tail compactness."
+      "scope_note": "The upstream input supplies the window, RH and the real-part explicit formula with nonnegativity. Stage conclusions retain the BandedStageSequence hypotheses. The compact tail difference also requires the stated approximation to the reference diagonal. This does not construct stages from prime data or prove unbounded spectral identification."
     },
     {
       "paper": "ModularEndpoint",
@@ -335,13 +337,13 @@
         "ModularEndpoint.PolarTransport"
       ],
       "lean_declarations": [
-        "sylvester_hs_bound",
-        "direct_sum_sylvester_hs_bound",
-        "resolvent_sylvester_identity",
-        "reflected_parameter_margin",
-        "polar_step_direct_sum_bound",
-        "polar_step_asymptotic_rate",
-        "dyadic_cauchy_limit"
+        "ModularEndpoint.Sylvester.sylvester_hs_bound",
+        "ModularEndpoint.Sylvester.direct_sum_sylvester_hs_bound",
+        "ModularEndpoint.PolarTransport.resolvent_sylvester_identity",
+        "ModularEndpoint.PolarTransport.reflected_parameter_margin",
+        "ModularEndpoint.PolarTransport.polar_step_direct_sum_bound",
+        "ModularEndpoint.PolarTransport.polar_step_asymptotic_rate",
+        "ModularEndpoint.PolarTransport.dyadic_cauchy_limit"
       ],
       "scope_note": "Formalizes finite spectral-coordinate Sylvester HS bounds without lower bound on v, w > 0, exact operator resolvent-Sylvester identity, (32/7) sqrt(K_2) h t^(-3/2) sqrt(log(2+t)) rate, and Banach-space 2^(-n) Cauchy limit. Infinite-dimensional S_2 spectral calculus remains paper-only."
     },
@@ -353,16 +355,16 @@
         "ModularEndpoint.PolarInterpolation"
       ],
       "lean_declarations": [
-        "interpOp_intertwine",
-        "polar_interp_hs_log_convex",
-        "jordan_kernel_finrank_eq_of_injective_intertwine"
+        "ModularEndpoint.PolarInterpolation.interpOp_intertwine",
+        "ModularEndpoint.PolarInterpolation.polar_interp_hs_log_convex",
+        "ModularEndpoint.PolarInterpolation.jordan_kernel_finrank_eq_of_injective_intertwine"
       ],
       "scope_note": "Formalizes finite spectral-coordinate HS log-convexity and Jordan generalized-eigenspace finrank squeezing. Complex three-lines semigroup interpolation (Lemma 6.1(1)) remains paper-only."
     },
     {
       "paper": "ModularEndpoint",
       "item": "Section 6.2, Proposition 6.2 Steps 1 & 3-5, Proposition 6.3, and Proposition 7.1: Block decoupling, Duhamel convergence, Kato oblique projection, and first-split detection",
-      "status": "proved",
+      "status": "partial-kernel",
       "lean_modules": [
         "ModularEndpoint.BlockDecoupling",
         "ModularEndpoint.DuhamelConvergence",
@@ -370,21 +372,21 @@
         "ModularEndpoint.DyadicPathAssembly"
       ],
       "lean_declarations": [
-        "blockLower_norm_le_of_mem_unit_interval",
-        "lowerLeft_norm_le_sub_upper",
-        "first_split_detects_defect_zero",
-        "common_center_resolvent_shift",
-        "common_center_outer_norm_le",
-        "limiting_resolvent_injective",
-        "duhamel_identity",
-        "duhamel_perturbation_bound",
-        "finrank_range_eq_of_norm_sub_lt_one",
-        "dyadic_resolvent_limit_and_identity",
-        "norm_limit_isNormal_of_dyadic_commutator",
-        "dyadicGlue_tail_bound",
-        "dyadicGlue_continuousWithinAt_one"
+        "ModularEndpoint.BlockDecoupling.blockLower_norm_le_of_mem_unit_interval",
+        "ModularEndpoint.BlockDecoupling.lowerLeft_norm_le_sub_upper",
+        "ModularEndpoint.BlockDecoupling.first_split_detects_defect_zero",
+        "ModularEndpoint.DuhamelConvergence.common_center_resolvent_shift",
+        "ModularEndpoint.DuhamelConvergence.common_center_outer_norm_le",
+        "ModularEndpoint.DuhamelConvergence.limiting_resolvent_injective",
+        "ModularEndpoint.DuhamelConvergence.duhamel_identity",
+        "ModularEndpoint.DuhamelConvergence.duhamel_perturbation_bound",
+        "ModularEndpoint.ObliqueProjection.finrank_range_eq_of_norm_sub_lt_one",
+        "ModularEndpoint.DyadicPathAssembly.dyadic_resolvent_limit_and_identity",
+        "ModularEndpoint.DyadicPathAssembly.norm_limit_isNormal_of_dyadic_commutator",
+        "ModularEndpoint.DyadicPathAssembly.dyadicGlue_tail_bound",
+        "ModularEndpoint.DyadicPathAssembly.dyadicGlue_continuousWithinAt_one"
       ],
-      "scope_note": "Formalizes operator-level block decoupling (on E_1 x E_2), first-split detection under Schwarz reflection, common-center 9/8 bound, kernel exclusion, Banach-space Duhamel bound, Kato oblique projection finrank invariance, limiting resolvent identity & normality, and dyadic path continuity at theta = 1."
+      "scope_note": "Selected abstract block, reflection, common-center, Duhamel, oblique-projection, limit and continuity lemmas use the hypotheses in the listed declarations. Their geometric realization and verification for the paper's concrete path remain on paper."
     },
     {
       "paper": "ModularEndpoint",
@@ -396,57 +398,57 @@
         "ModularEndpoint.ModelSpaceBridge"
       ],
       "lean_declarations": [
-        "modular_endpoint_wall_at_u",
-        "defectOp_isSelfAdjoint",
-        "defectOp_eq_zero_iff_critical_line",
-        "endpointSemigroup_essential_wall",
-        "rescaled_endpointSemigroup_isometry_of_critical_line",
-        "scatteringEig_conj",
-        "scatteringEig_schwarz",
-        "damped_semigroup_eig_eq",
-        "abstract_modular_endpoint_theorem"
+        "ModularEndpoint.EssentialWall.modular_endpoint_wall_at_u",
+        "ModularEndpoint.SpectralEndpoint.defectOp_isSelfAdjoint",
+        "ModularEndpoint.SpectralEndpoint.defectOp_eq_zero_iff_critical_line",
+        "ModularEndpoint.SpectralEndpoint.endpointSemigroup_essential_wall",
+        "ModularEndpoint.SpectralEndpoint.rescaled_endpointSemigroup_isometry_of_critical_line",
+        "ModularEndpoint.ModelSpaceBridge.scatteringEig_conj",
+        "ModularEndpoint.ModelSpaceBridge.scatteringEig_schwarz",
+        "ModularEndpoint.ModelSpaceBridge.damped_semigroup_eig_eq",
+        "ModularEndpoint.ModelSpaceBridge.abstract_modular_endpoint_theorem"
       ],
-      "scope_note": "Formalizes the abstract Banach-space essential-norm wall and non-similarity, diagonal defectOp and endpointSemigroup on l^2(iota, C), scattering rotation symmetries, and AbstractModularModel (bundling the dyadic resolvent limit on K and the u > 0 diagonal wall on ZeroSpace iota)."
+      "scope_note": "The abstract bound is an obstruction modulo the norm closure of finite-rank maps. The diagonal endpoint uses supplied labels. The abstract interface gives results on the model space and the diagonal space separately. The assertions about similarity concern the specified time maps."
     },
     {
       "paper": "ModularEndpoint",
-      "item": "Sections 2-3, Theorem 1.1, Corollary 1.2 & Proposition 1.3: Concrete zeta scattering function Theta(q) = xi(q)/xi(1+q) and coupled single-space modular endpoint model on K",
+      "item": "Sections 2–3 and 6–7. Scattering quotient and supplied single-space model",
       "status": "partial-kernel",
       "lean_modules": [
         "ModularEndpoint.ZetaScatteringInner"
       ],
       "lean_declarations": [
-        "modularXi",
-        "modularXi_one_sub",
-        "modularXi_conj",
-        "modularXi_ne_zero_of_one_le_re",
-        "modularTheta",
-        "modularTheta_eq_blaschke_mul_completedRatio",
-        "differentiableAt_modularTheta_of_re_nonneg",
-        "norm_modularTheta_on_imag_axis",
-        "modularTheta_eq_zero_iff_riemannZeta_eq_zero",
-        "modularTheta_strip_zero_iff",
-        "CoupledModularEndpointModel",
-        "coupled_modular_endpoint_theorem",
-        "nonempty_coupledModularEndpointModel"
+        "ModularEndpoint.ZetaScatteringInner.modularXi",
+        "ModularEndpoint.ZetaScatteringInner.modularXi_one_sub",
+        "ModularEndpoint.ZetaScatteringInner.modularXi_conj",
+        "ModularEndpoint.ZetaScatteringInner.modularXi_ne_zero_of_one_le_re",
+        "ModularEndpoint.ZetaScatteringInner.modularTheta",
+        "ModularEndpoint.ZetaScatteringInner.modularTheta_eq_blaschke_mul_completedRatio",
+        "ModularEndpoint.ZetaScatteringInner.differentiableAt_modularTheta_of_re_nonneg",
+        "ModularEndpoint.ZetaScatteringInner.norm_modularTheta_on_imag_axis",
+        "ModularEndpoint.ZetaScatteringInner.modularTheta_eq_zero_iff_riemannZeta_eq_zero",
+        "ModularEndpoint.ZetaScatteringInner.modularTheta_strip_zero_iff",
+        "ModularEndpoint.ZetaScatteringInner.CoupledModularEndpointModel",
+        "ModularEndpoint.ZetaScatteringInner.coupled_modular_endpoint_theorem",
+        "ModularEndpoint.ZetaScatteringInner.nonempty_coupledModularEndpointModel"
       ],
-      "scope_note": "Constructs Theta(q) = xi(q)/xi(1+q) (eq. (2.4)) directly from Mathlib's completedRiemannZeta_0, proves entireness/functional equation/conjugation of modularXi, pole-cancellation Blaschke ratio (eq. (2.1)), holomorphy on Re q >= 0, exact unimodularity |Theta(i y)| = 1 on Re q = 0 (Lemma 2.1), and exact critical-strip zero equivalence Theta(q) = 0 <-> riemannZeta(q) = 0; also couples the dyadic resolvent path and normal endpoint (C_K, T_K(u), e^(-u) wall) directly on a single Hilbert space K via postulated limiting diagonalization eigUnitary (with non-vacuity witness nonempty_coupledModularEndpointModel and proved commutation C_K * R_inf z = R_inf z * C_K; initialOnK represents the adjoint compression Z_K(u)^* and is not coupled by an axiom to dyadicRes 0). Interior contraction |Theta(q)| <= 1 on Re q > 0, real-ray decay, and absence of a singular inner factor (Prop. 2.2) remain paper-only."
+      "scope_note": "The modularXi identities, quotient holomorphy for Re q >= 0, boundary norm and open-strip zero equivalence are proved. The completed-ratio identity has the exclusions q = 0, 1, -1. Interior contractivity, real-ray decay and the singular-factor argument are paper results. CoupledModularEndpointModel supplies a unitary diagonalization, convergence to the specified diagonal resolvent and a separate null-vector condition. Its initialOnK need not be dyadicRes 0. The nonemptiness example uses artificial labels, not a zeta-zero enumeration."
     },
     {
       "paper": "ModularEndpoint",
-      "item": "Applied Corollary 1.2 & Proposition 7.1: Unconditional C = 0, modularTheta critical-line zeros, and coupled single-space closure via cited RH theorem",
+      "item": "Applied consequences for open-strip zeros and models with these labels",
       "status": "applied",
       "lean_modules": [
         "Applied.ModularEndpointApplied"
       ],
       "lean_declarations": [
-        "riemannHypothesis_unconditional",
-        "modular_endpoint_selfAdjoint_unconditional",
-        "abstract_modular_model_unconditional",
-        "modularTheta_zeros_on_critical_line_unconditional",
-        "coupled_modular_endpoint_unconditional"
+        "ModularEndpoint.Applied.riemannHypothesis_unconditional",
+        "ModularEndpoint.Applied.modular_endpoint_selfAdjoint_unconditional",
+        "ModularEndpoint.Applied.abstract_modular_model_unconditional",
+        "ModularEndpoint.Applied.modularTheta_zeros_on_critical_line_unconditional",
+        "ModularEndpoint.Applied.coupled_modular_endpoint_unconditional"
       ],
-      "scope_note": "Unconditional critical-line location of modularTheta zeros, vanishing of defectOp / defectOpOnK, real scattering eigenvalues, critical-line isometry, essential-norm wall on K, and empty upper half-strip via Applied.RHBridge (c592e91e)."
+      "scope_note": "The applied quotient theorem concerns zeros in the open strip. For the coupled theorem hTheta requires every supplied label to be such a zero. The defect then vanishes, the rescaled endpoint is isometric at nonnegative times and the wall holds at positive times. Completeness of labels, multiplicities and the concrete unbounded generator are not supplied."
     },
     {
       "paper": "ModularEndpoint",
@@ -454,7 +456,10 @@
       "status": "paper-only",
       "lean_modules": [],
       "lean_declarations": [],
-      "scope_note": "While the scattering function Theta(q) = xi(q)/xi(1+q) itself is formalized in ModularEndpoint.ZetaScatteringInner, the concrete automorphic Eisenstein series, unfolding isometry W, Uetake equivalence, Hardy model spaces K_Theta(I), and reproducing-kernel null sequence on PSL_2(Z)\\H remain paper-only in ModularEndpoint.pdf."
+      "scope_note": "The concrete Eisenstein series, unfolding isometry, Uetake identification, Hardy model spaces, geometric coupling and reproducing-kernel null sequence are paper arguments. The formal quotient and abstract model have separate entries above."
     }
-  ]
+  ],
+  "source_commit": "01ba5404c3c774b57f16cdaa35344ea9e63ffd41",
+  "concept_doi": "10.5281/zenodo.25677018",
+  "verification_scope": "Named Lean declarations at the source commit. An applied status uses compiled upstream imports and retains the hypotheses of each declaration. A partial-kernel entry covers selected steps only."
 }

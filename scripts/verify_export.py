@@ -1,19 +1,11 @@
 #!/usr/bin/env python3
 """Zero-dependency offline verification suite for hilbert-polya-lean (90-module layout).
 
-Checks:
-  1. All 90 Lean source files (1 Challenge + 52 HilbertPolya + 5 Audit + 7 Applied
-     + 11 ModularEndpoint + 14 PrimeHamiltonian) exist with zero stray .lean files,
-     balanced comments, and zero leftover internal ticket/agent/work-package identifiers.
-  2. Exact import resolution (scanned on comment-stripped code), DAG acyclicity, strict
-     library layer separation, and tomllib-verified lakefile.toml root coverage.
-  3. Challenge.lean matches the untouched v1.0.0 SHA-256 pin (sole documented sorry at L77),
-     and zero sorry/admit/custom axiom declarations exist across the other 89 modules.
-  4. All 19 SHA256SUMS manifests (v3.1.0 + v3.0.0 + extension milestones + v2.0.0 + 13 historical v1.0.0)
-     plus K1510 and K508T staged-file pins archived under verification/ remain intact.
-  5. All 11 archived historical v1.0.0 offline receipt readers pass their expected exit codes.
-  6. Toolchain, lakefile.toml, lake-manifest.json, CITATION.cff, LICENSE, CI workflow,
-     verification/README.md, and privacy/hygiene scan are all clean.
+Requires Python 3.11 or later. Checks the frozen source and evidence inventory,
+comment-stripped syntax, local import graph and per-library roots, qualified
+references, comparator configuration, archived logs and reader outcomes.
+The seven known omitted artifacts are identified explicitly. Nothing here runs
+Lean, verifies mathematical types or performs a fresh kernel replay.
 """
 
 from __future__ import annotations
@@ -185,6 +177,181 @@ def strip_lean_comments(text: str) -> str:
     return "".join(out)
 
 
+# Bind this offline review to the source, archived manifests and configuration
+# of the specified tag. These checks detect drift. They cannot authenticate
+# the historical build environment or check the mathematical scope of proofs.
+SOURCE_COMMIT = "01ba5404c3c774b57f16cdaa35344ea9e63ffd41"
+SOURCE_PIN = "ce9cb7be7b22f7f563d578239b22631c57607aa908d1672b93169c27fa6bf2ef"
+EVIDENCE_PIN = "02dab5192f26dc27471aac32767678b59e3a697f900e9408864472becddb0211"
+REFERENCE_PIN = "86e14fd75553edebac5024375a04713c9a2c5227a9ee97d1d18821fb76ebe9bf"
+MATHLIB_REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+UPSTREAM_REV = "c592e91eb8f41bfd149227c09460fae0c17bf3c5"
+TOOLCHAIN = "leanprover/lean4:v4.36.0"
+ALLOWED_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
+COMPARATORS = {"modular": 15, "banded_assembly": 14, "banded_equiv": 8, "jacobi": 4}
+# The seven listed inputs were not distributed. Both the file names and the
+# recorded hashes are pinned, including the two manifests in EVIDENCE_PIN.
+OMITTED = {
+    "K1510": {
+        "Solution.olean.bin": "65ae7285a5cc1efd541c4cb563cf071f7eb7c32019399e521102bad5d84d0b7f",
+        "K1070DirectJoint.lean": "fef35ab004d97f9371abbec26e8b120c497d3cf4975a0fe4fdf741f4fb2abb46",
+        "proof-only.zip": "55a0131883f20e66e553ca9ae8b84d19fc545a90288a1615f95dc554f77f9f7f",
+        "objects.json": "6f7ae10e58ce2daef2668819cd38fa29cf150851ff5d07b4d5ab3882050c8a48"
+    },
+    "K508T": {
+        "K508Target.lean": "14b5a9835e070881bacd360e3ce6bdcf62c128bcf19cc00fe75ecfd9f585e090",
+        "boundary.json": "c0f51d6072a17bff91d665ee866174a2e97164e11930a4dc82fff41d92475547",
+        "names.jsonl": "da23a1070c8bba42751fd97f598f615e0fc919d2b0e3978fa967c895c5afa323"
+    }
+}
+
+
+def snapshot_pin(paths: list[Path]) -> str:
+    data = "".join(f"{sha256(f)}  {f.relative_to(ROOT).as_posix()}\n" for f in sorted(paths))
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def archived_pins(folder: Path, manifest: Path, omissions: dict[str, str]) -> int:
+    seen: set[str] = set()
+    missing: dict[str, str] = {}
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        digest, name = line.strip().split(None, 1)
+        require(re.fullmatch("[0-9a-f]{64}", digest) is not None, f"Malformed SHA-256 in {manifest}")
+        require(name not in seen and name == Path(name).name and name not in (".", ".."),
+                f"Bad or duplicate path {name!r} in {manifest}")
+        seen.add(name)
+        target = folder / name
+        if not target.is_file() and omissions:
+            target = folder / (name + ".txt")
+        if not target.is_file():
+            missing[name] = digest
+            continue
+        require(not target.is_symlink() and target.resolve().parent == folder.resolve(), f"Invalid receipt {target}")
+        require(sha256(target) == digest, f"SHA-256 mismatch for {folder.name}/{name}")
+    require(missing == omissions, f"Unexpected omission set in {manifest}: {sorted(missing)}")
+    return len(seen) - len(missing)
+
+
+def check_comparators(graph: dict[str, set[str]], members: dict[str, set[str]]) -> None:
+    names: set[str] = set()
+    union: set[str] = set()
+    configs = VERIF / "kernels"
+    require({p.stem for p in configs.glob("*.json")} == {"comparator_" + n for n in COMPARATORS},
+            "Comparator configuration roster changed")
+    for key, count in COMPARATORS.items():
+        conf = json.loads((configs / f"comparator_{key}.json").read_text(encoding="utf-8"))
+        mod, thms = conf["solution_module"], conf["theorem_names"]
+        require(mod in graph and mod == conf["challenge_module"], f"Unexpected comparator pairing in {key}")
+        require(len(conf["permitted_axioms"]) == 3 and set(conf["permitted_axioms"]) == ALLOWED_AXIOMS,
+                f"Unexpected comparator axioms in {key}")
+        require(len(thms) == count and len(set(thms)) == count, f"Bad comparator name count in {key}")
+        reached: set[str] = set()
+        todo = [mod]
+        while todo:
+            at = todo.pop()
+            if at not in reached:
+                reached.add(at)
+                todo.extend(graph[at])
+        require(not any(m.startswith("Applied.") for m in reached), f"Tier 2 import in {key}")
+        for t in thms:
+            require(sum(t in members[m] for m in reached) == 1, f"Comparator declaration absent/ambiguous: {t}")
+            require(t not in names, f"Duplicate comparator theorem: {t}")
+            names.add(t)
+        union.update(reached)
+    require(len(names) == 41 and len(union) == 68, "Comparator lists or local module imports changed")
+    print("      Comparator inventory only: 41 roots, 4 configurations, 68 local modules in the import union.")
+
+
+def check_paper_map(pmap: dict, members: dict[str, set[str]]) -> None:
+    expected = {
+        "schema_version": 1, "version": "3.1.0", "source_commit": SOURCE_COMMIT,
+        "repository": "https://github.com/minhtuev/hilbert-polya-lean",
+        "lean_toolchain": TOOLCHAIN, "mathlib_rev": MATHLIB_REV,
+        "upstream_rh_rev": UPSTREAM_REV, "concept_doi": "10.5281/zenodo.25677018",
+    }
+    for key, expected_value in expected.items():
+        require(pmap.get(key) == expected_value, f"Unexpected {key} in paper_lean_map.json")
+    require(len(pmap["permitted_axioms"]) == 3 and set(pmap["permitted_axioms"]) == ALLOWED_AXIOMS,
+            "Unexpected permitted axioms in paper map")
+    statuses = {"proved", "conditional", "applied", "partial-kernel", "paper-only"}
+    require(len(pmap["statuses"]) == len(statuses) and set(pmap["statuses"]) == statuses, "Unexpected paper map statuses")
+    ids = {"PrimeJacobi": "2612.07052v1", "PrimeHamiltonian": "2612.07477v1", "ModularEndpoint": "2612.07064v1"}
+    require({k: v["hexagon_id"] for k, v in pmap["papers"].items()} == ids, "Unexpected paper IDs")
+    entries = pmap["entries"]
+    require(len(entries) == 23, "Unexpected number of paper map entries")
+    for i, row in enumerate(entries):
+        title = f"paper map entry {i}"
+        require(row["paper"] in ids and row["status"] in statuses, f"Bad paper or status in {title}")
+        require(row["item"].strip() and row["scope_note"].strip(), f"Missing scope in {title}")
+        mods, decls = row["lean_modules"], row["lean_declarations"]
+        if row["status"] == "paper-only":
+            require(mods == [] and decls == [], f"Paper-only entry lists declarations in {title}")
+            continue
+        require(mods and set(mods) <= members.keys() and len(set(mods)) == len(mods), f"Bad modules in {title}")
+        require(decls and len(decls) == len(set(decls)), f"Missing or duplicate declaration in {title}")
+        require(all(m.startswith("Applied.") == (row["status"] == "applied") for m in mods),
+                f"Wrong Applied status in {title}")
+        for name in decls:
+            require("." in name and sum(name in members[m] for m in mods) == 1,
+                    f"Missing or ambiguous qualified declaration {name} in {title}")
+    # Keep editorial wording editable while binding declaration references to
+    # the reviewed paper, verification status, and set of modules in each row.
+    refs = [[e[k] for k in ("paper", "status", "lean_modules", "lean_declarations")] for e in entries]
+    require(hashlib.sha256(json.dumps(refs).encode()).hexdigest() == REFERENCE_PIN, "Reviewed references changed")
+
+
+def declared_names(code: str) -> set[str]:
+    """Index the namespace/section and declaration forms used by this snapshot.
+
+    Input has comments removed. This lexical index does not elaborate syntax or
+    infer the type of a declaration. The separate source pins bound its scope.
+    """
+    stack: list[tuple[str, str]] = []
+    names: set[str] = set()
+    commands = re.compile(r"(?:noncomputable\s+)?(section|namespace|end)(?:\s+(\S+))?\s*$")
+    declaration = re.compile(
+        r"(?:@\[[^\]]*\]\s*)*(?:(?:private|noncomputable|protected|public|unsafe|partial)\s+)*"
+        r"(?:theorem|lemma|def|abbrev|structure|inductive)\s+([\w'.]+)"
+    )
+    code = re.sub(r'"(?:\\.|[^"\\])*"', '""', code)
+    for raw in code.splitlines():
+        line = raw.strip()
+        if cmd := commands.fullmatch(line):
+            op, scope = cmd.groups()
+            if op == "end":
+                require(bool(stack), f"Unmatched end in Lean declaration scan: {line}")
+                _, expected = stack.pop()
+                require(not scope or scope == expected, f"Unexpected scope end: {line} (expected {expected})")
+            else:
+                stack.append((op, scope or ""))
+        elif found := declaration.match(line):
+            prefix = [name for kind, name in stack if kind == "namespace"]
+            name = found.group(1)
+            if name.startswith("_root_."):
+                names.add(name.removeprefix("_root_."))
+            else:
+                names.add(".".join([*prefix, name]))
+    return names
+
+
+def check_library_layout(lf: dict) -> None:
+    expected_libs = {m.split(".")[0] for m in EXPECTED_MODULES}
+    libs = lf["lean_lib"]
+    require(len(libs) == len(expected_libs) and {e["name"] for e in libs} == expected_libs,
+            "Lake library roster mismatch")
+    for lib in libs:
+        name = lib["name"]
+        roots = [n for n in EXPECTED_MODULES if n.split(".")[0] == name]
+        require(sorted(lib["roots"]) == sorted(roots), f"Bad roots for {name}")
+    require(lf["defaultTargets"] == ["HilbertPolya", "Audit", "ModularEndpoint", "PrimeHamiltonian"],
+            "Default targets changed")
+    require(all(lf["leanOptions"].get(opt) is False for opt in ("autoImplicit", "relaxedAutoImplicit")),
+            "Lean implicit options changed")
+    require([p["rev"] for p in lf["require"] if p["name"] == "mathlib"] == [MATHLIB_REV], "Lake revision mismatch")
+
+
 def check_sources() -> dict[str, Path]:
     found: dict[str, Path] = {}
     for p in sorted(ROOT.rglob("*.lean")):
@@ -210,7 +377,7 @@ def check_sources() -> dict[str, Path]:
             require(not hits, f"Internal identifier/ticket leak in {p.relative_to(ROOT)}: {sorted(set(hits))[:8]}")
 
     print(
-        f"[1/6] PASS: All {len(found)} Lean modules (1 Challenge + 52 HilbertPolya + 5 Audit + 7 Applied + 11 ModularEndpoint + 14 PrimeHamiltonian) verified with zero stray .lean files and zero internal identifier/ticket leaks."
+        f"[1/6] PASS: All {len(found)} Lean modules (1 Challenge + 52 HilbertPolya + 5 Audit + 7 Applied + 11 ModularEndpoint + 14 PrimeHamiltonian) verified with no extra source modules or matched internal identifiers outside the specification."
     )
     return found
 
@@ -352,14 +519,13 @@ def check_closures_and_lakefile(source_map: dict[str, Path]) -> None:
     import tomllib
 
     lf = tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8"))
-    lf_roots: set[str] = set()
-    for lib in lf.get("lean_lib", []):
-        lf_roots.update(lib.get("roots", []))
-    require(
-        lf_roots == EXPECTED_MODULES,
-        f"lakefile.toml roots mismatch: missing={sorted(EXPECTED_MODULES - lf_roots)}, extra={sorted(lf_roots - EXPECTED_MODULES)}",
-    )
-
+    check_library_layout(lf)
+    members = {m: declared_names(strip_lean_comments(p.read_text(encoding="utf-8"))) for m, p in source_map.items()}
+    check_comparators(local_graph, members)
+    check_paper_map(json.loads((ROOT / "paper_lean_map.json").read_text(encoding="utf-8")), members)
+    require(snapshot_pin(list(source_map.values()) + [ROOT / n for n in
+            ("lean-toolchain", "lakefile.toml", "lake-manifest.json")]) == SOURCE_PIN,
+            "Lean source/configuration differs from the reviewed tag")
     print(
         f"[2/6] PASS: Import DAG acyclic and layer-clean (58 PrimeJacobi Mathlib-only + 25 extension Mathlib-only, 90 combined + 26 upstream Development.*); tomllib verified all 90 lakefile.toml roots."
     )
@@ -385,25 +551,59 @@ def check_sorry_and_axioms(source_map: dict[str, Path]) -> None:
             f"Unexpected custom axiom in {p.relative_to(ROOT)}",
         )
     print(
-        "[3/6] PASS: Challenge.lean matches untouched v1.0.0 SHA-256 (sole documented sorry at L77); zero sorry/admit/custom axiom across all 89 proof modules."
+        "[3/6] PASS: Challenge.lean matches untouched v1.0.0 SHA-256 (sole documented sorry at L77); no sorry/admit or custom axiom declaration matched in the 89 remaining source files."
     )
+
+
+def check_transcript(version: str, filename: str, expected: tuple[int, int, int, int]) -> None:
+    folder = VERIF / version
+    lines = (folder / (filename + ".log")).read_text(encoding="utf-8").splitlines()
+    summary = json.loads((folder / (filename + "_summary.json")).read_text(encoding="utf-8"))
+    counts = [0, 0, 0, 0]
+    warnings = [0, 0]
+    all_reports: list[str] = []
+    for line in lines:
+        item = re.match(r"^\s*\[([\w.]+)\]\s+(.*)$", line)
+        if not item:
+            continue
+        module, payload = item.groups()
+        if re.search(r"\.lean:\d+:\d+: warning:", payload):
+            warnings[int(module == "Applied.RHBridge")] += 1
+        report = re.match(r"'(.+)' (?:depends on axioms:|does not depend on any axioms)", payload)
+        if not report:
+            continue
+        all_reports.append(report.group(1))
+        if module.startswith("ModularEndpoint."):
+            counts[0] += 1
+        elif module.startswith("PrimeHamiltonian."):
+            counts[1] += 1
+        elif module in ("Applied.PrimeHamiltonianApplied", "Applied.ModularEndpointApplied"):
+            counts[2] += 1
+        else:
+            counts[3] += 1
+    require(tuple(counts) == expected and warnings == [12, 152], f"Unexpected report inventory in {version}")
+    require(sum(counts[:3]) == summary["extension_theorems_verified"], f"Summary mismatch in {version}")
+    require(summary["modules_compiled_total"] == (90 if version == "v3.1.0" else 88), "Wrong module count")
+    require(summary["mathlib_commit"] == MATHLIB_REV and summary["rh_commit"] == UPSTREAM_REV,
+            "Dependency revision mismatch in archived summary")
+    require(lines[-1] == "worker exit 0", f"Missing worker exit in {version}")
+    # Printed statements can wrap over multiple log lines. Ignore the worker's
+    # module prefixes when checking the printed axiom lists.
+    plain = re.sub(r"(?m)^\s*\[[\w.]+\]\s+", "", "\n".join(lines))
+    reports = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", plain)
+    require(len(reports) + plain.count("does not depend on any axioms") == len(all_reports),
+            f"Could not parse every printed axiom line in {version}")
+    for body in reports:
+        axioms = {item.strip() for item in body.split(",")}
+        require(axioms <= ALLOWED_AXIOMS, f"Unexpected printed axiom in {version}: {axioms}")
+    print(f"      {version}: {sum(counts[:3])} extension and wrapper reports, "
+          f"{counts[3]} other reports, {sum(warnings)} source warning headers.")
 
 
 def check_sha256sums() -> None:
     sha_files = sorted(VERIF.glob("*/SHA256SUMS"))
     require(len(sha_files) == 19, f"Expected 19 SHA256SUMS manifests (v3.1.0 + v3.0.0 + extensions-phase4 + extensions-phase23 + extensions-phase1 + v2.0.0 + 13 historical v1.0.0), found {len(sha_files)}")
-    total_checked = 0
-    for sf in sha_files:
-        folder = sf.parent
-        for line in sf.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            digest, rel = line.split(None, 1)
-            target = folder / rel
-            require(target.is_file(), f"Missing receipt file {target} referenced in {sf}")
-            require(sha256(target) == digest, f"SHA-256 mismatch for {target}")
-            total_checked += 1
+    total_checked = sum(archived_pins(p.parent, p, {}) for p in sha_files)
 
     ext_log = (VERIF / "extensions-phase1" / "modal_verify.log").read_text(encoding="utf-8")
     require(
@@ -454,19 +654,17 @@ def check_sha256sums() -> None:
 
     for folder_name, pin_name in (("K1510", "inputs-outputs.sha256"), ("K508T", "inputs.sha256")):
         folder = VERIF / folder_name
-        for line in (folder / pin_name).read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            digest, name = line.split(None, 1)
-            target = folder / name
-            if not target.is_file() and (folder / f"{name}.txt").is_file():
-                target = folder / f"{name}.txt"
-            if target.is_file():
-                require(sha256(target) == digest, f"SHA-256 mismatch for {folder_name}/{target.name}")
-                total_checked += 1
-
-    print(f"[4/6] PASS: v3.1.0 90-module receipt, v3.0.0 88-module receipt, extension milestones, v2.0.0 63-module receipt, and all 13 historical v1.0.0 SHA256SUMS manifests/pins ({total_checked} files) verified intact.")
+        total_checked += archived_pins(folder, folder / pin_name, OMITTED[folder_name])
+        print(f"      {folder_name} absent in original receipt directory: {', '.join(OMITTED[folder_name])}")
+    for name, stored in (("K1070DirectJoint.lean", "K1070DirectJoint.lean.txt"), ("objects.json", "objects.json")):
+        require(sha256(VERIF / "DirectApplied" / stored) == OMITTED["K1510"][name],
+                f"Duplicate historical input {name} does not match")
+    print("      Two K1510 inputs also verified by their identical copies in DirectApplied.")
+    check_transcript("v3.1.0", "full_90mod_v31", (53, 74, 12, 28))
+    check_transcript("v3.0.0", "full_88mod_v3", (43, 61, 9, 28))
+    evidence = [p for p in VERIF.glob("*/*") if p.is_file()]
+    require(snapshot_pin(evidence) == EVIDENCE_PIN, "Historical evidence or comparator configuration changed")
+    print(f"[4/6] PASS: {len(sha_files)} manifests and 2 historical pin lists, {total_checked} file references verified, 7 omissions.")
 
 
 def check_offline_receipt_checkers() -> None:
@@ -489,7 +687,7 @@ def check_offline_receipt_checkers() -> None:
             proc.returncode == exp_rc,
             f"Checker in verification/{folder} exited {proc.returncode} (expected {exp_rc}):\n{proc.stdout}\n{proc.stderr}",
         )
-    print("[5/6] PASS: All 11 archived historical v1.0.0 offline receipt readers verified.")
+    print("[5/6] PASS: 9 readers exited 0. K496 and K508 reported expected incomplete status 3.")
 
 
 def check_metadata_and_privacy() -> None:
@@ -513,33 +711,11 @@ def check_metadata_and_privacy() -> None:
     ):
         require((ROOT / req).is_file(), f"Missing required repository file: {req}")
 
-    # Validate machine-readable paper_lean_map.json against actual .lean modules and declarations
-    pmap = json.loads((ROOT / "paper_lean_map.json").read_text(encoding="utf-8"))
-    allowed_statuses = set(pmap.get("statuses", []))
-    require(pmap.get("schema_version") == 1, "paper_lean_map.json schema_version != 1")
-    require(set(pmap.get("papers", {}).keys()) == {"PrimeJacobi", "PrimeHamiltonian", "ModularEndpoint"}, "paper_lean_map.json papers mismatch")
-    entries = pmap.get("entries", [])
-    require(len(entries) >= 15, f"paper_lean_map.json has too few entries ({len(entries)})")
-    for idx, entry in enumerate(entries):
-        require(entry.get("paper") in pmap["papers"], f"paper_lean_map.json entry {idx}: unknown paper {entry.get('paper')}")
-        require(entry.get("status") in allowed_statuses, f"paper_lean_map.json entry {idx}: unknown status {entry.get('status')}")
-        mods = entry.get("lean_modules", [])
-        decls = entry.get("lean_declarations", [])
-        if entry["status"] == "paper-only":
-            require(not mods and not decls, f"paper_lean_map.json entry {idx}: paper-only entry should not list lean modules/decls")
-            continue
-        require(bool(mods) and bool(decls), f"paper_lean_map.json entry {idx}: non-paper-only entry missing lean_modules or lean_declarations")
-        combined_code = []
-        for m in mods:
-            require(m in EXPECTED_MODULES, f"paper_lean_map.json entry {idx}: unknown Lean module {m}")
-            rel = Path(*m.split(".")).with_suffix(".lean")
-            combined_code.append(strip_lean_comments((ROOT / rel).read_text(encoding="utf-8")))
-        blob = "\n".join(combined_code)
-        for d in decls:
-            short = d.split(".")[-1]
-            pat = rf"\b(?:theorem|lemma|def|abbrev|structure|inductive)\s+(?:[A-Za-z0-9_]+\.)*{re.escape(short)}\b"
-            require(bool(re.search(pat, blob)), f"paper_lean_map.json entry {idx}: declaration `{d}` not found in {mods}")
-
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    for line in ("cff-version: 1.2.0", "version: 3.1.0", 'doi: "10.5281/zenodo.25677018"',
+                 f'    commit: "{UPSTREAM_REV}"', f'    commit: "{MATHLIB_REV}"'):
+        require(line in cff.splitlines(), f"Missing CFF record {line}")
+    require(cff.count("    authors:") == 5, "CFF references need authors")
     for p in ROOT.rglob("*"):
         if ".git" in p.parts or ".lake" in p.parts:
             continue
@@ -559,10 +735,13 @@ def check_metadata_and_privacy() -> None:
                 not re.search(pat, txt, re.I),
                 f"Privacy/editorial violation ({pat}) in {p.relative_to(ROOT)}",
             )
-    print("[6/6] PASS: Toolchain, lakefile.toml, lake-manifest.json, metadata files, and privacy/hygiene scan all clean.")
+    print("[6/6] PASS: Toolchain, lakefile.toml, lake-manifest.json, metadata files, and lexical hygiene checks passed.")
 
 
 def main() -> int:
+    if sys.version_info < (3, 11):
+        print("ERROR: Python 3.11 or later required.", file=sys.stderr)
+        return 2
     if not __debug__:
         print("ERROR: Do not run verify_export.py with python -O.", file=sys.stderr)
         return 2
@@ -572,7 +751,7 @@ def main() -> int:
     check_sha256sums()
     check_offline_receipt_checkers()
     check_metadata_and_privacy()
-    print("\nALL OFFLINE EXPORT CHECKS PASSED.")
+    print("\nALL OFFLINE EXPORT CHECKS PASSED. No Lean build or kernel replay was run.")
     return 0
 
 

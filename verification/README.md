@@ -1,16 +1,31 @@
-# Verification Receipts (`v3.1.0`, `v3.0.0`, `v2.0.0` & Historical `v1.0.0`)
+# Verification receipts
 
-- **[`v3.1.0/`](v3.1.0/README.md) (Latest Full 90-Module Build):** Complete exit-`0` Lean `4.36.0` build and verification receipts across all **90 / 90** modules (`83` Tier 1 Mathlib-only including `ModularEndpoint` (11, with `ZetaScatteringInner`) and `PrimeHamiltonian` (14, with `ConcreteBandedOperator`) + `7` Tier 2 `Applied/` including upgraded `ModularEndpointApplied` and `PrimeHamiltonianApplied`; `139` extension+applied theorems verified with `0` warnings and standard axioms only, `CD = 0`, peak RSS `84.00 GiB`, wall time `2,813.01 s`).
-- **[`v3.0.0/`](v3.0.0/README.md) (Prior Full 88-Module Release):** Complete exit-`0` Lean `4.36.0` build and verification receipts across all **88 / 88** modules (`81` Tier 1 Mathlib-only including `ModularEndpoint` (10) and `PrimeHamiltonian` (13) + `7` Tier 2 `Applied/` including `ModularEndpointApplied` and `PrimeHamiltonianApplied`; `113` extension+applied theorems verified with `0` warnings and standard axioms only, `CD = 0`, peak RSS `84.00 GiB`, wall time `2,582.39 s`).
-- **[`v2.0.0/`](v2.0.0/README.md) (`PrimeJacobi` Baseline Release):** Complete exit-`0` Lean `4.36.0` build and route-separation verification receipts for all **63 / 63** refactored modules (`58` Tier 1 Mathlib-only + `5` Tier 2 `Applied/`; `19/19` Tier 1 + `18/18` Tier 2 assertions passed, `CD = 0`, peak RSS `84.01 GiB`, wall time `2,384.04 s`).
-- **Historical `v1.0.0` baseline folders below:** Preserve the immutable SHA-256-pinned text verification receipts from the initial **`v1.0.0`** baseline release (tagged `v1.0.0` on `main`). Because the `v1.0.0` receipt manifests pin exact pre-refactor filenames (`K212*`, `K230*`, `K1070*`, `IbisPrime.lean.txt`, `JacobiSigned.lean.txt`) and development run logs verbatim, those historical filenames and internal development labels appear inside the archived `.txt` and `README.md` files here and are intentionally left unmodified so every `SHA256SUMS` manifest and offline checker remains verifiable.
+## Corrections to the historical summaries
+
+The original files inside each receipt folder remain unchanged. Both v3 logs report successful compilation **with warnings**. The zero-warning statements in the hash-bound summaries do not agree with the logs. Each log contains 164 source-location warning headers, 152 in the arithmetic bridge and 12 in Tier 1. The counts below describe the archived configuration.
+
+| Record | Files | Printed axiom reports for the extensions and two wrappers |
+| --- | ---: | ---: |
+| [v3.1.0 compiler log](v3.1.0/full_90mod_v31.log) | 90 | 127 + 12 = 139 |
+| [v3.0.0 compiler log](v3.0.0/full_88mod_v3.log) | 88 | 104 + 9 = 113 |
+
+The files have a further 28 axiom reports each. These figures count printed reports. They do not count every proof in the import closure. See [the verification guide](../VERIFICATION.md) for the archived runs, current checks and incomplete independent replay. The phrase v1.0.0 in early files is a historical baseline label. It is not used here as a reference to a retrievable Git tag.
+
+## Historical input lists
+
+| Manifest | Files absent from that directory | What can be checked in this export |
+| --- | --- | --- |
+| [K508T](K508T/inputs.sha256) | `K508Target.lean`, `boundary.json`, `names.jsonl` | Recorded hashes and the preserved worker and output. The run stopped after starting ordinal 66. |
+| [K1510](K1510/inputs-outputs.sha256) | `Solution.olean.bin`, `K1070DirectJoint.lean`, `proof-only.zip`, `objects.json` | [Direct source](DirectApplied/K1070DirectJoint.lean.txt) and [object index](DirectApplied/objects.json) are byte-identical copies of two inputs. The index records the original archive digest. |
+
+A stored digest alone cannot establish possession of the missing bytes. The offline check rejects missing inputs outside the listed set. The two interrupted-run readers have expected exit status 3.
 
 ## Directory Index
 
 | Folder | Scope | Status | Offline Checker |
 | --- | --- | --- | --- |
-| `v3.1.0/` | Full 90-module build (`Challenge`, `HilbertPolya`, `Audit`, `ModularEndpoint` + `ZetaScatteringInner`, `PrimeHamiltonian` + `ConcreteBandedOperator`, `Applied`; 139 extension+applied theorems) | **PASS** (Tier 1 Mathlib-only; Tier 2 compiled imports) | `SHA256SUMS` |
-| `v3.0.0/` | Full 88-module build (`Challenge`, `HilbertPolya`, `Audit`, `ModularEndpoint`, `PrimeHamiltonian`, `Applied`; 113 extension+applied theorems) | PASS (Tier 1 Mathlib-only; Tier 2 compiled imports) | `SHA256SUMS` |
+| [v3.1.0](v3.1.0/) | 90 files with 139 selected extension and wrapper reports | Exit 0 with warnings, compiled imports | SHA256SUMS |
+| [v3.0.0](v3.0.0/) | 88 files with 113 selected extension and wrapper reports | Exit 0 with warnings, compiled imports | SHA256SUMS |
 | `extensions-phase4/` | Earlier 84-module extension milestone (87 extension+applied theorems) | PASS (Tier 1 Mathlib-only; Tier 2 compiled imports) | `SHA256SUMS` |
 | `extensions-phase23/` | Earlier 16-module analytic extension milestone (68 theorems) | PASS (Mathlib-only) | `SHA256SUMS` |
 | `extensions-phase1/` | Initial 8-module extension milestone (31 theorems) | PASS (Mathlib-only) | `SHA256SUMS` |
@@ -31,8 +46,9 @@
 | `SignedPair/` | Intermediate direct signed pair iteration | Diagnostic | `check-record.py.txt` |
 | `SignedSquare/` | Conditional direct-coordinate signed unbounded `CD = 0` proof + 3 raw unconditional checks (Mathlib only; also preserves the 6 modular `.lean.txt` sources unpacked in `v2.0.0`) | PASS | `check-record.py.txt` |
 
-Run all offline manifest and receipt checks from the repository root with:
+Run both commands from the root of the export.
 
 ```bash
 python3 -B scripts/verify_export.py
+python3 -B scripts/test_verify_export.py
 ```

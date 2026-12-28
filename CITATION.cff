@@ -4,7 +4,7 @@ title: "hilbert-polya-lean: Lean 4 Formalization of Intrinsic Hilbert-Polya Oper
 type: software
 version: 3.1.0
 doi: "10.5281/zenodo.25677018"
-date-released: "2026-12-27"
+# Version refers to the source tag. The DOI identifies the concept across versions.
 license: Apache-2.0
 repository-code: "https://github.com/minhtuev/hilbert-polya-lean"
 authors:
@@ -12,14 +12,13 @@ authors:
     given-names: "Minh-Tue"
     email: "minhtuev@alum.mit.edu"
 abstract: >-
-  Lean 4.36.0 formalization and verification archive accompanying three
-  intrinsic Hilbert-Polya operator constructions: the Prime Jacobi operators
-  (HilbertPolya, Audit, Challenge; Hexagon 2612.07052v1), the Banded
-  Prime-Form Hamiltonian (PrimeHamiltonian, 14 modules; Hexagon 2612.07477v1),
-  and the Modular Scattering Normal Endpoint (ModularEndpoint, 11 modules;
-  Hexagon 2612.07064v1), together with 7 Applied RH closure modules verified
-  against compiled imports of the November 2026 community Riemann hypothesis
-  formalization (90 modules total).
+  This archive records 90 Lean modules. The Jacobi development defines the
+  operators, proves inverse identities and identifies the spectra under a
+  prime-sum estimate. The banded and modular developments verify selected
+  components and implications for supplied stages and models. Seven
+  Applied modules use precompiled arithmetic imports. Independent replay
+  of the full applied import closure remains incomplete. The DOI identifies
+  the software project across versions.
 keywords:
   - Lean 4
   - formal verification
@@ -51,9 +50,13 @@ references:
     url: "https://hexagonmath.org/2612.07064v1"
   - type: software
     title: "leanprover-community/riemann-hypothesis"
+    authors:
+      - name: "Contributors to leanprover-community/riemann-hypothesis"
     commit: "c592e91eb8f41bfd149227c09460fae0c17bf3c5"
     url: "https://github.com/leanprover-community/riemann-hypothesis"
   - type: software
     title: "leanprover-community/mathlib4"
+    authors:
+      - name: "The mathlib Community"
     commit: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
     url: "https://github.com/leanprover-community/mathlib4"
