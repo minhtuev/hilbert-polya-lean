@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: "If you use this Lean 4 formalization or verification archive, please cite it as below."
 title: "hilbert-polya-lean: Lean 4 Formalization of Intrinsic Hilbert-Polya Operators"
 type: software
-version: 3.1.0
+version: 3.1.1
+date-released: "2026-12-29"
 doi: "10.5281/zenodo.25677018"
 # Version refers to the source tag. The DOI identifies the concept across versions.
 license: Apache-2.0

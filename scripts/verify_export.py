@@ -712,7 +712,7 @@ def check_metadata_and_privacy() -> None:
         require((ROOT / req).is_file(), f"Missing required repository file: {req}")
 
     cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    for line in ("cff-version: 1.2.0", "version: 3.1.0", 'doi: "10.5281/zenodo.25677018"',
+    for line in ("cff-version: 1.2.0", "version: 3.1.1", 'doi: "10.5281/zenodo.25677018"',
                  f'    commit: "{UPSTREAM_REV}"', f'    commit: "{MATHLIB_REV}"'):
         require(line in cff.splitlines(), f"Missing CFF record {line}")
     require(cff.count("    authors:") == 5, "CFF references need authors")

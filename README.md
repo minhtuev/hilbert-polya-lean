@@ -75,7 +75,7 @@ python3 -B scripts/test_verify_export.py
 
 The scanner checks names, import structure, configuration and archived hashes. It does not elaborate Lean. The [source build job](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52212798972/job/161460467165) reports success on the 83 Mathlib-only files. The [comparator job](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52212798936/job/161460380810) reports success for four configurations, covering 41 named roots with two Lean modes and four other checkers. The configurations pair each module with itself. Their local import union contains 68 files. The proof dependency sets are narrower than the module imports in general.
 
-The [90-module log](verification/v3.1.0/full_90mod_v31.log) records a successful build with warnings. It includes 139 axiom reports for extensions and their two wrappers. The seven applied files trust precompiled upstream imports. **Independent replay of the full applied import closure remains incomplete.** The [verification guide](VERIFICATION.md) gives the counts, the historical omissions and the limits of this evidence. The construction does not supply an independent proof of RH.
+The [90-module log](verification/v3.1.0/full_90mod_v31.log) records a successful build with warnings. It includes 139 axiom reports for extensions and their two wrappers. The seven applied files trust precompiled upstream imports. **Independent replay of the full applied import closure remains incomplete.** The [verification guide](VERIFICATION.md) gives the counts, the historical omissions and the limits of this evidence. **This repository does not contain an independent proof of RH.**
 
 ## Attribution and license
 
