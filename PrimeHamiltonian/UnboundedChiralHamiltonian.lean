@@ -224,6 +224,13 @@ theorem bandedK_properties {X : HalfLine →L[ℂ] HalfLine}
   exact ⟨doubleOp_compact hc0, doubleOp_selfAdjoint hsa0,
     LinearMap.ker_eq_bot.mpr (doubleOp_injective hinj0)⟩
 
+private theorem generic_opSqrt_props {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] (Z : E →L[ℂ] E) (hZ : 0 ≤ Z) :
+    (HilbertPolya.PrimeJacobi.opSqrt Z).IsPositive ∧
+      HilbertPolya.PrimeJacobi.opSqrt Z * HilbertPolya.PrimeJacobi.opSqrt Z = Z :=
+  ⟨ContinuousLinearMap.nonneg_iff_isPositive.mp (CFC.sqrt_nonneg Z),
+   CFC.sqrt_mul_sqrt_self Z hZ⟩
+
 /-- Compactness, self-adjointness, positivity, and injectivity of `bandedQ X = √(X (1 - X)⁻¹)`. -/
 theorem bandedQ_properties {X : HalfLine →L[ℂ] HalfLine}
     (hc : IsCompactOperator X) (hsa : IsSelfAdjoint X)
@@ -235,16 +242,14 @@ theorem bandedQ_properties {X : HalfLine →L[ℂ] HalfLine}
   have hp : X.IsPositive := isPositive_of_sa_and_re hsa hpos
   obtain ⟨hZ_nn, hZ_l, _⟩ := ratio_props hp hX
   let Z : HalfLine →L[ℂ] HalfLine := X.comp (Ring.inverse (1 - X))
-  have hQ_pos : (bandedQ X).IsPositive :=
-    ContinuousLinearMap.nonneg_iff_isPositive.mp (CFC.sqrt_nonneg Z)
+  obtain ⟨hQ_pos, hQ_sq⟩ := generic_opSqrt_props Z hZ_nn
   have hQ_sa : IsSelfAdjoint (bandedQ X) := hQ_pos.isSelfAdjoint
-  have hQ_sq : bandedQ X * bandedQ X = Z := CFC.sqrt_mul_sqrt_self Z hZ_nn
   have hZ_comp : IsCompactOperator Z := hc.comp_clm (Ring.inverse (1 - X))
   have hZ_inj : Function.Injective Z := by
     intro u v huv
     have h1 : (1 - X) (Z u) = X u := congrArg (fun L : HalfLine →L[ℂ] HalfLine => L u) hZ_l
     have h2 : (1 - X) (Z v) = X v := congrArg (fun L : HalfLine →L[ℂ] HalfLine => L v) hZ_l
-    exact hinj (h1.symm.trans ((congrArg (1 - X) huv).trans h2))
+    exact hinj (h1.symm.trans ((congrArg (fun w : HalfLine => (1 - X) w) huv).trans h2))
   have hQ_comp : IsCompactOperator (bandedQ X) := by
     apply (HilbertPolya.formResolvent_isCompactOperator_iff (bandedQ X)).mp
     rw [HilbertPolya.formResolvent, ← ContinuousLinearMap.star_eq_adjoint, hQ_sa.star_eq]
@@ -297,7 +302,9 @@ theorem bandedK_R_sq_two_sided {X : HalfLine →L[ℂ] HalfLine}
   have hRsq_sa : IsSelfAdjoint ((bandedBoundedInv X).comp (bandedBoundedInv X)) := by
     rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
     intro u v
-    have hsym := hR_sa.isSymmetric
+    have hsym : ∀ a b : DoubledHalfLine,
+        ⟪bandedBoundedInv X a, b⟫_ℂ = ⟪a, bandedBoundedInv X b⟫_ℂ :=
+      fun a b => hR_sa.isSymmetric a b
     change ⟪bandedBoundedInv X (bandedBoundedInv X u), v⟫_ℂ =
       ⟪u, bandedBoundedInv X (bandedBoundedInv X v)⟫_ℂ
     rw [hsym, hsym]
@@ -331,7 +338,8 @@ theorem bandedK_R_sq_two_sided {X : HalfLine →L[ℂ] HalfLine}
   have hfac_sa : IsSelfAdjoint (1 + ((1 / 4 : ℝ) : ℂ) • ((bandedBoundedInv X).comp (bandedBoundedInv X))) := by
     rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
     intro u v
-    have hsym := hRsq_sa.isSymmetric u v
+    have hsym : ⟪((bandedBoundedInv X).comp (bandedBoundedInv X)) u, v⟫_ℂ =
+        ⟪u, ((bandedBoundedInv X).comp (bandedBoundedInv X)) v⟫_ℂ := hRsq_sa.isSymmetric u v
     change ⟪u + ((1 / 4 : ℝ) : ℂ) • ((bandedBoundedInv X).comp (bandedBoundedInv X)) u, v⟫_ℂ =
       ⟪u, v + ((1 / 4 : ℝ) : ℂ) • ((bandedBoundedInv X).comp (bandedBoundedInv X)) v⟫_ℂ
     rw [inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
@@ -399,10 +407,7 @@ theorem bandedHamiltonian_chiral_symmetry {X : HalfLine →L[ℂ] HalfLine}
     obtain ⟨y, hy_eq, hy_H⟩ := hg.right (-(chiralGamma (H x)))
     have hval : (y : DoubledHalfLine) = chiralGamma (x : DoubledHalfLine) := by
       rw [hy_eq, map_neg, ← hanti (H x), ← hg.left x]
-      have hsq : chiralGamma (chiralGamma (x : DoubledHalfLine)) = (x : DoubledHalfLine) := by
-        have h1 := congrArg (fun L : DoubledHalfLine →L[ℂ] DoubledHalfLine => L (x : DoubledHalfLine)) chiralGamma_sq
-        exact h1
-      rw [neg_neg]
+      exact neg_neg _
     have hx_mem : chiralGamma (x : DoubledHalfLine) ∈ H.domain := hval ▸ y.2
     refine ⟨hx_mem, ?_⟩
     have hsub : (⟨chiralGamma (x : DoubledHalfLine), hx_mem⟩ : H.domain) = y := Subtype.ext hval.symm
@@ -442,6 +447,7 @@ theorem bandedHamiltonian_chiral_symmetry {X : HalfLine →L[ℂ] HalfLine}
         exact hker
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
         Submodule.subtype_apply, sub_eq_zero]
+      change H ⟨chiralGamma (v.1 : DoubledHalfLine), hv_mem⟩ = (-w) • chiralGamma (v.1 : DoubledHalfLine)
       rw [hv_anti, hv_eq, map_smul, neg_smul]
     let toF : A →ₗ[ℂ] B :=
       { toFun := fun v => ⟨⟨chiralGamma (v.1 : DoubledHalfLine), (hmap z v).1⟩, (hmap z v).2⟩
@@ -454,7 +460,8 @@ theorem bandedHamiltonian_chiral_symmetry {X : HalfLine →L[ℂ] HalfLine}
     let invF : B →ₗ[ℂ] A :=
       { toFun := fun v =>
           ⟨⟨chiralGamma (v.1 : DoubledHalfLine), (hmap (-z) v).1⟩, by
-            simpa [neg_neg] using (hmap (-z) v).2⟩
+            have h2 := (hmap (-z) v).2
+            rwa [neg_neg] at h2⟩
         map_add' := fun u v => by
           apply Subtype.ext; apply Subtype.ext
           exact map_add chiralGamma (u.1 : DoubledHalfLine) (v.1 : DoubledHalfLine)

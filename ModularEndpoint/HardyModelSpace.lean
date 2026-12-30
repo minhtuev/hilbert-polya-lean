@@ -54,6 +54,41 @@ section GeneralWeakNullCriterion
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
+private lemma orth_proj_decomp (K : Submodule ℂ E) [K.HasOrthogonalProjection] (x : E) :
+    (K.orthogonalProjection x : E) + ((Kᗮ).orthogonalProjection x : E) = x := by
+  have hmem : x - (K.orthogonalProjection x : E) ∈ Kᗮ :=
+    Submodule.sub_orthogonalProjection_mem_orthogonal x
+  have hP2_sub : ((Kᗮ).orthogonalProjection (x - (K.orthogonalProjection x : E)) : E) =
+      x - (K.orthogonalProjection x : E) :=
+    congrArg Subtype.val ((Kᗮ).orthogonalProjection_mem_subspace_eq_self ⟨_, hmem⟩)
+  have hP2_K : ((Kᗮ).orthogonalProjection (K.orthogonalProjection x : E) : E) = 0 := by
+    have hmem_orth : (K.orthogonalProjection x : E) ∈ (Kᗮ)ᗮ := by
+      rw [Submodule.mem_orthogonal]
+      intro w hw
+      have h0 := (Submodule.mem_orthogonal K w).mp hw _ (K.orthogonalProjection x).2
+      have := congrArg star h0
+      simpa [inner_conj_symm] using this
+    exact congrArg Subtype.val (Submodule.orthogonalProjection_mem_subspace_orthogonalComplement_eq_zero hmem_orth)
+  have hP2_eq : ((Kᗮ).orthogonalProjection x : E) = x - (K.orthogonalProjection x : E) := by
+    have hsplit : x = (x - (K.orthogonalProjection x : E)) + (K.orthogonalProjection x : E) := by abel
+    conv_lhs => rw [hsplit]
+    rw [map_add, Submodule.coe_add, hP2_sub, hP2_K, add_zero]
+  rw [hP2_eq]
+  abel
+
+private lemma tendsto_sum_zero {ι : Type*} {F : Type*} [NormedAddCommGroup F]
+    (s : Finset ι) (f : ι → ℕ → F) (hf : ∀ i ∈ s, Tendsto (f i) atTop (nhds 0)) :
+    Tendsto (fun n : ℕ => ∑ i ∈ s, f i n) atTop (nhds 0) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using tendsto_const_nhds
+  | insert a s ha ih =>
+    have h1 := hf a (Finset.mem_insert_self a s)
+    have h2 := ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))
+    have hadd := h1.add h2
+    rw [add_zero] at hadd
+    exact hadd.congr fun n => (Finset.sum_insert ha).symm
+
 /-- **General Weakly-Null Unit Sequence Criterion (`ModularEndpoint`, §8):**
 If `v : ℕ → E` is a sequence of unit vectors converging weakly to `0` (`∀ w, ⟪w, v n⟫ → 0`) such
 that `‖S (v n)‖ → 0`, then `HasNullVectorsOnFiniteCodim S`. -/
@@ -97,7 +132,7 @@ theorem hasNullVectorsOnFiniteCodim_of_weaklyNull_unit_seq
         intro i
         have hinner_eq : ∀ n : ℕ, ⟪b i, PKorth (v n)⟫_ℂ = ⟪((b i : Kᗮ) : E), v n⟫_ℂ := by
           intro n
-          have hsplit := Submodule.orthogonalProjection_add_orthogonalProjection_orthogonal K (v n)
+          have hsplit := orth_proj_decomp K (v n)
           have horth : ⟪((b i : Kᗮ) : E), (PK (v n) : E)⟫_ℂ = 0 := by
             have h0 := (Submodule.mem_orthogonal K _).mp (b i).2 (PK (v n) : E) (PK (v n)).2
             have := congrArg star h0
@@ -108,20 +143,22 @@ theorem hasNullVectorsOnFiniteCodim_of_weaklyNull_unit_seq
         have h1 : Tendsto (fun n : ℕ => ⟪b i, PKorth (v n)⟫_ℂ) atTop (nhds 0) :=
           (hv_weak ((b i : Kᗮ) : E)).congr fun n => (hinner_eq n).symm
         simpa using h1.smul_const (b i)
-      have hsum := tendsto_finset_sum Finset.univ fun i _ => hterm i
-      simp only [Finset.sum_const_zero] at hsum
+      have hsum := tendsto_sum_zero Finset.univ (fun i n => ⟪b i, PKorth (v n)⟫_ℂ • b i)
+        (fun i _ => hterm i)
       exact hsum.congr fun n => (hexp n).symm
-    have hnorm := (continuous_norm.tendsto (0 : Kᗮ)).comp hlim_vec
-    simpa using hnorm
+    have hnorm : Tendsto (fun n : ℕ => ‖PKorth (v n)‖) atTop (nhds ‖(0 : Kᗮ)‖) :=
+      (continuous_norm.tendsto (0 : Kᗮ)).comp hlim_vec
+    rw [norm_zero] at hnorm
+    exact hnorm
   have hPK_norm : Tendsto (fun n : ℕ => ‖(PK (v n) : E)‖) atTop (nhds 1) := by
     have hsq : ∀ n : ℕ, ‖(PK (v n) : E)‖ ^ 2 + ‖(PKorth (v n) : E)‖ ^ 2 = 1 := by
       intro n
-      have hsplit := Submodule.orthogonalProjection_add_orthogonalProjection_orthogonal K (v n)
+      have hsplit := orth_proj_decomp K (v n)
       have horth : ⟪(PK (v n) : E), (PKorth (v n) : E)⟫_ℂ = 0 :=
         (Submodule.mem_orthogonal K _).mp (PKorth (v n)).2 _ (PK (v n)).2
       have hpyth : ‖(PK (v n) : E) + (PKorth (v n) : E)‖ ^ 2 =
           ‖(PK (v n) : E)‖ ^ 2 + ‖(PKorth (v n) : E)‖ ^ 2 := by
-        rw [norm_add_sq_real, horth, Complex.zero_re]
+        rw [norm_add_sq (𝕜 := ℂ), horth, RCLike.zero_re]
         ring
       rw [hsplit, hv_norm n, one_pow] at hpyth
       exact hpyth.symm
@@ -137,13 +174,11 @@ theorem hasNullVectorsOnFiniteCodim_of_weaklyNull_unit_seq
     have hle : ∀ n : ℕ, ‖S (PK (v n) : E)‖ ≤ ‖S (v n)‖ + ‖S‖ * ‖(PKorth (v n) : E)‖ := by
       intro n
       have hsplit : (PK (v n) : E) = v n - (PKorth (v n) : E) :=
-        eq_sub_of_add_eq (Submodule.orthogonalProjection_add_orthogonalProjection_orthogonal K (v n))
+        eq_sub_of_add_eq (orth_proj_decomp K (v n))
       rw [hsplit, map_sub]
-      calc
-        ‖S (v n) - S (PKorth (v n) : E)‖
-            ≤ ‖S (v n)‖ + ‖S (PKorth (v n) : E)‖ := norm_sub_le _ _
-        _ ≤ ‖S (v n)‖ + ‖S‖ * ‖(PKorth (v n) : E)‖ :=
-            add_le_add_left (S.le_opNorm _) _
+      have h1 := norm_sub_le (S (v n)) (S (PKorth (v n) : E))
+      have h2 := S.le_opNorm (PKorth (v n) : E)
+      linarith
     have hrhs : Tendsto (fun n : ℕ => ‖S (v n)‖ + ‖S‖ * ‖(PKorth (v n) : E)‖) atTop (nhds 0) := by
       simpa using hv_S.add (hPKorth_zero.const_mul ‖S‖)
     exact squeeze_zero (fun _ => norm_nonneg _) hle hrhs
@@ -188,37 +223,37 @@ private lemma hardy_norm_sq (f : HardySpace) :
   change (inner ℂ ((f : ℝ → ℂ) t) ((f : ℝ → ℂ) t)).re = ‖(f : ℝ → ℂ) t‖ ^ 2
   rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]; norm_cast
 
+/-- Tail integral identity `∫_{t > δ} e^{-c t} dt = e^{-c δ} / c` for `c > 0`, proved via FTC on `(δ, ∞)`. -/
+lemma integral_exp_neg_mul_Ioi_shift {c δ : ℝ} (hc : 0 < c) :
+    ∫ t in Set.Ioi δ, Real.exp (-(c * t)) = Real.exp (-(c * δ)) / c := by
+  let F : ℝ → ℝ := fun t => -(Real.exp (-(c * t)) / c)
+  have hderiv : ∀ t ∈ Set.Ici δ, HasDerivAt F (Real.exp (-(c * t))) t := by
+    intro t _
+    have hlin : HasDerivAt (fun s : ℝ => -(c * s)) (-c) t := by
+      have h1 : HasDerivAt (fun s : ℝ => c * s) c t := by simpa using (hasDerivAt_id t).const_mul c
+      exact h1.neg
+    have hexp : HasDerivAt (fun s : ℝ => Real.exp (-(c * s))) (Real.exp (-(c * t)) * (-c)) t :=
+      hlin.exp
+    have hdiv := (hexp.div_const c).neg
+    refine hdiv.congr_deriv ?_
+    field_simp [hc.ne']
+  have htend : Tendsto F atTop (nhds 0) := by
+    have hneg : Tendsto (fun t : ℝ => -(c * t)) atTop atBot := by
+      rw [tendsto_neg_atBot_iff]
+      exact tendsto_id.const_mul_atTop hc
+    have h0 : Tendsto (fun t : ℝ => Real.exp (-(c * t))) atTop (nhds 0) :=
+      Real.tendsto_exp_atBot.comp hneg
+    simpa [F] using (h0.div_const c).neg
+  have hint : IntegrableOn (fun t : ℝ => Real.exp (-(c * t))) (Set.Ioi δ) volume :=
+    (integrableOn_exp_mul_Ioi (by linarith : -c < 0) δ).congr_fun (fun t _ => by ring_nf) measurableSet_Ioi
+  have hftc := integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hint htend
+  rw [hftc]
+  simp [F]
+
 /-- Integral identity `∫_{t > 0} e^{-c t} dt = 1 / c` for `c > 0`. -/
 lemma integral_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) :
     ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(c * t)) = 1 / c := by
-  have h1 := integral_exp_neg_mul_rpow zero_lt_one hc
-  simp only [sub_self, Real.rpow_zero, mul_one, Real.Gamma_one, Real.rpow_one, one_div] at h1
-  simpa [mul_comm, neg_mul] using h1
-
-/-- Tail integral identity `∫_{t > δ} e^{-c t} dt = e^{-c δ} / c` for `c > 0`. -/
-lemma integral_exp_neg_mul_Ioi_shift {c δ : ℝ} (hc : 0 < c) :
-    ∫ t in Set.Ioi δ, Real.exp (-(c * t)) = Real.exp (-(c * δ)) / c := by
-  have hset : (fun t : ℝ => t + δ) '' Set.Ioi (0 : ℝ) = Set.Ioi δ := by
-    ext x
-    simp only [Set.mem_image, Set.mem_Ioi]
-    constructor
-    · rintro ⟨t, ht, rfl⟩; linarith
-    · intro hx; exact ⟨x - δ, by linarith, by ring⟩
-  have hrew : ∫ t in Set.Ioi δ, Real.exp (-(c * t)) =
-      ∫ t in Set.Ioi (0 : ℝ), Real.exp (-(c * (t + δ))) := by
-    rw [← hset, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi
-      (fun x _ => (hasDerivAt_id x).add_const δ |>.hasDerivWithinAt)
-      (fun a _ b _ h => by linarith)]
-    simp
-  rw [hrew]
-  have hfac : (fun t : ℝ => Real.exp (-(c * (t + δ)))) =
-      fun t : ℝ => Real.exp (-(c * δ)) * Real.exp (-(c * t)) := by
-    funext t
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  rw [hfac, integral_const_mul, integral_exp_neg_mul_Ioi hc]
-  ring
+  simpa using integral_exp_neg_mul_Ioi_shift (c := c) (δ := 0) hc
 
 private lemma measurePreserving_sub_Ioi (u : ℝ) :
     MeasurePreserving (fun t : ℝ => t - u) (volume.restrict (Set.Ioi u)) halfLineMeasure := by
@@ -234,20 +269,28 @@ private lemma measurePreserving_add_Ioi (u : ℝ) :
   have hmp := (measurePreserving_add_right volume u).restrict_preimage (s := Set.Ioi u) measurableSet_Ioi
   simpa [halfLineMeasure, hpre] using hmp
 
+private lemma expKernel_memLp (a : ℝ) (ha : 0 < a) :
+    MemLp (fun t : ℝ => Complex.exp (-(a : ℂ) * (t : ℂ))) 2 halfLineMeasure := by
+  rw [memLp_two_iff_integrable_sq_norm]
+  · have hnorm_eq : ∀ t : ℝ, ‖Complex.exp (-(a : ℂ) * (t : ℂ))‖ ^ 2 = Real.exp (-((2 * a) * t)) := by
+      intro t
+      rw [Complex.norm_exp]
+      have hre : (-(a : ℂ) * (t : ℂ)).re = -(a * t) := by simp
+      rw [hre, ← Real.exp_nat_mul]
+      congr 1; push_cast; ring
+    simp_rw [hnorm_eq]
+    exact (integrableOn_exp_mul_Ioi (by linarith : -(2 * a) < 0) 0).congr_fun
+      (fun t _ => by ring_nf) measurableSet_Ioi
+  · exact (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)).aestronglyMeasurable
+
 /-- Concrete reproducing kernel `k_a(t) = e^{-a t}` (`a > 0`) in `HardySpace = L²((0, ∞), dt)`. -/
 noncomputable def expKernel (a : ℝ) (ha : 0 < a) : HardySpace :=
-  MemLp.toLp (fun t : ℝ => Complex.exp (-(a : ℂ) * (t : ℂ))) (by
-    rw [memLp_two_iff_integrable_sq_norm]
-    · have hnorm_eq : ∀ t : ℝ, ‖Complex.exp (-(a : ℂ) * (t : ℂ))‖ ^ 2 = Real.exp (-((2 * a) * t)) := by
-        intro t
-        rw [Complex.norm_exp]
-        have hre : (-(a : ℂ) * (t : ℂ)).re = -(a * t) := by simp
-        rw [hre, ← Real.exp_nat_mul]
-        congr 1; push_cast; ring
-      simp_rw [hnorm_eq]
-      exact (integrableOn_exp_mul_Ioi (by linarith : -(2 * a) < 0) 0).congr_fun
-        (fun t _ => by ring_nf) measurableSet_Ioi
-    · exact (Complex.continuous_exp.comp (continuous_const.mul Complex.continuous_ofReal)).aestronglyMeasurable)
+  (expKernel_memLp a ha).toLp _
+
+private lemma expKernel_ae (a : ℝ) (ha : 0 < a) :
+    ((expKernel a ha : HardySpace) : ℝ → ℂ) =ᵐ[halfLineMeasure]
+      fun t : ℝ => Complex.exp (-(a : ℂ) * (t : ℂ)) :=
+  (expKernel_memLp a ha).coeFn_toLp
 
 /-- Exact squared norm `‖expKernel a ha‖² = 1 / (2 a)`. -/
 theorem expKernel_norm_sq (a : ℝ) (ha : 0 < a) :
@@ -256,7 +299,7 @@ theorem expKernel_norm_sq (a : ℝ) (ha : 0 < a) :
   have h1 : ∫ t : ℝ, ‖((expKernel a ha : HardySpace) : ℝ → ℂ) t‖ ^ 2 ∂halfLineMeasure =
       ∫ t in Set.Ioi (0 : ℝ), Real.exp (-((2 * a) * t)) := by
     refine integral_congr_ae ?_
-    filter_upwards [MemLp.coeFn_toLp _] with t ht
+    filter_upwards [expKernel_ae a ha] with t ht
     rw [ht, Complex.norm_exp]
     have hre : (-(a : ℂ) * (t : ℂ)).re = -(a * t) := by simp
     rw [hre, ← Real.exp_nat_mul]
@@ -278,7 +321,7 @@ theorem expKernel_inner (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
   have h1 : ∫ t : ℝ, inner ℂ ((expKernel a ha : ℝ → ℂ) t) ((expKernel b hb : ℝ → ℂ) t) ∂halfLineMeasure =
       ∫ t in Set.Ioi (0 : ℝ), ((Real.exp (-((a + b) * t)) : ℝ) : ℂ) := by
     refine integral_congr_ae ?_
-    filter_upwards [MemLp.coeFn_toLp _, MemLp.coeFn_toLp _] with t hta htb
+    filter_upwards [expKernel_ae a ha, expKernel_ae b hb] with t hta htb
     rw [hta, htb, RCLike.inner_apply]
     have hconj : (starRingEnd ℂ) (Complex.exp (-(a : ℂ) * (t : ℂ))) =
         Complex.exp (-(a : ℂ) * (t : ℂ)) := by
@@ -287,7 +330,13 @@ theorem expKernel_inner (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     have hcast : -(b : ℂ) * (t : ℂ) + -(a : ℂ) * (t : ℂ) = (((-((a + b) * t) : ℝ) : ℂ)) := by
       push_cast; ring
     rw [hcast, Complex.ofReal_exp]
-  rw [h1, integral_ofReal, integral_exp_neg_mul_Ioi (by linarith)]
+  rw [h1]
+  have hint_r : IntegrableOn (fun t : ℝ => Real.exp (-((a + b) * t))) (Set.Ioi 0) volume :=
+    (integrableOn_exp_mul_Ioi (by linarith : -(a + b) < 0) 0).congr_fun
+      (fun t _ => by ring_nf) measurableSet_Ioi
+  have hcomm := Complex.ofRealCLM.integral_comp_comm hint_r
+  change ∫ t in Set.Ioi (0 : ℝ), Complex.ofRealCLM (Real.exp (-((a + b) * t))) = _
+  rw [hcomm, Complex.ofRealCLM_apply, integral_exp_neg_mul_Ioi (by linarith)]
 
 /-- Normalized reproducing kernel `e_a := √(2 a) • expKernel a ha` (`‖e_a‖ = 1`). -/
 noncomputable def normalizedKernel (a : ℝ) (ha : 0 < a) : HardySpace :=
@@ -300,6 +349,14 @@ theorem normalizedKernel_norm (a : ℝ) (ha : 0 < a) :
     expKernel_norm a ha]
   have hpos : Real.sqrt (2 * a) ≠ 0 := (Real.sqrt_pos.mpr (by linarith)).ne'
   field_simp [hpos]
+
+private lemma normalizedKernel_ae (a : ℝ) (ha : 0 < a) :
+    ((normalizedKernel a ha : HardySpace) : ℝ → ℂ) =ᵐ[halfLineMeasure]
+      fun t : ℝ => ((Real.sqrt (2 * a) : ℝ) : ℂ) * Complex.exp (-(a : ℂ) * (t : ℂ)) := by
+  filter_upwards [Lp.coeFn_smul ((Real.sqrt (2 * a) : ℝ) : ℂ) (expKernel a ha),
+    expKernel_ae a ha] with t h1 h2
+  change (((((Real.sqrt (2 * a) : ℝ) : ℂ) • expKernel a ha : HardySpace) : ℝ → ℂ) t) = _
+  rw [h1, Pi.smul_apply, h2, smul_eq_mul]
 
 /-- **Weak Nullity of Normalized Reproducing Kernels (`ModularEndpoint`, §8):**
 For EVERY `f : HardySpace`, `⟪f, normalizedKernel (n + 1)⟫_ℂ → 0` as `n → ∞`. -/
@@ -319,7 +376,7 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
       (fun m => Eventually.of_forall fun t => ?_) ?_
     · rw [Real.norm_eq_abs, abs_of_nonneg (Set.indicator_nonneg (fun _ _ => sq_nonneg _) t)]
       exact Set.indicator_le_self' (fun _ _ => sq_nonneg _) t
-    · rw [ae_restrict_iff' measurableSet_Ioi]
+    · rw [halfLineMeasure, ae_restrict_iff' measurableSet_Ioi]
       filter_upwards with t ht
       simp only [Set.mem_Ioi] at ht
       obtain ⟨M, hM⟩ := exists_nat_gt (1 / t)
@@ -351,20 +408,20 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)]
   set a : ℝ := (n : ℝ) + 1
   have ha : 0 < a := by positivity
+  let kfn : ℝ → ℝ := fun t => Real.sqrt (2 * a) * Real.exp (-(a * t))
   have hinner_eq : ⟪f, normalizedKernel a ha⟫_ℂ =
       ∫ t : ℝ, inner ℂ ((f : ℝ → ℂ) t) (((Real.sqrt (2 * a) : ℝ) : ℂ) * Complex.exp (-(a : ℂ) * (t : ℂ)))
         ∂halfLineMeasure := by
     rw [L2.inner_def]
     refine integral_congr_ae ?_
-    filter_upwards [Lp.coeFn_smul ((Real.sqrt (2 * a) : ℝ) : ℂ) (expKernel a ha),
-      MemLp.coeFn_toLp _] with t h1 h2
-    rw [h1, Pi.smul_apply, h2, smul_eq_mul]
-  let kfn : ℝ → ℝ := fun t => Real.sqrt (2 * a) * Real.exp (-(a * t))
+    filter_upwards [normalizedKernel_ae a ha] with t ht
+    rw [ht]
   have hnorm_le : ‖⟪f, normalizedKernel a ha⟫_ℂ‖ ≤
       ∫ t : ℝ, ‖(f : ℝ → ℂ) t‖ * kfn t ∂halfLineMeasure := by
     rw [hinner_eq]
     refine le_trans (norm_integral_le_integral_norm _) ?_
     refine le_of_eq (integral_congr_ae (Eventually.of_forall fun t => ?_))
+    dsimp only [kfn]
     rw [RCLike.inner_apply, norm_mul, Complex.norm_conj, norm_mul, Complex.norm_real,
       Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _), Complex.norm_exp]
     have hre : (-(a : ℂ) * (t : ℂ)).re = -(a * t) := by simp
@@ -413,8 +470,11 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
           have hdiv : (c / 2) * g t ^ 2 + (1 / (2 * c)) * h t ^ 2 =
               (c * g t ^ 2 + c⁻¹ * h t ^ 2) / 2 := by field_simp [hc_pos.ne']
           linarith
-        have hint_le := integral_mono hgh ((hg2.const_mul (c / 2)).add (hh2.const_mul (1 / (2 * c)))) hpt
-        rw [integral_add (hg2.const_mul _) (hh2.const_mul _), integral_const_mul, integral_const_mul] at hint_le
+        have hrhs_int : Integrable (fun t => (c / 2) * g t ^ 2 + (1 / (2 * c)) * h t ^ 2) halfLineMeasure :=
+          (hg2.const_mul (c / 2)).add (hh2.const_mul (1 / (2 * c)))
+        have hint_le := integral_mono hgh hrhs_int hpt
+        rw [integral_add (hg2.const_mul (c / 2)) (hh2.const_mul (1 / (2 * c))),
+          integral_const_mul, integral_const_mul] at hint_le
         have hval : (c / 2) * A + (1 / (2 * c)) * B = Real.sqrt A * Real.sqrt B := by
           have hc_eq : c = Real.sqrt B / Real.sqrt A := Real.sqrt_div hB_nn A
           have hsrA : Real.sqrt A ≠ 0 := (Real.sqrt_pos.mpr hA_pos).ne'
@@ -434,9 +494,8 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
   have hprod_int : Integrable (fun t => ‖(f : ℝ → ℂ) t‖ * kfn t) halfLineMeasure := by
     have h1 := L2.integrable_inner f (normalizedKernel a ha)
     refine h1.norm.congr ?_
-    filter_upwards [Lp.coeFn_smul ((Real.sqrt (2 * a) : ℝ) : ℂ) (expKernel a ha),
-      MemLp.coeFn_toLp _] with t h1t h2t
-    rw [h1t, Pi.smul_apply, h2t, smul_eq_mul, RCLike.inner_apply, norm_mul, Complex.norm_conj,
+    filter_upwards [normalizedKernel_ae a ha] with t ht
+    rw [ht, RCLike.inner_apply, norm_mul, Complex.norm_conj,
       norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
       Complex.norm_exp]
     have hre : (-(a : ℂ) * (t : ℂ)).re = -(a * t) := by simp
@@ -454,6 +513,10 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
       filter_upwards with t; by_cases ht : t ∈ Set.Ioi δ <;> simp [ht]
     rw [← integral_add hi1 hi2]
     refine integral_congr_ae ?_
+    change ∀ᵐ t ∂(volume.restrict (Set.Ioi (0 : ℝ))),
+      ‖(f : ℝ → ℂ) t‖ * kfn t =
+        Set.indicator (Set.Ioc 0 δ) (fun t => ‖(f : ℝ → ℂ) t‖) t * kfn t +
+        ‖(f : ℝ → ℂ) t‖ * Set.indicator (Set.Ioi δ) kfn t
     rw [ae_restrict_iff' measurableSet_Ioi]
     filter_upwards with t ht
     simp only [Set.mem_Ioi] at ht
@@ -557,7 +620,8 @@ noncomputable def rightShift (u : ℝ) (hu : 0 ≤ u) : HardySpace →L[ℂ] Har
           rw [← hres, ae_restrict_iff' measurableSet_Ioi] at h1
           filter_upwards [h1] with t ht
           by_cases htu : t ∈ Set.Ioi u
-          · simp [htu, ht htu]
+          · rw [Set.indicator_of_mem htu, Set.indicator_of_mem htu, Set.indicator_of_mem htu]
+            exact ht htu
           · simp [htu]
         filter_upwards [(rightShift_memLp u hu (f + g)).coeFn_toLp,
           (rightShift_memLp u hu f).coeFn_toLp, (rightShift_memLp u hu g).coeFn_toLp,
@@ -579,7 +643,8 @@ noncomputable def rightShift (u : ℝ) (hu : 0 ≤ u) : HardySpace →L[ℂ] Har
           rw [← hres, ae_restrict_iff' measurableSet_Ioi] at h1
           filter_upwards [h1] with t ht
           by_cases htu : t ∈ Set.Ioi u
-          · simp [htu, ht htu]
+          · rw [Set.indicator_of_mem htu, Set.indicator_of_mem htu]
+            exact ht htu
           · simp [htu]
         filter_upwards [(rightShift_memLp u hu (c • f)).coeFn_toLp,
           (rightShift_memLp u hu f).coeFn_toLp,
@@ -590,19 +655,27 @@ noncomputable def rightShift (u : ℝ) (hu : 0 ≤ u) : HardySpace →L[ℂ] Har
     1
     (fun f => by
       rw [one_mul]
-      have hsq_eq : ‖(rightShift_memLp u hu f).toLp _‖ ^ 2 = ‖f‖ ^ 2 := by
+      let g : HardySpace := (rightShift_memLp u hu f).toLp _
+      have hsq_eq : ‖g‖ ^ 2 = ‖f‖ ^ 2 := by
         rw [hardy_norm_sq, hardy_norm_sq]
-        have h1 : ∫ t, ‖(((rightShift_memLp u hu f).toLp _ : HardySpace) : ℝ → ℂ) t‖ ^ 2 ∂halfLineMeasure =
+        have h1 : ∫ t, ‖(g : ℝ → ℂ) t‖ ^ 2 ∂halfLineMeasure =
             ∫ t, Set.indicator (Set.Ioi u) (fun s => ‖(f : ℝ → ℂ) (s - u)‖ ^ 2) t ∂halfLineMeasure := by
           refine integral_congr_ae ?_
           filter_upwards [(rightShift_memLp u hu f).coeFn_toLp] with t ht
+          change ‖((rightShift_memLp u hu f).toLp _ : ℝ → ℂ) t‖ ^ 2 = _
           rw [ht]
           by_cases htu : t ∈ Set.Ioi u <;> simp [htu]
         rw [h1, integral_indicator measurableSet_Ioi,
           Measure.restrict_restrict_of_subset (Set.Ioi_subset_Ioi hu)]
         exact (measurePreserving_sub_Ioi u).integral_comp (measurableEmbedding_subRight u)
           (fun s : ℝ => ‖(f : ℝ → ℂ) s‖ ^ 2)
-      exact le_of_eq (by nlinarith [norm_nonneg ((rightShift_memLp u hu f).toLp _), norm_nonneg f]))
+      change ‖g‖ ≤ ‖f‖
+      nlinarith [norm_nonneg g, norm_nonneg f])
+
+private lemma rightShift_ae (u : ℝ) (hu : 0 ≤ u) (f : HardySpace) :
+    ((rightShift u hu f : HardySpace) : ℝ → ℂ) =ᵐ[halfLineMeasure]
+      Set.indicator (Set.Ioi u) (fun t : ℝ => (f : ℝ → ℂ) (t - u)) :=
+  (rightShift_memLp u hu f).coeFn_toLp
 
 /-- `rightShift u hu` is an exact isometry (`‖rightShift u hu f‖ = ‖f‖`). -/
 theorem rightShift_isometry (u : ℝ) (hu : 0 ≤ u) (f : HardySpace) :
@@ -612,7 +685,7 @@ theorem rightShift_isometry (u : ℝ) (hu : 0 ≤ u) (f : HardySpace) :
     have h1 : ∫ t, ‖((rightShift u hu f : HardySpace) : ℝ → ℂ) t‖ ^ 2 ∂halfLineMeasure =
         ∫ t, Set.indicator (Set.Ioi u) (fun s => ‖(f : ℝ → ℂ) (s - u)‖ ^ 2) t ∂halfLineMeasure := by
       refine integral_congr_ae ?_
-      filter_upwards [(rightShift_memLp u hu f).coeFn_toLp] with t ht
+      filter_upwards [rightShift_ae u hu f] with t ht
       rw [ht]
       by_cases htu : t ∈ Set.Ioi u <;> simp [htu]
     rw [h1, integral_indicator measurableSet_Ioi,
@@ -660,14 +733,17 @@ noncomputable def leftShift (u : ℝ) (hu : 0 ≤ u) : HardySpace →L[ℂ] Hard
     1
     (fun f => by
       rw [one_mul]
-      have hsq_le : ‖(leftShift_memLp u hu f).toLp _‖ ^ 2 ≤ ‖f‖ ^ 2 := by
+      let g : HardySpace := (leftShift_memLp u hu f).toLp _
+      have hsq_le : ‖g‖ ^ 2 ≤ ‖f‖ ^ 2 := by
         rw [hardy_norm_sq, hardy_norm_sq]
-        have h1 : ∫ t, ‖(((leftShift_memLp u hu f).toLp _ : HardySpace) : ℝ → ℂ) t‖ ^ 2 ∂halfLineMeasure =
+        have h1 : ∫ t, ‖(g : ℝ → ℂ) t‖ ^ 2 ∂halfLineMeasure =
             ∫ t in Set.Ioi u, ‖(f : ℝ → ℂ) t‖ ^ 2 := by
-          have h2 : ∫ t, ‖(((leftShift_memLp u hu f).toLp _ : HardySpace) : ℝ → ℂ) t‖ ^ 2 ∂halfLineMeasure =
+          have h2 : ∫ t, ‖(g : ℝ → ℂ) t‖ ^ 2 ∂halfLineMeasure =
               ∫ t, ‖(f : ℝ → ℂ) (t + u)‖ ^ 2 ∂halfLineMeasure := by
             refine integral_congr_ae ?_
-            filter_upwards [(leftShift_memLp u hu f).coeFn_toLp] with t ht; rw [ht]
+            filter_upwards [(leftShift_memLp u hu f).coeFn_toLp] with t ht
+            change ‖((leftShift_memLp u hu f).toLp _ : ℝ → ℂ) t‖ ^ 2 = _
+            rw [ht]
           rw [h2]
           exact (measurePreserving_add_Ioi u).integral_comp (measurableEmbedding_addRight u)
             (fun s : ℝ => ‖(f : ℝ → ℂ) s‖ ^ 2)
@@ -676,7 +752,13 @@ noncomputable def leftShift (u : ℝ) (hu : 0 ≤ u) : HardySpace →L[ℂ] Hard
           (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable f)).mp (Lp.memLp f)
         exact setIntegral_mono_set hf_sq (Eventually.of_forall fun _ => sq_nonneg _)
           (Eventually.of_forall fun _ ht => Set.Ioi_subset_Ioi hu ht)
-      nlinarith [norm_nonneg ((leftShift_memLp u hu f).toLp _), norm_nonneg f])
+      change ‖g‖ ≤ ‖f‖
+      nlinarith [norm_nonneg g, norm_nonneg f])
+
+private lemma leftShift_ae (u : ℝ) (hu : 0 ≤ u) (f : HardySpace) :
+    ((leftShift u hu f : HardySpace) : ℝ → ℂ) =ᵐ[halfLineMeasure]
+      fun t : ℝ => (f : ℝ → ℂ) (t + u) :=
+  (leftShift_memLp u hu f).coeFn_toLp
 
 /-- Exact adjoint identity `⟪rightShift u hu f, g⟫_ℂ = ⟪f, leftShift u hu g⟫_ℂ`. -/
 theorem rightShift_inner_leftShift (u : ℝ) (hu : 0 ≤ u) (f g : HardySpace) :
@@ -688,7 +770,7 @@ theorem rightShift_inner_leftShift (u : ℝ) (hu : 0 ≤ u) (f g : HardySpace) :
         ∫ t, Set.indicator (Set.Ioi u) (fun s => inner ℂ ((f : ℝ → ℂ) (s - u)) ((g : ℝ → ℂ) s)) t
           ∂halfLineMeasure := by
       refine integral_congr_ae ?_
-      filter_upwards [(rightShift_memLp u hu f).coeFn_toLp] with t ht
+      filter_upwards [rightShift_ae u hu f] with t ht
       rw [ht]
       by_cases htu : t ∈ Set.Ioi u <;> simp [htu]
     rw [hae, integral_indicator measurableSet_Ioi,
@@ -696,7 +778,7 @@ theorem rightShift_inner_leftShift (u : ℝ) (hu : 0 ≤ u) (f g : HardySpace) :
   have h2 : ∫ t, inner ℂ ((f : ℝ → ℂ) t) ((leftShift u hu g : ℝ → ℂ) t) ∂halfLineMeasure =
       ∫ t, inner ℂ ((f : ℝ → ℂ) t) ((g : ℝ → ℂ) (t + u)) ∂halfLineMeasure := by
     refine integral_congr_ae ?_
-    filter_upwards [(leftShift_memLp u hu g).coeFn_toLp] with t ht; rw [ht]
+    filter_upwards [leftShift_ae u hu g] with t ht; rw [ht]
   rw [h1, h2]
   have hcomp := (measurePreserving_add_Ioi u).integral_comp (measurableEmbedding_addRight u)
     (fun s : ℝ => inner ℂ ((f : ℝ → ℂ) (s - u)) ((g : ℝ → ℂ) s))
@@ -714,10 +796,10 @@ theorem leftShift_expKernel (u : ℝ) (hu : 0 ≤ u) (a : ℝ) (ha : 0 < a) :
       ((expKernel a ha : HardySpace) : ℝ → ℂ) (t + u) =
         Complex.exp (-(a : ℂ) * ((t + u : ℝ) : ℂ)) :=
     hmp.quasiMeasurePreserving.ae
-      (ae_mono (Measure.restrict_mono (Set.Ioi_subset_Ioi hu) le_rfl) (MemLp.coeFn_toLp _))
-  filter_upwards [(leftShift_memLp u hu (expKernel a ha)).coeFn_toLp,
+      (ae_mono (Measure.restrict_mono (Set.Ioi_subset_Ioi hu) le_rfl) (expKernel_ae a ha))
+  filter_upwards [leftShift_ae u hu (expKernel a ha),
     Lp.coeFn_smul ((Real.exp (-(u * a)) : ℝ) : ℂ) (expKernel a ha),
-    MemLp.coeFn_toLp _, hae] with t h1 h2 h3 h4
+    expKernel_ae a ha, hae] with t h1 h2 h3 h4
   rw [h1, h2, Pi.smul_apply, h3, h4, smul_eq_mul, ← Complex.ofReal_exp, ← Complex.exp_add]
   congr 1
   push_cast
@@ -740,9 +822,9 @@ theorem rightShift_comm (c u : ℝ) (hc : 0 ≤ c) (hu : 0 ≤ u) :
     have h1 : ∀ᵐ t ∂(volume.restrict (Set.Ioi x)),
         ((rightShift y hy f : HardySpace) : ℝ → ℂ) (t - x) =
           Set.indicator (Set.Ioi y) (fun s => (f : ℝ → ℂ) (s - y)) (t - x) :=
-      hmpx.quasiMeasurePreserving.ae (rightShift_memLp y hy f).coeFn_toLp
+      hmpx.quasiMeasurePreserving.ae (rightShift_ae y hy f)
     rw [← hres, ae_restrict_iff' measurableSet_Ioi] at h1
-    filter_upwards [(rightShift_memLp x hx (rightShift y hy f)).coeFn_toLp, h1] with t ht1 ht2
+    filter_upwards [rightShift_ae x hx (rightShift y hy f), h1] with t ht1 ht2
     rw [ht1]
     by_cases htx : t ∈ Set.Ioi x
     · rw [Set.indicator_of_mem htx, ht2 htx]
@@ -790,6 +872,7 @@ theorem leftShift_mapsTo_modelSpace {J : HardySpace →L[ℂ] HardySpace}
   intro x hx
   rw [Submodule.mem_orthogonal] at hx ⊢
   rintro _ ⟨f, rfl⟩
+  change ⟪J f, leftShift u hu x⟫_ℂ = 0
   rw [← rightShift_inner_leftShift u hu (J f) x]
   have hJf : rightShift u hu (J f) = J (rightShift u hu f) := by
     have h := congrArg (fun L : HardySpace →L[ℂ] HardySpace => L f) hcomm
@@ -815,8 +898,7 @@ theorem compressedShift_adjoint_eq (J : HardySpace →L[ℂ] HardySpace)
     (hcomm : ∀ (u : ℝ) (hu : 0 ≤ u), J * rightShift u hu = rightShift u hu * J)
     (u : ℝ) (hu : 0 ≤ u) (x y : ModelSpace J) :
     ⟪compressedShift J u hu x, y⟫_ℂ = ⟪x, compressedShiftAdj J hcomm u hu y⟫_ℂ := by
-  have hsplit := Submodule.orthogonalProjection_add_orthogonalProjection_orthogonal (ModelSpace J)
-    (rightShift u hu x.1)
+  have hsplit := orth_proj_decomp (ModelSpace J) (rightShift u hu x.1)
   have horth : ⟪(((ModelSpace J)ᗮ).orthogonalProjection (rightShift u hu x.1) : HardySpace), y.1⟫_ℂ = 0 := by
     have h0 := (Submodule.mem_orthogonal (ModelSpace J) _).mp
       (((ModelSpace J)ᗮ).orthogonalProjection (rightShift u hu x.1)).2 y.1 y.2
@@ -846,32 +928,32 @@ theorem compressedShiftAdj_hasNullVectorsOnFiniteCodim
     (hθ_zero : Tendsto θ atTop (nhds 0))
     (u : ℝ) (hu : 0 < u) :
     HasNullVectorsOnFiniteCodim (compressedShiftAdj J hcomm u hu.le) := by
-  -- Step 1: Exact orthogonal projection of `expKernel a ha` onto `ModelSpace J`:
-  -- `P_M (k_a) = k_a - conj(θ a) • J (k_a)`!
   have hproj_eq : ∀ (a : ℝ) (ha : 0 < a),
       expKernel a ha - (starRingEnd ℂ (θ a)) • J (expKernel a ha) ∈ ModelSpace J := by
     intro a ha
     rw [Submodule.mem_orthogonal]
     rintro _ ⟨f, rfl⟩
+    change ⟪J f, expKernel a ha - (starRingEnd ℂ (θ a)) • J (expKernel a ha)⟫_ℂ = 0
     rw [inner_sub_right, inner_smul_right]
     have h1 : ⟪J f, expKernel a ha⟫_ℂ = (starRingEnd ℂ (θ a)) * ⟪f, expKernel a ha⟫_ℂ := by
       have h0 := congrArg (starRingEnd ℂ) (hsymbol a ha f)
       simpa [inner_conj_symm, map_mul] using h0
     have h2 : ⟪J f, J (expKernel a ha)⟫_ℂ = ⟪f, expKernel a ha⟫_ℂ := by
-      have hJ_iso_map : ∀ x y : HardySpace, ⟪J x, J y⟫_ℂ = ⟪x, y⟫_ℂ := by
-        intro x y
-        let L : HardySpace →ₗᵢ[ℂ] HardySpace :=
-          { toLinearMap := J.toLinearMap, norm_map' := hJ_iso }
-        exact L.inner_map_map x y
-      exact hJ_iso_map f (expKernel a ha)
+      let L : HardySpace →ₗᵢ[ℂ] HardySpace :=
+        { toLinearMap := J.toLinearMap, norm_map' := hJ_iso }
+      exact L.inner_map_map f (expKernel a ha)
     rw [h1, h2, sub_self]
-  -- Exact norm of `P_M (e_a)` where `e_a = normalizedKernel a ha`:
   let p_vec : ∀ (a : ℝ) (ha : 0 < a), ModelSpace J := fun a ha =>
     ⟨normalizedKernel a ha - (starRingEnd ℂ (θ a)) • J (normalizedKernel a ha), by
       have hmem := hproj_eq a ha
       have hsmul := Submodule.smul_mem (ModelSpace J) ((Real.sqrt (2 * a) : ℝ) : ℂ) hmem
-      simpa [normalizedKernel, smul_sub, map_smul, smul_comm] using hsmul⟩
-  have hp_norm_sq : ∀ (a : ℝ) (ha : 0 < a), ‖(p_vec a ha : HardySpace)‖ ^ 2 = 1 - ‖θ a‖ ^ 2 := by
+      have heq : ((Real.sqrt (2 * a) : ℝ) : ℂ) •
+          (expKernel a ha - (starRingEnd ℂ (θ a)) • J (expKernel a ha)) =
+          normalizedKernel a ha - (starRingEnd ℂ (θ a)) • J (normalizedKernel a ha) := by
+        unfold normalizedKernel
+        rw [smul_sub, map_smul, smul_comm]
+      rwa [heq] at hsmul⟩
+  have hp_norm_sq : ∀ (a : ℝ) (ha : 0 < a), ‖p_vec a ha‖ ^ 2 = 1 - ‖θ a‖ ^ 2 := by
     intro a ha
     have horth : ⟪(p_vec a ha : HardySpace), (starRingEnd ℂ (θ a)) • J (normalizedKernel a ha)⟫_ℂ = 0 := by
       have h0 := (Submodule.mem_orthogonal _ _).mp (p_vec a ha).2
@@ -885,12 +967,12 @@ theorem compressedShiftAdj_hasNullVectorsOnFiniteCodim
     have hpyth : ‖normalizedKernel a ha‖ ^ 2 =
         ‖(p_vec a ha : HardySpace)‖ ^ 2 + ‖(starRingEnd ℂ (θ a)) • J (normalizedKernel a ha)‖ ^ 2 := by
       conv_lhs => rw [hsplit]
-      rw [norm_add_sq_real, horth, Complex.zero_re]
+      rw [norm_add_sq (𝕜 := ℂ), horth, RCLike.zero_re]
       ring
     rw [normalizedKernel_norm a ha, one_pow, norm_smul, Complex.norm_conj, hJ_iso,
       normalizedKernel_norm a ha, mul_one] at hpyth
+    change ‖(p_vec a ha : HardySpace)‖ ^ 2 = 1 - ‖θ a‖ ^ 2
     linarith
-  -- Choose `N₀` such that `‖θ (n + 1 + N₀)‖ ≤ 1 / 2` for all `n`:
   have hθ_norm : Tendsto (fun n : ℕ => ‖θ ((n : ℝ) + 1)‖) atTop (nhds 0) :=
     (tendsto_zero_iff_norm_tendsto_zero.mp hθ_zero).comp
       (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
@@ -900,16 +982,15 @@ theorem compressedShiftAdj_hasNullVectorsOnFiniteCodim
     have h := hN₀ (n + N₀) (Nat.le_add_left N₀ n)
     rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)] at h
     exact h.le
-  have hp_norm_ge : ∀ n : ℕ, (1 / 2 : ℝ) ≤ ‖p_vec (((n + N₀ : ℕ) : ℝ) + 1) (by positivity)‖ := by
-    intro n
-    have hsq := hp_norm_sq (((n + N₀ : ℕ) : ℝ) + 1) (by positivity)
-    have hle := hθ_half n
-    have h1 : (1 / 2 : ℝ) ^ 2 ≤ 1 - ‖θ (((n + N₀ : ℕ) : ℝ) + 1)‖ ^ 2 := by
-      nlinarith [norm_nonneg (θ (((n + N₀ : ℕ) : ℝ) + 1))]
-    nlinarith [norm_nonneg (p_vec (((n + N₀ : ℕ) : ℝ) + 1) (by positivity))]
-  -- Define the normalized unit sequence `v n ∈ ModelSpace J`:
   let aSeq : ℕ → ℝ := fun n => ((n + N₀ : ℕ) : ℝ) + 1
   have haSeq_pos : ∀ n : ℕ, 0 < aSeq n := fun n => by dsimp only [aSeq]; positivity
+  have hp_norm_ge : ∀ n : ℕ, (1 / 2 : ℝ) ≤ ‖p_vec (aSeq n) (haSeq_pos n)‖ := by
+    intro n
+    have hsq := hp_norm_sq (aSeq n) (haSeq_pos n)
+    have hle := hθ_half n
+    have h1 : (1 / 2 : ℝ) ^ 2 ≤ 1 - ‖θ (aSeq n)‖ ^ 2 := by
+      nlinarith [norm_nonneg (θ (aSeq n))]
+    nlinarith [norm_nonneg (p_vec (aSeq n) (haSeq_pos n))]
   let v : ℕ → ModelSpace J := fun n =>
     ((‖p_vec (aSeq n) (haSeq_pos n)‖ : ℂ)⁻¹) • p_vec (aSeq n) (haSeq_pos n)
   have hv_norm : ∀ n : ℕ, ‖v n‖ = 1 := by
@@ -918,7 +999,6 @@ theorem compressedShiftAdj_hasNullVectorsOnFiniteCodim
     dsimp only [v]
     rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos,
       inv_mul_cancel₀ hpos.ne']
-  -- Step 2: `v n → 0` weakly in `ModelSpace J` because `⟪w, p_vec a⟫ = ⟪w.1, normalizedKernel a⟫ → 0`!
   have hv_weak : ∀ w : ModelSpace J, Tendsto (fun n : ℕ => ⟪w, v n⟫_ℂ) atTop (nhds 0) := by
     intro w
     have hinner_eq : ∀ n : ℕ, ⟪w, p_vec (aSeq n) (haSeq_pos n)⟫_ℂ =
@@ -947,7 +1027,6 @@ theorem compressedShiftAdj_hasNullVectorsOnFiniteCodim
       (tendsto_zero_iff_norm_tendsto_zero.mp (normalizedKernel_tendsto_weak_zero w.1)).comp
         (tendsto_add_atTop_nat N₀)
     exact squeeze_zero (fun _ => norm_nonneg _) hle (by simpa using hlim_k.const_mul 2)
-  -- Step 3: `‖compressedShiftAdj J hcomm u hu.le (v n)‖ → 0`!
   have hv_S : Tendsto (fun n : ℕ => ‖compressedShiftAdj J hcomm u hu.le (v n)‖) atTop (nhds 0) := by
     have hle : ∀ n : ℕ, ‖compressedShiftAdj J hcomm u hu.le (v n)‖ ≤
         2 * (Real.exp (-(u * aSeq n)) + ‖θ (aSeq n)‖) := by
@@ -965,9 +1044,11 @@ theorem compressedShiftAdj_hasNullVectorsOnFiniteCodim
         rw [map_sub, map_smul]
         have h1 : ‖leftShift u hu.le (normalizedKernel (aSeq n) (haSeq_pos n))‖ =
             Real.exp (-(u * aSeq n)) := by
-          unfold normalizedKernel
-          rw [map_smul, leftShift_expKernel u hu.le (aSeq n) (haSeq_pos n), smul_comm,
-            norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
+          have hl : leftShift u hu.le (normalizedKernel (aSeq n) (haSeq_pos n)) =
+              ((Real.exp (-(u * aSeq n)) : ℝ) : ℂ) • normalizedKernel (aSeq n) (haSeq_pos n) := by
+            unfold normalizedKernel
+            rw [map_smul, leftShift_expKernel u hu.le (aSeq n) (haSeq_pos n), smul_comm]
+          rw [hl, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
             normalizedKernel_norm, mul_one]
         have h2 : ‖(starRingEnd ℂ (θ (aSeq n))) • leftShift u hu.le (J (normalizedKernel (aSeq n) (haSeq_pos n)))‖ ≤
             ‖θ (aSeq n)‖ := by
@@ -1043,22 +1124,22 @@ theorem pureShift_compressedShiftAdj_hasNullVectors (c : ℝ) (hc : 0 < c) (u : 
       rw [tendsto_neg_atBot_iff]
       exact tendsto_id.const_mul_atTop hc
     exact Real.tendsto_exp_atBot.comp hneg
-  simpa using (Complex.continuous_ofReal.tendsto 0).comp hreal
+  have hcomp : Tendsto (fun a : ℝ => ((Real.exp (-(c * a)) : ℝ) : ℂ)) atTop (nhds ((0 : ℝ) : ℂ)) :=
+    (Complex.continuous_ofReal.tendsto 0).comp hreal
+  simpa using hcomp
 
 /-- Non-triviality: for `0 < u < c`, `compressedShiftAdj (rightShift c) u` is strictly NONZERO! -/
 theorem pureShift_compressedShiftAdj_ne_zero {c u : ℝ} (hu : 0 < u) (huc : u < c) :
     compressedShiftAdj (rightShift c (by linarith)) (fun v hv => rightShift_comm c v (by linarith) hv)
       u hu.le ≠ 0 := by
   intro hzero
-  -- Indicator of `(u, c)` lies in `ModelSpace (rightShift c)` and its left shift by `u` is
-  -- indicator of `(0, c - u)` which has squared norm `c - u > 0`:
   have hmem : MemLp (Set.indicator (Set.Ioo u c) (fun _ : ℝ => (1 : ℂ))) 2 halfLineMeasure := by
     rw [memLp_two_iff_integrable_sq_norm]
     · have h1 : Integrable (Set.indicator (Set.Ioo u c) (fun _ : ℝ => (1 : ℝ))) halfLineMeasure := by
         rw [integrable_indicator_iff measurableSet_Ioo]
         exact integrableOn_const (by
-          rw [Measure.restrict_apply_univ]
-          exact lt_of_le_of_lt (Measure.restrict_apply_le _ _)
+          rw [halfLineMeasure, Measure.restrict_apply measurableSet_Ioo]
+          exact lt_of_le_of_lt (measure_mono Set.inter_subset_left)
             (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top))
       refine h1.congr (Eventually.of_forall fun t => ?_)
       by_cases ht : t ∈ Set.Ioo u c <;> simp [ht]
@@ -1067,20 +1148,28 @@ theorem pureShift_compressedShiftAdj_ne_zero {c u : ℝ} (hu : 0 < u) (huc : u <
   have hg_in_M : g ∈ ModelSpace (rightShift c (by linarith)) := by
     rw [Submodule.mem_orthogonal]
     rintro _ ⟨f, rfl⟩
+    change ⟪rightShift c (by linarith) f, g⟫_ℂ = 0
     rw [L2.inner_def]
     refine integral_eq_zero_of_ae ?_
-    filter_upwards [(rightShift_memLp c (by linarith) f).coeFn_toLp, hmem.coeFn_toLp] with t h1 h2
-    rw [h1, h2]
+    filter_upwards [rightShift_ae c (by linarith) f, hmem.coeFn_toLp] with t h1 h2
+    rw [h1]
+    change inner ℂ _ ((hmem.toLp _ : ℝ → ℂ) t) = 0
+    rw [h2]
     by_cases htc : t ∈ Set.Ioi c
     · have hnot : t ∉ Set.Ioo u c := fun h => by simp only [Set.mem_Ioi] at htc; linarith [h.2]
       simp [hnot]
     · simp [htc]
-  have hact := congrArg (fun L : ModelSpace (rightShift c (by linarith)) →L[ℂ] _ => (L ⟨g, hg_in_M⟩ : HardySpace)) hzero
+  let gM : ModelSpace (rightShift c (by linarith)) := ⟨g, hg_in_M⟩
+  have hact : compressedShiftAdj (rightShift c (by linarith))
+      (fun v hv => rightShift_comm c v (by linarith) hv) u hu.le gM = 0 := by
+    rw [hzero]; rfl
   have hnorm0 : ‖leftShift u hu.le g‖ ^ 2 = 0 := by
-    change ‖((compressedShiftAdj (rightShift c (by linarith)) _ u hu.le ⟨g, hg_in_M⟩ : ModelSpace _) : HardySpace)‖ ^ 2 = 0
-    rw [hact]
-    simp
-  -- Compute `‖leftShift u g‖² = c - u > 0`:
+    have hval : ((compressedShiftAdj (rightShift c (by linarith))
+        (fun v hv => rightShift_comm c v (by linarith) hv) u hu.le gM : ModelSpace _) : HardySpace) = 0 :=
+      congrArg Subtype.val hact
+    change ‖leftShift u hu.le g‖ ^ 2 = 0
+    have hls : leftShift u hu.le g = 0 := hval
+    rw [hls, norm_zero, zero_pow two_ne_zero]
   have hnorm_pos : ‖leftShift u hu.le g‖ ^ 2 = c - u := by
     rw [hardy_norm_sq]
     have hmp := measurePreserving_add_Ioi u
@@ -1091,7 +1180,7 @@ theorem pureShift_compressedShiftAdj_ne_zero {c u : ℝ} (hu : 0 < u) (huc : u <
           (g : ℝ → ℂ) (t + u) = Set.indicator (Set.Ioo u c) (fun _ : ℝ => (1 : ℂ)) (t + u) :=
         hmp.quasiMeasurePreserving.ae
           (ae_mono (Measure.restrict_mono (Set.Ioi_subset_Ioi hu.le) le_rfl) hmem.coeFn_toLp)
-      filter_upwards [(leftShift_memLp u hu.le g).coeFn_toLp, hg_add] with t h1 h2
+      filter_upwards [leftShift_ae u hu.le g, hg_add] with t h1 h2
       rw [h1, h2]
       by_cases ht : t ∈ Set.Ioo 0 (c - u)
       · have htu : t + u ∈ Set.Ioo u c := by simp only [Set.mem_Ioo] at ht ⊢; constructor <;> linarith

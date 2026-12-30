@@ -293,10 +293,35 @@ theorem bandedK0_radius_four_confinement {X : HalfLine →L[ℂ] HalfLine}
       (hinv j (stdBasis j) (stdBasis_mem_cyclicSubspace X j))
   exact (mem_windowSubspace_iff j _).mp hmem i hij
 
+private lemma orth_proj_decomp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] (K : Submodule ℂ E) [K.HasOrthogonalProjection] (x : E) :
+    (K.orthogonalProjection x : E) + ((Kᗮ).orthogonalProjection x : E) = x := by
+  have hmem : x - (K.orthogonalProjection x : E) ∈ Kᗮ :=
+    Submodule.sub_orthogonalProjection_mem_orthogonal x
+  have hP2_sub : ((Kᗮ).orthogonalProjection (x - (K.orthogonalProjection x : E)) : E) =
+      x - (K.orthogonalProjection x : E) := by
+    have h := (Kᗮ).orthogonalProjection_mem_subspace_eq_self ⟨x - (K.orthogonalProjection x : E), hmem⟩
+    exact congrArg Subtype.val h
+  have hP2_K : ((Kᗮ).orthogonalProjection (K.orthogonalProjection x : E) : E) = 0 := by
+    have hmem_orth : (K.orthogonalProjection x : E) ∈ (Kᗮ)ᗮ := by
+      rw [Submodule.mem_orthogonal]
+      intro w hw
+      have h0 := (Submodule.mem_orthogonal K w).mp hw _ (K.orthogonalProjection x).2
+      have := congrArg star h0
+      simpa [inner_conj_symm] using this
+    have h := Submodule.orthogonalProjection_mem_subspace_orthogonalComplement_eq_zero hmem_orth
+    exact congrArg Subtype.val h
+  have hP2_eq : ((Kᗮ).orthogonalProjection x : E) = x - (K.orthogonalProjection x : E) := by
+    have hsplit : x = (x - (K.orthogonalProjection x : E)) + (K.orthogonalProjection x : E) := by abel
+    conv_lhs => rw [hsplit]
+    rw [map_add, Submodule.coe_add, hP2_sub, hP2_K, add_zero]
+  rw [hP2_eq]
+  abel
+
 /-- If a positive bounded operator `Z ≥ 0` on a Hilbert space `E` leaves a closed subspace `K`
 invariant (`∀ v ∈ K, Z v ∈ K`), then its unique positive square root `opSqrt Z` ALSO leaves `K`
 invariant! (Proved cleanly by decomposing `opSqrt Z` on `K ⊕ Kᗮ` and applying `CFC.sqrt_unique`.) -/
-theorem opSqrt_mapsTo_of_reducing {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+theorem opSqrt_mapsTo_of_reducing {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] {Z : E →L[ℂ] E} (hZ : 0 ≤ Z)
     {K : Submodule ℂ E} [K.HasOrthogonalProjection]
     (hKZ : ∀ v ∈ K, Z v ∈ K) :
@@ -347,9 +372,7 @@ theorem opSqrt_mapsTo_of_reducing {E : Type*} [NormedAddCommGroup E] [InnerProdu
   have hS_pos : S.IsPositive := by
     rw [ContinuousLinearMap.isPositive_iff_complex]
     intro x
-    have hx_split : x = (P1 x : E) + (P2 x : E) := by
-      have h1 := Submodule.orthogonalProjection_add_orthogonalProjection_orthogonal K x
-      exact h1.symm
+    have hx_split : x = (P1 x : E) + (P2 x : E) := (orth_proj_decomp K x).symm
     have hSx : S x = (Q1 (P1 x) : E) + (Q2 (P2 x) : E) := rfl
     have horth1 : ⟪(Q1 (P1 x) : E), (P2 x : E)⟫_ℂ = 0 :=
       (Submodule.mem_orthogonal K (P2 x : E)).mp (P2 x).2 _ (Q1 (P1 x)).2
@@ -386,7 +409,7 @@ theorem opSqrt_mapsTo_of_reducing {E : Type*} [NormedAddCommGroup E] [InnerProdu
     rw [h1, h2]
     change Z (P1 x : E) + Z (P2 x : E) = Z x
     rw [← map_add]
-    exact congrArg Z (Submodule.orthogonalProjection_add_orthogonalProjection_orthogonal K x)
+    exact congrArg Z (orth_proj_decomp K x)
   have hEq : HilbertPolya.PrimeJacobi.opSqrt Z = S := by
     unfold HilbertPolya.PrimeJacobi.opSqrt
     exact (CFC.sqrt_unique hS_sq (ContinuousLinearMap.nonneg_iff_isPositive.mpr hS_pos)).symm
