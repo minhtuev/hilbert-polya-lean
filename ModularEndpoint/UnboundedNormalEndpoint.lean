@@ -900,23 +900,22 @@ private lemma pullBackPMap_apply
     (T : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι) (x : (pullBackPMap U T).domain) :
     pullBackPMap U T x = U.symm (T ⟨U x.1, x.2⟩) := rfl
 
-private lemma pullBackPMap_endpointN_add_decomp
+private lemma pullBackPMap_add_decomp_of_decomp
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    {ι : Type*} (U : K ≃ₗᵢ[ℂ] ZeroSpace ι) (ρ : ι → ℂ)
-    (hstrip : ∀ k : ι, 0 ≤ (ρ k).re ∧ (ρ k).re ≤ 1)
-    (x : (pullBackPMap U (endpointN ρ)).domain) :
-    ∃ hx : x.1 ∈ (pullBackPMap U (endpointH ρ)).domain,
-      pullBackPMap U (endpointN ρ) x =
-        pullBackPMap U (endpointH ρ) ⟨x.1, hx⟩ +
-          Complex.I • pullBackOp U (defectOp ρ hstrip) x.1 := by
-  have hxN : U x.1 ∈ (endpointN ρ).domain := x.2
-  have hxH : U x.1 ∈ (endpointH ρ).domain :=
-    (endpointN_domain_eq_endpointH_domain ρ hstrip) ▸ hxN
-  refine ⟨hxH, ?_⟩
+    {ι : Type*} (U : K ≃ₗᵢ[ℂ] ZeroSpace ι)
+    (T₁ T₂ : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι) (B : ZeroSpace ι →L[ℂ] ZeroSpace ι)
+    (hdom : T₁.domain = T₂.domain)
+    (hdecomp : ∀ y : T₁.domain, T₁ y = T₂ ⟨y.1, hdom ▸ y.2⟩ + Complex.I • B y.1)
+    (x : (pullBackPMap U T₁).domain) :
+    ∃ hx : x.1 ∈ (pullBackPMap U T₂).domain,
+      pullBackPMap U T₁ x = pullBackPMap U T₂ ⟨x.1, hx⟩ + Complex.I • pullBackOp U B x.1 := by
+  have hx1 : U x.1 ∈ T₁.domain := x.2
+  have hx2 : U x.1 ∈ T₂.domain := hdom ▸ hx1
+  refine ⟨hx2, ?_⟩
   rw [pullBackPMap_apply, pullBackPMap_apply, pullBackOp_apply,
     ← map_smul U.symm, ← map_add U.symm]
   congr 1
-  exact endpointN_eq_H_add_I_smul_C ρ hstrip ⟨U x.1, hxN⟩
+  exact hdecomp ⟨U x.1, hx1⟩
 
 private lemma unbounded_model_operator_part
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
@@ -942,7 +941,10 @@ private lemma unbounded_model_operator_part
       ((endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1.trans
         (pullBackOp_eq_zero_iff M.eigUnitary _).symm)
   exact ⟨hH_sa, pullBackPMap_dense M.eigUnitary hdN, hdom_eq,
-    pullBackPMap_endpointN_add_decomp M.eigUnitary M.zeros M.zeros_strip, hN_sa_iff,
+    pullBackPMap_add_decomp_of_decomp M.eigUnitary (endpointN M.zeros) (endpointH M.zeros)
+      (defectOp M.zeros M.zeros_strip) (endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip)
+      (endpointN_eq_H_add_I_smul_C M.zeros M.zeros_strip),
+    hN_sa_iff,
     (pullBackOp_eq_zero_iff M.eigUnitary _).trans
       (defectOp_eq_zero_iff_critical_line M.zeros M.zeros_strip)⟩
 

@@ -187,7 +187,7 @@ def strip_lean_comments(text: str) -> str:
 # of the specified tag. These checks detect drift. They cannot authenticate
 # the historical build environment or check the mathematical scope of proofs.
 SOURCE_COMMIT = "01ba5404c3c774b57f16cdaa35344ea9e63ffd41"
-SOURCE_PIN = "60187fbbb578abf071d679f98bd1ebcdca6bcc9fed8bbcee4b0038349021955c"
+SOURCE_PIN = "d49ed389475afc056e95ff4c124bf8aefbafd82a7e1662a26f515019e439265a"
 EVIDENCE_PIN = "57d88b95af807024d41d9ab7e9a4483485c0df797a52d9534999f4424ecded96"
 REFERENCE_PIN = "7d8ec212bec2a5e7cb9f85cf8f979411d0f07f6a44aa5051e0ab208ead9e9a6f"
 MATHLIB_REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
