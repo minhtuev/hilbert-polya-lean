@@ -54,6 +54,7 @@ section GeneralWeakNullCriterion
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
+omit [CompleteSpace E] in
 private lemma orth_proj_decomp (K : Submodule ℂ E) [K.HasOrthogonalProjection] (x : E) :
     (K.orthogonalProjectionOnto x : E) + ((Kᗮ).orthogonalProjectionOnto x : E) = x := by
   have hmem : x - (K.orthogonalProjectionOnto x : E) ∈ Kᗮ := by
@@ -397,7 +398,7 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
         have h2 := (div_lt_iff₀ ht).mp h1
         linarith
       have hnot : t ∉ Set.Ioc (0 : ℝ) (1 / ((m : ℝ) + 1)) := fun h => by linarith [h.2]
-      simp [hnot]
+      rw [Set.indicator_of_notMem hnot]
   obtain ⟨M, hM⟩ := (Metric.tendsto_atTop.mp hsmall_lim) ((ε / 2) ^ 2) (by positivity)
   set δ : ℝ := 1 / ((M : ℝ) + 1)
   have hδ_pos : 0 < δ := by positivity
@@ -913,7 +914,6 @@ theorem compressedShift_adjoint_eq (J : HardySpace →L[ℂ] HardySpace)
       (((ModelSpace J)ᗮ).orthogonalProjectionOnto (rightShift u hu x.1)).2 y.1 y.2
     have := congrArg star h0
     simp [inner_conj_symm] at this ⊢
-    exact this
   change ⟪((ModelSpace J).orthogonalProjectionOnto (rightShift u hu x.1) : HardySpace), y.1⟫_ℂ =
     ⟪x.1, leftShift u hu y.1⟫_ℂ
   rw [← rightShift_inner_leftShift u hu x.1 y.1]
@@ -1148,12 +1148,12 @@ theorem pureShift_compressedShiftAdj_ne_zero {c u : ℝ} (hu : 0 < u) (huc : u <
     rw [memLp_two_iff_integrable_sq_norm]
     · have h1 : Integrable (Set.indicator (Set.Ioo u c) (fun _ : ℝ => (1 : ℝ))) halfLineMeasure := by
         rw [integrable_indicator_iff measurableSet_Ioo]
-        exact integrableOn_const (by
+        exact integrableOn_const (ne_of_lt (by
           change volume.restrict (Set.Ioi (0 : ℝ)) (Set.Ioo u c) < ⊤
           rw [Measure.restrict_apply measurableSet_Ioo]
           have hsub : Set.Ioo u c ∩ Set.Ioi (0 : ℝ) ⊆ Set.Ioo u c := Set.inter_subset_left
           exact lt_of_le_of_lt (measure_mono hsub)
-            (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top))
+            (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top)))
       refine h1.congr (Eventually.of_forall fun t => ?_)
       by_cases ht : t ∈ Set.Ioo u c <;> simp [ht]
     · exact aestronglyMeasurable_const.indicator measurableSet_Ioo

@@ -224,12 +224,20 @@ theorem bandedK_properties {X : HalfLine →L[ℂ] HalfLine}
   exact ⟨doubleOp_compact hc0, doubleOp_selfAdjoint hsa0,
     LinearMap.ker_eq_bot.mpr (doubleOp_injective hinj0)⟩
 
-private theorem generic_opSqrt_props {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+/-- Generic positive operator square-root properties (`Q ≥ 0`, `Q * Q = Z`). -/
+theorem generic_opSqrt_props {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] (Z : E →L[ℂ] E) (hZ : 0 ≤ Z) :
     (HilbertPolya.PrimeJacobi.opSqrt Z).IsPositive ∧
       HilbertPolya.PrimeJacobi.opSqrt Z * HilbertPolya.PrimeJacobi.opSqrt Z = Z :=
   ⟨ContinuousLinearMap.nonneg_iff_isPositive.mp (CFC.sqrt_nonneg Z),
    CFC.sqrt_mul_sqrt_self Z hZ⟩
+
+/-- Generic positive operator square-root uniqueness (`S ≥ 0`, `S * S = Z → opSqrt Z = S`). -/
+theorem generic_opSqrt_unique {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    [CompleteSpace E] {Z S : E →L[ℂ] E} (hS_sq : S * S = Z) (hS_pos : S.IsPositive) :
+    HilbertPolya.PrimeJacobi.opSqrt Z = S := by
+  unfold HilbertPolya.PrimeJacobi.opSqrt
+  exact (CFC.sqrt_unique hS_sq (ContinuousLinearMap.nonneg_iff_isPositive.mpr hS_pos)).symm
 
 /-- Nonnegativity of `X (1 - X)⁻¹` for a self-adjoint positive strict contraction `X`. -/
 theorem bandedRatio_nonneg {X : HalfLine →L[ℂ] HalfLine}

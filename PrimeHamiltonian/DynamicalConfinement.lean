@@ -72,6 +72,7 @@ lemma windowSubspace_finiteDimensional (j : ℕ) :
 
 lemma windowSubspace_finrank_le_nine (j : ℕ) :
     Module.finrank ℂ (windowSubspace j) ≤ 9 := by
+  classical
   unfold windowSubspace
   have h1 : Module.finrank ℂ (Submodule.span ℂ ((windowFinset j : Set ℕ).image stdBasis)) ≤
       ((windowFinset j).image stdBasis).card := by
@@ -184,7 +185,7 @@ theorem cyclicSubspace_isClosed {X : HalfLine →L[ℂ] HalfLine}
       ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0) (j : ℕ) :
     IsClosed (cyclicSubspace X j : Set HalfLine) := by
   let := cyclicSubspace_finiteDimensional hconf j
-  exact Submodule.closed_of_finiteDimensional (cyclicSubspace X j)
+  exact Submodule.isClosed_of_finiteDimensional (cyclicSubspace X j)
 
 theorem cyclicSubspace_X_invariant (X : HalfLine →L[ℂ] HalfLine) (j : ℕ) :
     ∀ v ∈ cyclicSubspace X j, X v ∈ cyclicSubspace X j := by
@@ -207,12 +208,25 @@ theorem cyclicSubspace_orth_X_invariant {X : HalfLine →L[ℂ] HalfLine}
   rw [Submodule.mem_orthogonal] at hv ⊢
   intro u hu
   have hsym := hsa.isSymmetric u v
+  change ⟪u, (X : HalfLine →ₗ[ℂ] HalfLine) v⟫_ℂ = 0
   rw [← hsym]
   exact hv (X u) (cyclicSubspace_X_invariant X j u hu)
 
 end WindowAndCyclicSubspace
 
 section FunctionalCalculusConfinement
+
+private lemma clm_norm_pow_le {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    (A : V →L[ℂ] V) (n : ℕ) : ‖A ^ n‖ ≤ ‖A‖ ^ n := by
+  induction n with
+  | zero =>
+    rw [pow_zero, pow_zero]
+    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by simp
+  | succ k ih =>
+    rw [pow_succ', pow_succ']
+    calc
+      ‖A * A ^ k‖ ≤ ‖A‖ * ‖A ^ k‖ := ContinuousLinearMap.opNorm_comp_le A (A ^ k)
+      _ ≤ ‖A‖ * ‖A‖ ^ k := mul_le_mul_of_nonneg_left ih (norm_nonneg A)
 
 /-- If a closed subspace `K` is `X`-invariant and `‖a • X‖ < 1`, then `Ring.inverse (1 - a • X)`
 leaves `K` invariant (via the convergent Neumann series `∑ (a • X)^n`). -/
@@ -235,14 +249,25 @@ theorem ringInverse_one_sub_mapsTo {E : Type*} [NormedAddCommGroup E] [NormedSpa
     summable_geometric_of_lt_one (norm_nonneg Y) haX
   have hsum_op : Summable (fun n : ℕ => Y ^ n) :=
     Summable.of_norm_bounded (g := fun n : ℕ => ‖Y‖ ^ n) hsum_norm
-      (fun n => ContinuousLinearMap.opNorm_pow_le Y n)
+      (fun n => clm_norm_pow_le Y n)
   -- Check `(1 - Y) * (∑' n, Y^n) = 1`:
   have htsum_eq : (∑' n : ℕ, Y ^ n) = Ring.inverse (1 - Y) := by
     have hu : IsUnit (1 - Y) := (Units.oneSub (R := E →L[ℂ] E) Y haX).isUnit
     have hmul : (1 - Y) * (∑' n : ℕ, Y ^ n) = 1 := by
       have hshift : Y * (∑' n : ℕ, Y ^ n) = ∑' n : ℕ, Y ^ (n + 1) := by
-        rw [← tsum_mul_left]
+        let mulY : (E →L[ℂ] E) →L[ℂ] (E →L[ℂ] E) :=
+          LinearMap.mkContinuous
+            { toFun := fun T => Y * T
+              map_add' := fun T₁ T₂ => mul_add Y T₁ T₂
+              map_smul' := fun c T => by
+                change Y * (c • T) = c • (Y * T)
+                exact mul_smul_comm c Y T }
+            ‖Y‖
+            (fun T => ContinuousLinearMap.opNorm_comp_le Y T)
+        change mulY (∑' n : ℕ, Y ^ n) = ∑' n : ℕ, Y ^ (n + 1)
+        rw [mulY.map_tsum hsum_op]
         refine tsum_congr fun n => ?_
+        change Y * Y ^ n = Y ^ (n + 1)
         rw [pow_succ']
       rw [sub_mul, one_mul, hshift]
       have h0 := hsum_op.tsum_eq_zero_add
@@ -264,7 +289,7 @@ theorem ringInverse_one_sub_mapsTo {E : Type*} [NormedAddCommGroup E] [NormedSpa
     induction N with
     | zero => simp
     | succ n ih =>
-      rw [Finset.sum_range_succ, Finset.sum_range_succ, ContinuousLinearMap.add_apply, ih]
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, ContinuousLinearMap.coe_add, Pi.add_apply, ih]
   rw [hsum_v]
   exact Submodule.sum_mem K fun n _ => hKY_pow n v hv
 
@@ -342,6 +367,7 @@ theorem opSqrt_mapsTo_of_reducing {E : Type} [NormedAddCommGroup E] [InnerProduc
     intro v hv
     rw [Submodule.mem_orthogonal] at hv ⊢
     intro u hu
+    change ⟪u, (Z : E →ₗ[ℂ] E) v⟫_ℂ = 0
     rw [← hZsa.isSymmetric u v]
     exact hv (Z u) (hKZ u hu)
   let Z1 : K →L[ℂ] K := Z.restrict hKZ
@@ -360,10 +386,8 @@ theorem opSqrt_mapsTo_of_reducing {E : Type} [NormedAddCommGroup E] [InnerProduc
       (ContinuousLinearMap.nonneg_iff_isPositive.mp hZ) u.1
   let Q1 : K →L[ℂ] K := HilbertPolya.PrimeJacobi.opSqrt Z1
   let Q2 : Kᗮ →L[ℂ] Kᗮ := HilbertPolya.PrimeJacobi.opSqrt Z2
-  have hQ1_nn : 0 ≤ Q1 := CFC.sqrt_nonneg Z1
-  have hQ2_nn : 0 ≤ Q2 := CFC.sqrt_nonneg Z2
-  have hQ1_sq : Q1 * Q1 = Z1 := CFC.sqrt_mul_sqrt_self Z1 hZ1_nn
-  have hQ2_sq : Q2 * Q2 = Z2 := CFC.sqrt_mul_sqrt_self Z2 hZ2_nn
+  obtain ⟨hQ1_pos, hQ1_sq⟩ := generic_opSqrt_props Z1 hZ1_nn
+  obtain ⟨hQ2_pos, hQ2_sq⟩ := generic_opSqrt_props Z2 hZ2_nn
   let P1 : E →L[ℂ] K := K.orthogonalProjectionOnto
   let P2 : E →L[ℂ] Kᗮ := (Kᗮ).orthogonalProjectionOnto
   let S : E →L[ℂ] E := (K.subtypeL.comp (Q1.comp P1)) + ((Kᗮ).subtypeL.comp (Q2.comp P2))
@@ -390,17 +414,16 @@ theorem opSqrt_mapsTo_of_reducing {E : Type} [NormedAddCommGroup E] [InnerProduc
       have := congrArg star h0
       simpa [inner_conj_symm] using this
     have hinner : ⟪S x, x⟫_ℂ = ⟪Q1 (P1 x), P1 x⟫_ℂ + ⟪Q2 (P2 x), P2 x⟫_ℂ := by
-      conv_lhs => rw [hSx, hx_split]
+      rw [hSx]
+      conv_lhs => arg 2; rw [hx_split]
       rw [inner_add_left, inner_add_right, inner_add_right, horth1, horth2, add_zero, zero_add]
       rfl
-    have hp1 := (ContinuousLinearMap.isPositive_iff_complex Q1).mp
-      (ContinuousLinearMap.nonneg_iff_isPositive.mp hQ1_nn) (P1 x)
-    have hp2 := (ContinuousLinearMap.isPositive_iff_complex Q2).mp
-      (ContinuousLinearMap.nonneg_iff_isPositive.mp hQ2_nn) (P2 x)
+    have hp1 := (ContinuousLinearMap.isPositive_iff_complex Q1).mp hQ1_pos (P1 x)
+    have hp2 := (ContinuousLinearMap.isPositive_iff_complex Q2).mp hQ2_pos (P2 x)
     rw [hinner]
     refine ⟨?_, ?_⟩
-    · simp only [map_add, hp1.1, hp2.1]
-    · simp only [Complex.add_re]
+    · rw [map_add, map_add, hp1.1, hp2.1]
+    · rw [map_add]
       linarith [hp1.2, hp2.2]
   have hS_sq : S * S = Z := by
     apply ContinuousLinearMap.ext
@@ -419,9 +442,7 @@ theorem opSqrt_mapsTo_of_reducing {E : Type} [NormedAddCommGroup E] [InnerProduc
     change Z (P1 x : E) + Z (P2 x : E) = Z x
     rw [← map_add]
     exact congrArg Z (orth_proj_decomp K x)
-  have hEq : HilbertPolya.PrimeJacobi.opSqrt Z = S := by
-    unfold HilbertPolya.PrimeJacobi.opSqrt
-    exact (CFC.sqrt_unique hS_sq (ContinuousLinearMap.nonneg_iff_isPositive.mpr hS_pos)).symm
+  have hEq : HilbertPolya.PrimeJacobi.opSqrt Z = S := generic_opSqrt_unique hS_sq hS_pos
   intro v hv
   rw [hEq]
   change (Q1 (P1 v) : E) + (Q2 (P2 v) : E) ∈ K
@@ -539,6 +560,7 @@ noncomputable def embedDoubledCyclic (X : HalfLine →L[ℂ] HalfLine) (j : ℕ)
       map_smul' := fun c p => by apply WithLp.ofLp_injective 2; rfl }
     1
     (fun p => by
+      change ‖WithLp.toLp 2 ((p.fst : HalfLine), (p.snd : HalfLine))‖ ≤ 1 * ‖p‖
       rw [one_mul]
       have hsq : ‖WithLp.toLp 2 ((p.fst : HalfLine), (p.snd : HalfLine))‖ ^ 2 = ‖p‖ ^ 2 := by
         rw [WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_norm_sq_eq_of_L2]
@@ -632,10 +654,17 @@ private lemma opExpVec_hasDerivAt {V : Type*} [NormedAddCommGroup V] [NormedSpac
     | succ k =>
       have hlin : HasDerivAt (fun s : ℝ => -Complex.I * (s : ℂ)) (-Complex.I) t := by
         simpa using (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul (-Complex.I)
-      have hpow : HasDerivAt (fun s : ℝ => (-Complex.I * (s : ℂ)) ^ (k + 1))
-          (((k + 1 : ℕ) : ℂ) * (-Complex.I * (t : ℂ)) ^ k * (-Complex.I)) t := by
-        have h1 := (hasDerivAt_pow (k + 1) (-Complex.I * (t : ℂ))).comp t hlin
-        simpa [Nat.add_sub_cancel] using h1
+      have hpow_gen : ∀ m : ℕ, HasDerivAt (fun s : ℝ => (-Complex.I * (s : ℂ)) ^ (m + 1))
+          (((m + 1 : ℕ) : ℂ) * (-Complex.I * (t : ℂ)) ^ m * (-Complex.I)) t := by
+        intro m
+        induction m with
+        | zero => simpa using hlin
+        | succ r ih =>
+          have hmul := ih.mul hlin
+          convert hmul using 1
+          · funext s; rw [pow_succ]
+          · push_cast; ring
+      have hpow := hpow_gen k
       have hdiv : HasDerivAt (fun s : ℝ => (-Complex.I * (s : ℂ)) ^ (k + 1) / (Nat.factorial (k + 1) : ℂ))
           ((-Complex.I) * ((-Complex.I * (t : ℂ)) ^ k / (Nat.factorial k : ℂ))) t := by
         have hd := hpow.div_const (Nat.factorial (k + 1) : ℂ)
@@ -644,17 +673,15 @@ private lemma opExpVec_hasDerivAt {V : Type*} [NormedAddCommGroup V] [NormedSpac
         have hkp : ((k + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
         rw [Nat.factorial_succ, Nat.cast_mul]
         field_simp [hfk, hkp]
-        ring
       have hsmul := hdiv.smul_const ((A ^ (k + 1)) v)
       convert hsmul using 1
       dsimp only [g', g]
-      rw [pow_succ', ContinuousLinearMap.mul_apply, map_smul, smul_smul]
+      rw [pow_succ', ContinuousLinearMap.mul_apply_eq_comp, ContinuousLinearMap.comp_apply, map_smul, smul_smul]
   have hnorm_g : ∀ k : ℕ, ∀ t ∈ Set.Ioo (t₀ - 1) (t₀ + 1),
       ‖g k t‖ ≤ ‖v‖ * (R ^ k / (Nat.factorial k : ℝ)) := by
     intro k t ht
     have ht_le : |t| ≤ |t₀| + 1 := by
       rw [abs_le]
-      have h1 := abs_le.mp (le_abs_self t₀)
       constructor <;> linarith [ht.1, ht.2, le_abs_self t₀, neg_le_abs t₀]
     dsimp only [g]
     rw [norm_smul, norm_div, norm_pow, norm_mul, norm_neg, Complex.norm_I, one_mul,
@@ -662,7 +689,7 @@ private lemma opExpVec_hasDerivAt {V : Type*} [NormedAddCommGroup V] [NormedSpac
     have hpow_le : |t| ^ k ≤ (|t₀| + 1) ^ k := pow_le_pow_left₀ (abs_nonneg t) ht_le k
     have hAk : ‖(A ^ k) v‖ ≤ ‖A‖ ^ k * ‖v‖ :=
       le_trans (ContinuousLinearMap.le_opNorm (A ^ k) v)
-        (mul_le_mul_of_nonneg_right (ContinuousLinearMap.opNorm_pow_le A k) (norm_nonneg v))
+        (mul_le_mul_of_nonneg_right (clm_norm_pow_le A k) (norm_nonneg v))
     calc
       (|t| ^ k / (Nat.factorial k : ℝ)) * ‖(A ^ k) v‖
           ≤ ((|t₀| + 1) ^ k / (Nat.factorial k : ℝ)) * (‖A‖ ^ k * ‖v‖) :=
@@ -698,6 +725,30 @@ private lemma opExpVec_hasDerivAt {V : Type*} [NormedAddCommGroup V] [NormedSpac
     exact (L.map_tsum hg0).symm
   rw [hsum_eq] at hderiv
   exact hderiv
+
+private lemma opExpVec_norm_eq {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    [CompleteSpace V] (A : V →L[ℂ] V) (hAsym : ∀ p q : V, ⟪A p, q⟫_ℂ = ⟪p, A q⟫_ℂ)
+    (v : V) (t : ℝ) : ‖opExpVec A v t‖ = ‖v‖ := by
+  have hsq_deriv : ∀ s : ℝ, HasDerivAt (fun r : ℝ => ‖opExpVec A v r‖ ^ 2) 0 s := by
+    intro s
+    have hd := opExpVec_hasDerivAt A v s
+    have hinner_d := hd.inner ℂ hd
+    have hre_d : HasDerivAt (fun r : ℝ => (⟪opExpVec A v r, opExpVec A v r⟫_ℂ).re)
+        ((⟪(-Complex.I) • A (opExpVec A v s), opExpVec A v s⟫_ℂ +
+          ⟪opExpVec A v s, (-Complex.I) • A (opExpVec A v s)⟫_ℂ).re) s :=
+      Complex.reCLM.hasFDerivAt.comp_hasDerivAt s hinner_d
+    have hzero_val : (⟪(-Complex.I) • A (opExpVec A v s), opExpVec A v s⟫_ℂ +
+        ⟪opExpVec A v s, (-Complex.I) • A (opExpVec A v s)⟫_ℂ).re = 0 := by
+      rw [inner_smul_left, inner_smul_right, hAsym (opExpVec A v s) (opExpVec A v s)]
+      simp [Complex.conj_I, Complex.add_re]
+    rw [hzero_val] at hre_d
+    refine hre_d.congr_of_eventuallyEq (Eventually.of_forall fun r => ?_)
+    exact (inner_self_eq_norm_sq (𝕜 := ℂ) (opExpVec A v r)).symm
+  have hconst := is_const_of_deriv_eq_zero (fun s => (hsq_deriv s).differentiableAt)
+    (fun s => (hsq_deriv s).deriv)
+  have h0 : ‖opExpVec A v t‖ ^ 2 = ‖opExpVec A v 0‖ ^ 2 := hconst t 0
+  rw [opExpVec_zero] at h0
+  nlinarith [norm_nonneg (opExpVec A v t), norm_nonneg v]
 
 /-- Exact all-time Schrödinger time-evolution orbit `ψ_j(t) = e^{-i t H}(e_j, 0)` in `DoubledHalfLine`. -/
 noncomputable def schrodingerOrbit {X : HalfLine →L[ℂ] HalfLine}
@@ -779,30 +830,13 @@ theorem schrodingerOrbit_all_time_confinement {X : HalfLine →L[ℂ] HalfLine}
     refine ⟨hp, ?_⟩
     have hsub : (⟨embedDoubledCyclic X j p, hp⟩ : H.domain) = x := Subtype.ext hval.symm
     rw [hsub, hx_H]
-  -- Step 3: Derivative of `φ t = opExpVec Hj init t`.
+  -- Step 3: Derivative and unitarity of `φ t = opExpVec Hj init t`.
+  let : CompleteSpace (cyclicSubspace X j) := (cyclicSubspace_isClosed hconf j).completeSpace_coe
   have hφ_deriv : ∀ t : ℝ, HasDerivAt φ ((-Complex.I) • Hj (φ t)) t :=
     fun t => opExpVec_hasDerivAt Hj init t
-  -- Step 4: Unitarity via `d/dt ‖φ t‖² = 0`.
   have hnorm_const : ∀ t : ℝ, ‖φ t‖ = 1 := by
-    have hsq_deriv : ∀ t : ℝ, HasDerivAt (fun s : ℝ => ‖φ s‖ ^ 2) 0 t := by
-      intro t
-      have hinner_d := (hφ_deriv t).inner ℂ (hφ_deriv t)
-      have hre_d : HasDerivAt (fun s : ℝ => (⟪φ s, φ s⟫_ℂ).re)
-          ((⟪(-Complex.I) • Hj (φ t), φ t⟫_ℂ + ⟪φ t, (-Complex.I) • Hj (φ t)⟫_ℂ).re) t :=
-        Complex.reCLM.hasFDerivAt.comp_hasDerivAt t hinner_d
-      have hzero_val : (⟪(-Complex.I) • Hj (φ t), φ t⟫_ℂ + ⟪φ t, (-Complex.I) • Hj (φ t)⟫_ℂ).re = 0 := by
-        rw [inner_smul_left, inner_smul_right, hHj_symm (φ t) (φ t)]
-        simp [Complex.conj_I, Complex.add_re]
-      rw [hzero_val] at hre_d
-      refine hre_d.congr_of_eventuallyEq (Eventually.of_forall fun s => ?_)
-      exact (inner_self_eq_norm_sq (𝕜 := ℂ) (φ s)).symm
-    have hconst := is_const_of_deriv_eq_zero (fun t => (hsq_deriv t).differentiableAt)
-      (fun t => (hsq_deriv t).deriv)
     intro t
-    have h0 : ‖φ t‖ ^ 2 = ‖φ 0‖ ^ 2 := hconst t 0
-    have hinit : ‖φ 0‖ = 1 := by
-      have hφ0 : φ 0 = init := opExpVec_zero Hj init
-      rw [hφ0]
+    have hinit : ‖init‖ = 1 := by
       have hsq : ‖init‖ ^ 2 = 1 := by
         rw [WithLp.prod_norm_sq_eq_of_L2]
         have hstd : ‖stdBasis j‖ = 1 := by unfold stdBasis; simp [lp.norm_single]
@@ -810,8 +844,7 @@ theorem schrodingerOrbit_all_time_confinement {X : HalfLine →L[ℂ] HalfLine}
           ‖(0 : cyclicSubspace X j)‖ ^ 2 = 1
         simp [hstd]
       nlinarith [norm_nonneg init]
-    rw [hinit, one_pow] at h0
-    nlinarith [norm_nonneg (φ t)]
+    exact (opExpVec_norm_eq Hj hHj_symm init t).trans hinit
   refine ⟨?_, ?_, ?_, ?_⟩
   · change embedDoubledCyclic X j (φ 0) = WithLp.toLp 2 (stdBasis j, 0)
     rw [show φ 0 = init from opExpVec_zero Hj init]
