@@ -886,6 +886,31 @@ private lemma unbounded_model_resolvent_part
     rw [map_smul, hR_eq _ (im_mul_mem_resExterior (by rw [abs_of_pos (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) n]))]
     rfl
 
+private lemma pullBackPMap_isSelfAdjoint_iff
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (U : K ≃ₗᵢ[ℂ] ZeroSpace ι)
+    {T : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι} (hd : Dense (T.domain : Set (ZeroSpace ι))) :
+    IsSelfAdjoint (pullBackPMap U T) ↔ IsSelfAdjoint T := by
+  rw [LinearPMap.isSelfAdjoint_def, LinearPMap.isSelfAdjoint_def,
+    pullBackPMap_adjoint U hd, pullBackPMap_eq_iff]
+
+private lemma unbounded_model_add_decomp
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (M : UnboundedModularEndpointModel K ι)
+    (x : M.normalEndpointN.domain) :
+    ∃ hx : x.1 ∈ M.realPartH.domain,
+      M.normalEndpointN x = M.realPartH ⟨x.1, hx⟩ + Complex.I • M.defectOpOnK x.1 := by
+  have hxH : M.eigUnitary x.1 ∈ (endpointH M.zeros).domain :=
+    (endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip) ▸ x.2
+  refine ⟨hxH, ?_⟩
+  apply M.eigUnitary.injective
+  rw [map_add, map_smul]
+  change M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary x.1, x.2⟩)) =
+    M.eigUnitary (M.eigUnitary.symm (endpointH M.zeros ⟨M.eigUnitary x.1, hxH⟩)) +
+      Complex.I • M.eigUnitary (M.eigUnitary.symm (defectOp M.zeros M.zeros_strip (M.eigUnitary x.1)))
+  rw [M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply]
+  exact endpointN_eq_H_add_I_smul_C M.zeros M.zeros_strip ⟨M.eigUnitary x.1, x.2⟩
+
 private lemma unbounded_model_operator_part
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
     {ι : Type*} (M : UnboundedModularEndpointModel K ι) :
@@ -903,28 +928,16 @@ private lemma unbounded_model_operator_part
     rw [endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip]
   have hdH : Dense ((endpointH M.zeros).domain : Set (ZeroSpace ι)) := unboundedDiagOp_dense _
   have hdN : Dense ((endpointN M.zeros).domain : Set (ZeroSpace ι)) := unboundedDiagOp_dense _
-  have hH_sa : IsSelfAdjoint M.realPartH := by
-    rw [LinearPMap.isSelfAdjoint_def, UnboundedModularEndpointModel.realPartH,
-      pullBackPMap_adjoint M.eigUnitary hdH,
-      LinearPMap.isSelfAdjoint_def.mp (endpointH_isSelfAdjoint M.zeros)]
-  have hN_sa_iff : IsSelfAdjoint M.normalEndpointN ↔ M.defectOpOnK = 0 := by
-    rw [LinearPMap.isSelfAdjoint_def, UnboundedModularEndpointModel.normalEndpointN,
-      pullBackPMap_adjoint M.eigUnitary hdN, pullBackPMap_eq_iff,
-      ← LinearPMap.isSelfAdjoint_def, (endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1,
-      UnboundedModularEndpointModel.defectOpOnK, pullBackOp_eq_zero_iff]
-  refine ⟨hH_sa, pullBackPMap_dense M.eigUnitary hdN, hdom_eq,
-    fun x => ⟨hdom_eq ▸ x.2, ?_⟩, hN_sa_iff,
+  have hH_sa : IsSelfAdjoint M.realPartH :=
+    (pullBackPMap_isSelfAdjoint_iff M.eigUnitary hdH).mpr (endpointH_isSelfAdjoint M.zeros)
+  have hN_sa_iff : IsSelfAdjoint M.normalEndpointN ↔ M.defectOpOnK = 0 :=
+    (pullBackPMap_isSelfAdjoint_iff M.eigUnitary hdN).trans
+      ((endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1.trans
+        (pullBackOp_eq_zero_iff M.eigUnitary _).symm)
+  exact ⟨hH_sa, pullBackPMap_dense M.eigUnitary hdN, hdom_eq,
+    unbounded_model_add_decomp M, hN_sa_iff,
     (pullBackOp_eq_zero_iff M.eigUnitary _).trans
       (defectOp_eq_zero_iff_critical_line M.zeros M.zeros_strip)⟩
-  have hxH : M.eigUnitary x.1 ∈ (endpointH M.zeros).domain :=
-    (endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip) ▸ x.2
-  apply M.eigUnitary.injective
-  rw [map_add, map_smul]
-  change M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary x.1, x.2⟩)) =
-    M.eigUnitary (M.eigUnitary.symm (endpointH M.zeros ⟨M.eigUnitary x.1, hxH⟩)) +
-      Complex.I • M.eigUnitary (M.eigUnitary.symm (defectOp M.zeros M.zeros_strip (M.eigUnitary x.1)))
-  rw [M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply]
-  exact endpointN_eq_H_add_I_smul_C M.zeros M.zeros_strip ⟨M.eigUnitary x.1, x.2⟩
 
 private lemma unbounded_model_sharpened_wall_part
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]

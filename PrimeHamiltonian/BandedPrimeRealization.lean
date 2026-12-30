@@ -675,7 +675,7 @@ theorem brickworkConj_even_cut_leakage (k : ℕ) :
       simp [hm1_lt]
     have hproj2 : coordProj m (evenLayer.symm (stdBasis (m - 1))) m = 0 := by
       change (if m < m then evenLayer.symm (stdBasis (m - 1)) m else 0) = 0
-      simp [hm_nlt]
+      simp
     rw [hproj1, hproj2, add_zero]
     have hsymm : evenLayer.symm (stdBasis (m - 1)) (m - 1) = cRotS := by
       rw [evenLayer_symm_apply]
@@ -766,9 +766,7 @@ private lemma brickworkRvmSeed_power_conf :
   unfold brickworkRvmSeed rvmBaseSeed failSafeSeed
   exact brickworkConj_diag_all_power_confinement _ _ _ _
 
-/-- Genuine **non-diagonal** inhabitant of `InjectiveCompactBandedStageSequence` obtained by
-conjugating the RvM reference diagonal by the infinite two-layer `π/4` brickwork unitary `U = U_e U_o`. -/
-noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequence where
+private noncomputable def brickworkRvmBandedSeq : BandedStageSequence where
   stage _ := brickworkRvmSeed
   inc _ := 0
   ceil := (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹
@@ -779,73 +777,61 @@ noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequenc
   stage_pos _ := brickworkRvmSeed_pos
   stage_norm_le _ := brickworkRvmSeed_norm_le
   stage_power_conf _ := brickworkRvmSeed_power_conf
-  columnBound := fun j => (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹
-  columnBound_tendsto := by
-    have hsub : Tendsto (fun j : ℕ => j - 2) atTop atTop :=
-      tendsto_atTop_atTop.mpr fun N => ⟨N + 2, fun j hj => by omega⟩
-    exact failSafeSeed_rvm_col_tendsto.comp hsub
-  stage_col_le _ j := by
-    change ‖brickworkU (rvmBaseSeed (brickworkU.symm (stdBasis j)))‖ ≤
-      (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹
-    rw [brickworkU.norm_map]
-    have h2 : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
-    have hsq : ∀ (v : HalfLine), ‖v‖ ^ 2 = ∑' m : ℕ, ‖v m‖ ^ 2 := fun v => by
-      have h := lp.norm_rpow_eq_tsum h2 v
-      simpa using h
-    let w := brickworkU.symm (stdBasis j)
-    let y := rvmBaseSeed w
-    have hw_norm : ‖w‖ = 1 := by
-      dsimp only [w]
-      rw [brickworkU.symm.norm_map]
-      unfold stdBasis
-      simp [lp.norm_single]
-    have hsum_w : Summable (fun m : ℕ => ‖w m‖ ^ 2) := by
-      have h := (lp.memℓp w).summable h2; simpa using h
-    have hsum_y : Summable (fun m : ℕ => ‖y m‖ ^ 2) := by
-      have h := (lp.memℓp y).summable h2; simpa using h
-    have hbd_sq : ‖y‖ ^ 2 ≤ ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 := by
-      rw [hsq y]
-      have h1 : (∑' m : ℕ, ‖w m‖ ^ 2) = 1 := by rw [← hsq w, hw_norm, one_pow]
-      have hmul : ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 =
-          ∑' m : ℕ, ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 * ‖w m‖ ^ 2 := by
-        rw [tsum_mul_left, h1, mul_one]
-      rw [hmul]
-      refine hsum_y.tsum_le_tsum (fun m => ?_) (hsum_w.mul_left _)
-      by_cases hmj : 2 < Int.natAbs ((m : ℤ) - (j : ℤ))
-      · have hw0 : w m = 0 := (brickworkU_support_radius_le_two m j hmj).2
-        change ‖(((1 + (rvmDiagSeq m) ^ 2)⁻¹ : ℝ) : ℂ) * w m‖ ^ 2 ≤ _
-        rw [hw0, mul_zero, norm_zero, zero_pow two_ne_zero]
-        positivity
-      · have hm_ge : j - 2 ≤ m := by omega
-        have hrvm : rvmDiagSeq (j - 2) ≤ rvmDiagSeq m := rvmDiagSeq_strictMono.monotone hm_ge
-        have hpos1 : 0 < rvmDiagSeq (j - 2) := rvmDiagSeq_pos (j - 2)
-        have hinv_le : (1 + (rvmDiagSeq m) ^ 2)⁻¹ ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ :=
-          inv_anti₀ (by positivity) (by nlinarith)
-        change ‖(((1 + (rvmDiagSeq m) ^ 2)⁻¹ : ℝ) : ℂ) * w m‖ ^ 2 ≤ _
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity), mul_pow]
-        exact mul_le_mul_of_nonneg_right
-          (pow_le_pow_left₀ (by positivity) hinv_le 2) (sq_nonneg _)
-    nlinarith [norm_nonneg y, show (0 : ℝ) ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ by positivity]
-  assembled_inj := by
-    let seq : BandedStageSequence :=
-      { stage := fun _ => brickworkRvmSeed
-        inc := fun _ => 0
-        ceil := (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹
-        ceil_lt_one := brickworkRvm_ceil_lt_one
-        inc_summable := summable_zero
-        stage_step := fun _ => by simp
-        stage_sa := fun _ => brickworkRvmSeed_sa
-        stage_pos := fun _ => brickworkRvmSeed_pos
-        stage_norm_le := fun _ => brickworkRvmSeed_norm_le
-        stage_power_conf := fun _ => brickworkRvmSeed_power_conf }
-    have hlim := assembledSeed_tendsto seq
-    have hEq : assembledSeed seq = brickworkRvmSeed := tendsto_nhds_unique hlim tendsto_const_nhds
-    change Function.Injective (assembledSeed seq)
-    rw [hEq]
-    intro x y hxy
-    exact brickworkU.symm.injective
-      ((failSafeSeed_injective rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
-        (fun j => (rvmDiagSeq_gt j).le)) (brickworkU.injective hxy))
+
+/-- Genuine **non-diagonal** inhabitant of `InjectiveCompactBandedStageSequence` obtained by
+conjugating the RvM reference diagonal by the infinite two-layer `π/4` brickwork unitary `U = U_e U_o`. -/
+noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequence :=
+  { brickworkRvmBandedSeq with
+    columnBound := fun j => (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹
+    columnBound_tendsto := by
+      have hsub : Tendsto (fun j : ℕ => j - 2) atTop atTop :=
+        tendsto_atTop_atTop.mpr fun N => ⟨N + 2, fun j hj => by omega⟩
+      exact failSafeSeed_rvm_col_tendsto.comp hsub
+    stage_col_le := fun _ j => by
+      change ‖brickworkU (rvmBaseSeed (brickworkU.symm (stdBasis j)))‖ ≤
+        (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹
+      rw [brickworkU.norm_map]
+      let w := brickworkU.symm (stdBasis j)
+      let y := rvmBaseSeed w
+      have hw_norm : ‖w‖ = 1 := by
+        dsimp only [w]
+        rw [brickworkU.symm.norm_map]
+        unfold stdBasis
+        simp [lp.norm_single]
+      have hsum_w : Summable (fun m : ℕ => ‖w m‖ ^ 2) := lp_summable_sq w
+      have hsum_y : Summable (fun m : ℕ => ‖y m‖ ^ 2) := lp_summable_sq y
+      have hbd_sq : ‖y‖ ^ 2 ≤ ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 := by
+        rw [lp_norm_sq_tsum y]
+        have h1 : (∑' m : ℕ, ‖w m‖ ^ 2) = 1 := by rw [← lp_norm_sq_tsum w, hw_norm, one_pow]
+        have hmul : ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 =
+            ∑' m : ℕ, ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 * ‖w m‖ ^ 2 := by
+          rw [tsum_mul_left, h1, mul_one]
+        rw [hmul]
+        refine hsum_y.tsum_le_tsum (fun m => ?_) (hsum_w.mul_left _)
+        by_cases hmj : 2 < Int.natAbs ((m : ℤ) - (j : ℤ))
+        · have hw0 : w m = 0 := (brickworkU_support_radius_le_two m j hmj).2
+          change ‖(((1 + (rvmDiagSeq m) ^ 2)⁻¹ : ℝ) : ℂ) * w m‖ ^ 2 ≤ _
+          rw [hw0, mul_zero, norm_zero, zero_pow two_ne_zero]
+          positivity
+        · have hm_ge : j - 2 ≤ m := by omega
+          have hrvm : rvmDiagSeq (j - 2) ≤ rvmDiagSeq m := rvmDiagSeq_strictMono.monotone hm_ge
+          have hpos1 : 0 < rvmDiagSeq (j - 2) := rvmDiagSeq_pos (j - 2)
+          have hinv_le : (1 + (rvmDiagSeq m) ^ 2)⁻¹ ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ :=
+            inv_anti₀ (by positivity) (by nlinarith)
+          change ‖(((1 + (rvmDiagSeq m) ^ 2)⁻¹ : ℝ) : ℂ) * w m‖ ^ 2 ≤ _
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity), mul_pow]
+          exact mul_le_mul_of_nonneg_right
+            (pow_le_pow_left₀ (by positivity) hinv_le 2) (sq_nonneg _)
+      nlinarith [norm_nonneg y, show (0 : ℝ) ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ by positivity]
+    assembled_inj := by
+      have hlim := assembledSeed_tendsto brickworkRvmBandedSeq
+      have hEq : assembledSeed brickworkRvmBandedSeq = brickworkRvmSeed :=
+        tendsto_nhds_unique hlim tendsto_const_nhds
+      rw [hEq]
+      intro x y hxy
+      exact brickworkU.symm.injective
+        ((failSafeSeed_injective rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
+          (fun j => (rvmDiagSeq_gt j).le)) (brickworkU.injective hxy)) }
 
 end NonDiagonalWitness
 
@@ -1066,12 +1052,21 @@ private lemma zetaBandSeed_norm_lt_one (h : HilbertPolya.PrimeEstimate.PrimeSumE
     exact mul_le_mul_of_nonneg_right (diagOp_norm_le _ _ _ _) (norm_nonneg u)
   exact lt_of_le_of_lt hle hc_lt
 
-private lemma zetaBandHalfChart_bandedK0_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+private lemma zetaBandDoubledChart_apply_false (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (p : DoubledHalfLine) (a : Σ q : Level, Fin q.d) :
+    zetaBandDoubledChart h p (a, false) = zetaBandHalfChart h p.fst a := rfl
+
+private lemma zetaBandDoubledChart_apply_true (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (p : DoubledHalfLine) (a : Σ q : Level, Fin q.d) :
+    zetaBandDoubledChart h p (a, true) = zetaBandHalfChart h p.snd a := rfl
+
+private lemma banded_chart_K0_action
+    (halfU : HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2)
+    (X : HalfLine →L[ℂ] HalfLine) (hnormX : ‖X‖ < 1)
+    (hX : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
+      halfU (X f) i = ((i.1.x : ℝ) : ℂ) * halfU f i)
     (f : HalfLine) (i : Σ q : Level, Fin q.d) :
-    zetaBandHalfChart h (bandedK0 (zetaBandSeed h) f) i =
-      Direct.node i.1 * zetaBandHalfChart h f i := by
-  let X := zetaBandSeed h
-  have hnormX : ‖X‖ < 1 := zetaBandSeed_norm_lt_one h
+    halfU (bandedK0 X f) i = Direct.node i.1 * halfU f i := by
   have h34_norm : ‖(3 / 4 : ℂ) • X‖ < 1 := by
     rw [norm_smul]
     have h34 : ‖(3 / 4 : ℂ)‖ = (3 / 4 : ℝ) := by norm_num
@@ -1082,14 +1077,13 @@ private lemma zetaBandHalfChart_bandedK0_action (h : HilbertPolya.PrimeEstimate.
   have hv : v - (3 / 4 : ℂ) • X v = f := by
     change ((1 - (3 / 4 : ℂ) • X) * Ring.inverse (1 - (3 / 4 : ℂ) • X)) f = f
     rw [Ring.mul_inverse_cancel _ hu34]; rfl
-  have hfv : zetaBandHalfChart h f i =
-      (1 - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ)) * zetaBandHalfChart h v i := by
-    have h1 := congrArg (fun u => zetaBandHalfChart h u i) hv.symm
+  have hfv : halfU f i = (1 - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ)) * halfU v i := by
+    have h1 := congrArg (fun u => halfU u i) hv.symm
     rw [map_sub, map_smul, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply,
-      smul_eq_mul, zetaBandHalfChart_seed_action] at h1
+      smul_eq_mul, hX] at h1
     linear_combination h1
-  change zetaBandHalfChart h (X v) i = _
-  rw [zetaBandHalfChart_seed_action, hfv, ← Direct.fraction i.1]
+  change halfU (X v) i = _
+  rw [hX, hfv, ← Direct.fraction i.1]
   have hden_pos : (0 : ℝ) < 1 - 3 * i.1.x / 4 := by
     have hxlt := i.1.x_lt
     linarith
@@ -1107,71 +1101,75 @@ private lemma zetaBandHalfChart_bandedK0_action (h : HilbertPolya.PrimeEstimate.
   rw [hfrac]
   field_simp [hden_ne, h43]
 
-private lemma zetaBandDoubledChart_bandedK_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+private lemma banded_chart_K_action
+    (halfU : HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2)
+    (dblU : DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2)
+    (hdbl_false : ∀ p a, dblU p (a, false) = halfU p.fst a)
+    (hdbl_true : ∀ p a, dblU p (a, true) = halfU p.snd a)
+    (X : HalfLine →L[ℂ] HalfLine) (hnormX : ‖X‖ < 1)
+    (hX : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
+      halfU (X f) i = ((i.1.x : ℝ) : ℂ) * halfU f i)
     (p : DoubledHalfLine) (i : Direct.Tag) :
-    zetaBandDoubledChart h (bandedK (zetaBandSeed h) p) i =
-      Direct.weight i * zetaBandDoubledChart h p i := by
+    dblU (bandedK X p) i = Direct.weight i * dblU p i := by
   rcases i with ⟨a, b⟩
   cases b
-  · change zetaBandHalfChart h (bandedK0 (zetaBandSeed h) p.fst) a =
-      Direct.node a.1 * zetaBandHalfChart h p.fst a
-    exact zetaBandHalfChart_bandedK0_action h p.fst a
-  · change zetaBandHalfChart h (bandedK0 (zetaBandSeed h) p.snd) a =
-      Direct.node a.1 * zetaBandHalfChart h p.snd a
-    exact zetaBandHalfChart_bandedK0_action h p.snd a
+  · rw [hdbl_false, hdbl_false]
+    exact banded_chart_K0_action halfU X hnormX hX p.fst a
+  · rw [hdbl_true, hdbl_true]
+    exact banded_chart_K0_action halfU X hnormX hX p.snd a
 
-private lemma zetaBandHalfChart_bandedQ_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+private lemma banded_chart_Q_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (halfU : HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2)
+    (X : HalfLine →L[ℂ] HalfLine) (hnormX : ‖X‖ < 1)
+    (hX : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
+      halfU (X f) i = ((i.1.x : ℝ) : ℂ) * halfU f i)
     (f : HalfLine) (i : Σ q : Level, Fin q.d) :
-    zetaBandHalfChart h (bandedQ (zetaBandSeed h) f) i =
-      ((1 / i.1.y : ℝ) : ℂ) * zetaBandHalfChart h f i := by
+    halfU (bandedQ X f) i = ((1 / i.1.y : ℝ) : ℂ) * halfU f i := by
   have hc_lt : HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment < 1 :=
     HilbertPolya.PrimeJacobi.cfBudget_lt_one HilbertPolya.PrimeJacobi.primeJacobiMoment
-  have h1 := root_of_ratio (zetaBandHalfChart h) (zetaBandSeed h) (fun i => i.1.y) (fun i => i.1.y_pos) hc_lt
+  have h1 := root_of_ratio halfU X (fun i => i.1.y) (fun i => i.1.y_pos) hc_lt
     (fun i => level_x_le_cfBudget h i.1)
-    ((Units.oneSub (R := HalfLine →L[ℂ] HalfLine) (zetaBandSeed h) (zetaBandSeed_norm_lt_one h)).isUnit)
-    (zetaBandHalfChart_seed_action h)
+    ((Units.oneSub (R := HalfLine →L[ℂ] HalfLine) X hnormX).isUnit) hX
   exact h1.2 f i
 
-private lemma zetaBandSigned_bandedR_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+private lemma banded_chart_R_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (halfU : HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2)
+    (dblU : DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2)
+    (hdbl_false : ∀ p a, dblU p (a, false) = halfU p.fst a)
+    (hdbl_true : ∀ p a, dblU p (a, true) = halfU p.snd a)
+    (X : HalfLine →L[ℂ] HalfLine) (hnormX : ‖X‖ < 1)
+    (hX : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
+      halfU (X f) i = ((i.1.x : ℝ) : ℂ) * halfU f i)
     (p : DoubledHalfLine) (i : Direct.Tag) :
-    ((HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans (zetaBandDoubledChart h))
-        (bandedBoundedInv (zetaBandSeed h) p) i =
+    ((HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans dblU)
+        (bandedBoundedInv X p) i =
       ((1 / Direct.freq i.1.1 i.2 : ℝ) : ℂ) *
-        ((HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans (zetaBandDoubledChart h)) p i := by
+        ((HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans dblU) p i := by
   rcases i with ⟨⟨q, k⟩, b⟩
   cases b
-  · change zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ (zetaBandSeed h)) p)).fst ⟨q, k⟩ =
-      ((1 / Direct.freq q false : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).fst ⟨q, k⟩
+  · rw [LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.trans_apply, hdbl_false, hdbl_false]
     simp only [Direct.freq, Bool.false_eq_true, ↓reduceIte]
-    rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_fst, zetaBandHalfChart_bandedQ_action]
-  · change zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ (zetaBandSeed h)) p)).snd ⟨q, k⟩ =
-      ((1 / Direct.freq q true : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd ⟨q, k⟩
+    change halfU (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ X) p)).fst ⟨q, k⟩ = _
+    rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_fst, banded_chart_Q_action h halfU X hnormX hX]
+  · rw [LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.trans_apply, hdbl_true, hdbl_true]
     simp only [Direct.freq, ↓reduceIte]
+    change halfU (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ X) p)).snd ⟨q, k⟩ = _
     rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_snd]
     have hn := congrArg
       (fun z : lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 => z ⟨q, k⟩)
-      (map_neg (zetaBandHalfChart h) (bandedQ (zetaBandSeed h) (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd))
+      (map_neg halfU (bandedQ X (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd))
     refine hn.trans ?_
-    change -(zetaBandHalfChart h (bandedQ (zetaBandSeed h) (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd) ⟨q, k⟩) = _
-    rw [zetaBandHalfChart_bandedQ_action, div_neg, Complex.ofReal_neg, neg_mul]
+    change -(halfU (bandedQ X (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd) ⟨q, k⟩) = _
+    rw [banded_chart_Q_action h halfU X hnormX hX, div_neg, Complex.ofReal_neg, neg_mul]
 
-/--
-**Conditional Banded Non-Diagonal Zeta-Zero Realization (`PrimeHamiltonian`, Theorem 1.1 synthesis):**
-Under `h : HilbertPolya.PrimeEstimate.PrimeSumEstimate`, the concrete non-diagonal brickwork-rotated
-seed `X := zetaBandSeed h` on `HalfLine = ℓ²(ℕ, ℂ)` gives a chiral Hamiltonian
-`H := bandedHamiltonian X` and compact partner `K := bandedK X` on `DoubledHalfLine` satisfying:
-1. Compactness, self-adjointness, positivity, injectivity, and strict contraction `‖X‖ < 1`;
-2. **All-power radius-four confinement** (`⟪e_i, X^k e_j⟫ = 0` for `|i - j| > 4`) AND
-   **all-time unitary Schrödinger evolution confinement** (`schrodingerOrbit ... j t` solves
-   `d/dt ψ = -i H ψ` with `‖ψ(t)‖ = 1` and zero leakage outside `|i - j| ≤ 4` for ALL `t ∈ ℝ`);
-3. **Exact chiral anticommutation** `Γ R + R Γ = 0` and **exact resolvent pair** `Paired H K`;
-4. **Exact compact zeta-zero spectrum with multiplicities:** `IsHilbertPolyaCompact K`;
-5. **Exact signed unbounded zeta-zero spectrum with exact geometric multiplicities:**
-   `IsHilbertPolyaUnboundedStrip H` (plus compact shifted resolvents off the spectrum and exact
-   non-diagonal brickwork cut leakage `≥ 1/4 ≥ 1/8` at every even cut `2k + 2`).
--/
-theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
-    let X := zetaBandSeed h
+private lemma banded_realization_of_chart (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (halfU : HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2)
+    (dblU : DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2)
+    (hdbl_false : ∀ p a, dblU p (a, false) = halfU p.fst a)
+    (hdbl_true : ∀ p a, dblU p (a, true) = halfU p.snd a)
+    (X : HalfLine →L[ℂ] HalfLine) (hnormX : ‖X‖ < 1)
+    (hX_action : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
+      halfU (X f) i = ((i.1.x : ℝ) : ℂ) * halfU f i) :
     let H := bandedHamiltonian X
     let R := bandedBoundedInv X
     let K := bandedK X
@@ -1179,17 +1177,13 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       IsSelfAdjoint X ∧
       (∀ u : HalfLine, 0 ≤ (⟪u, X u⟫_ℂ).re) ∧
       Function.Injective X ∧
-      ‖X‖ < 1 ∧
-      (∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
-        ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0) ∧
       chiralGamma * R + R * chiralGamma = 0 ∧
       Direct.Paired H K ∧
       HilbertPolya.IsHilbertPolyaCompact K ∧
       HilbertPolya.IsHilbertPolyaUnboundedStrip H ∧
       (∀ z : ℂ, ¬ Point H z →
         ∃ S : DoubledHalfLine →L[ℂ] DoubledHalfLine, Shift H z S ∧ IsCompactOperator S) := by
-  intro X H R K
-  have hX_action := zetaBandHalfChart_seed_action h
+  intro H R K
   have hX_fin : ∀ ε : ℝ, 0 < ε → {i : Σ q : Level, Fin q.d | ε ≤ ‖((i.1.x : ℝ) : ℂ)‖}.Finite := by
     intro ε hε
     have hs : {q : Level | ε ≤ ‖((q.x : ℝ) : ℂ)‖}.Finite := by
@@ -1213,36 +1207,32 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       Finite.of_equiv _ eqv.symm
     exact Set.toFinite _
   have hcX : IsCompactOperator X :=
-    Coordinates.compact (zetaBandHalfChart h) X (fun i => ((i.1.x : ℝ) : ℂ)) hX_action hX_fin
+    Coordinates.compact halfU X (fun i => ((i.1.x : ℝ) : ℂ)) hX_action hX_fin
   have hsaX : IsSelfAdjoint X :=
-    Coordinates.selfAdjoint (zetaBandHalfChart h) X (fun i => ((i.1.x : ℝ) : ℂ)) hX_action
+    Coordinates.selfAdjoint halfU X (fun i => ((i.1.x : ℝ) : ℂ)) hX_action
       (fun i => Complex.conj_ofReal _)
   have hinjX : Function.Injective X :=
-    LinearMap.ker_eq_bot.mp (Coordinates.kernel (zetaBandHalfChart h) X (fun i => ((i.1.x : ℝ) : ℂ))
+    LinearMap.ker_eq_bot.mp (Coordinates.kernel halfU X (fun i => ((i.1.x : ℝ) : ℂ))
       hX_action (fun i => Complex.ofReal_ne_zero.mpr i.1.x_pos.ne'))
   have hposX : ∀ u : HalfLine, 0 ≤ (⟪u, X u⟫_ℂ).re := by
     intro u
-    rw [← (zetaBandHalfChart h).inner_map_map, lp.inner_eq_tsum (𝕜 := ℂ)]
-    have hsumm := lp.summable_inner (𝕜 := ℂ) (zetaBandHalfChart h u) (zetaBandHalfChart h (X u))
+    rw [← halfU.inner_map_map, lp.inner_eq_tsum (𝕜 := ℂ)]
+    have hsumm := lp.summable_inner (𝕜 := ℂ) (halfU u) (halfU (X u))
     rw [Complex.re_tsum hsumm]
     refine tsum_nonneg fun i => ?_
     rw [hX_action]
     simp only [RCLike.inner_apply, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
       Complex.ofReal_im, Complex.conj_re, Complex.conj_im]
-    nlinarith [mul_nonneg i.1.x_pos.le (sq_nonneg (zetaBandHalfChart h u i).re),
-      mul_nonneg i.1.x_pos.le (sq_nonneg (zetaBandHalfChart h u i).im)]
-  have hnormX : ‖X‖ < 1 := zetaBandSeed_norm_lt_one h
-  have hconfX : ∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
-      ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0 := by
-    dsimp only [X]
-    unfold zetaBandSeed
-    exact brickworkConj_diag_all_power_confinement _ _ _ _
-  have hK_action := zetaBandDoubledChart_bandedK_action h
+    nlinarith [mul_nonneg i.1.x_pos.le (sq_nonneg (halfU u i).re),
+      mul_nonneg i.1.x_pos.le (sq_nonneg (halfU u i).im)]
+  have hK_action : ∀ (p : DoubledHalfLine) (i : Direct.Tag),
+      dblU (K p) i = Direct.weight i * dblU p i :=
+    banded_chart_K_action halfU dblU hdbl_false hdbl_true X hnormX hX_action
   have hK_hit : ∀ μ : ℂ,
       Module.End.HasEigenvalue (K : DoubledHalfLine →ₗ[ℂ] DoubledHalfLine) μ ↔
         ∃ ρ, HilbertPolya.IsNontrivialZero ρ ∧ HilbertPolya.mu ρ = μ := by
     intro μ
-    rw [Coordinates.eigen (zetaBandDoubledChart h) K Direct.weight hK_action]
+    rw [Coordinates.eigen dblU K Direct.weight hK_action]
     constructor
     · rintro ⟨i, hi⟩
       exact ⟨i.1.1.pos, (Direct.split_root h _ _).mpr ⟨i.1.1, hi, Or.inl rfl⟩⟩
@@ -1258,7 +1248,7 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
     · obtain ⟨q, rfl⟩ := hm
       let : Fintype {i : Direct.Tag // Direct.weight i = Direct.node q} :=
         Fintype.ofEquiv _ (Direct.fibre q)
-      rw [Coordinates.dimension (zetaBandDoubledChart h) K Direct.weight hK_action,
+      rw [Coordinates.dimension dblU K Direct.weight hK_action,
         Fintype.card_congr (Direct.fibre q).symm]
       simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool, Nat.mul_two]
       exact (Direct.sum_node h q).symm
@@ -1270,10 +1260,10 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
         · rintro ⟨q, hq, _⟩; exact (hm ⟨q, hq⟩).elim
       let : IsEmpty {i : Direct.Tag // Direct.weight i = μ} := ⟨fun z => hm ⟨z.1.1.1, z.2⟩⟩
       let : Fintype {i : Direct.Tag // Direct.weight i = μ} := Fintype.ofIsEmpty
-      rw [Coordinates.dimension (zetaBandDoubledChart h) K Direct.weight hK_action,
+      rw [Coordinates.dimension dblU K Direct.weight hK_action,
         Direct.sum_at _ _ hs, Finset.sum_empty, Fintype.card_ofIsEmpty]
   let signedC : DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2 :=
-    (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans (zetaBandDoubledChart h)
+    (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans dblU
   have hscaled : ∀ (z : ℂ) (p : DoubledHalfLine) (i : Direct.Tag),
       signedC ((z • R : DoubledHalfLine →L[ℂ] DoubledHalfLine) p) i =
         Direct.scaledWeight z i * signedC p i := by
@@ -1281,7 +1271,8 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
     change signedC (z • R p) i = _
     rw [map_smul, lp.coeFn_smul, Pi.smul_apply]
     change z * signedC (R p) i = _
-    rw [zetaBandSigned_bandedR_action h, Direct.scaledWeight, mul_assoc]
+    rw [banded_chart_R_action h halfU dblU hdbl_false hdbl_true X hnormX hX_action,
+      Direct.scaledWeight, mul_assoc]
   have hpkg := bandedHamiltonian_full_package hcX hsaX hposX hinjX hnormX
   have hg : InverseGraph H R := hpkg.2.2.1
   have hH_hit : ∀ z : ℂ, Point H z ↔ HilbertPolya.IsNontrivialZero (1 / 2 + z * Complex.I) := by
@@ -1316,13 +1307,57 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       rw [(hg.fibreEquiv z).finrank_eq,
         Coordinates.dimension signedC (z • R) (Direct.scaledWeight z) (hscaled z) 1,
         Fintype.card_ofIsEmpty]
-  exact ⟨hcX, hsaX, hposX, hinjX, hnormX, hconfX,
+  exact ⟨hcX, hsaX, hposX, hinjX,
     chiralGamma_anticomm_bandedBoundedInv X,
     hpkg.2.2.2.2.2.1,
     ⟨hpkg.2.2.2.2.2.2.1, hpkg.2.2.2.2.2.2.2.1, hpkg.2.2.2.2.2.2.2.2.1,
       fun μ => ⟨hK_hit μ, hK_orders μ⟩⟩,
     ⟨hpkg.1, hH_hit, hH_orders, hpkg.2.2.2.2.2.2.2.2.2.1⟩,
     hpkg.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+
+/--
+**Conditional Banded Non-Diagonal Zeta-Zero Realization (`PrimeHamiltonian`, Theorem 1.1 synthesis):**
+Under `h : HilbertPolya.PrimeEstimate.PrimeSumEstimate`, the concrete non-diagonal brickwork-rotated
+seed `X := zetaBandSeed h` on `HalfLine = ℓ²(ℕ, ℂ)` gives a chiral Hamiltonian
+`H := bandedHamiltonian X` and compact partner `K := bandedK X` on `DoubledHalfLine` satisfying:
+1. Compactness, self-adjointness, positivity, injectivity, and strict contraction `‖X‖ < 1`;
+2. **All-power radius-four confinement** (`⟪e_i, X^k e_j⟫ = 0` for `|i - j| > 4`) AND
+   **all-time unitary Schrödinger evolution confinement** (`schrodingerOrbit ... j t` solves
+   `d/dt ψ = -i H ψ` with `‖ψ(t)‖ = 1` and zero leakage outside `|i - j| ≤ 4` for ALL `t ∈ ℝ`);
+3. **Exact chiral anticommutation** `Γ R + R Γ = 0` and **exact resolvent pair** `Paired H K`;
+4. **Exact compact zeta-zero spectrum with multiplicities:** `IsHilbertPolyaCompact K`;
+5. **Exact signed unbounded zeta-zero spectrum with exact geometric multiplicities:**
+   `IsHilbertPolyaUnboundedStrip H` (plus compact shifted resolvents off the spectrum and exact
+   non-diagonal brickwork cut leakage `≥ 1/4 ≥ 1/8` at every even cut `2k + 2`).
+-/
+theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
+    let X := zetaBandSeed h
+    let H := bandedHamiltonian X
+    let R := bandedBoundedInv X
+    let K := bandedK X
+    IsCompactOperator X ∧
+      IsSelfAdjoint X ∧
+      (∀ u : HalfLine, 0 ≤ (⟪u, X u⟫_ℂ).re) ∧
+      Function.Injective X ∧
+      ‖X‖ < 1 ∧
+      (∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
+        ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0) ∧
+      chiralGamma * R + R * chiralGamma = 0 ∧
+      Direct.Paired H K ∧
+      HilbertPolya.IsHilbertPolyaCompact K ∧
+      HilbertPolya.IsHilbertPolyaUnboundedStrip H ∧
+      (∀ z : ℂ, ¬ Point H z →
+        ∃ S : DoubledHalfLine →L[ℂ] DoubledHalfLine, Shift H z S ∧ IsCompactOperator S) := by
+  have hnormX : ‖zetaBandSeed h‖ < 1 := zetaBandSeed_norm_lt_one h
+  have hconfX : ∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
+      ⟪stdBasis i, (zetaBandSeed h ^ k) (stdBasis j)⟫_ℂ = 0 := by
+    unfold zetaBandSeed
+    exact brickworkConj_diag_all_power_confinement _ _ _ _
+  obtain ⟨hcX, hsaX, hposX, hinjX, hanti, hpair, hcomp, hunb, hshift⟩ :=
+    banded_realization_of_chart h (zetaBandHalfChart h) (zetaBandDoubledChart h)
+      (zetaBandDoubledChart_apply_false h) (zetaBandDoubledChart_apply_true h)
+      (zetaBandSeed h) hnormX (zetaBandHalfChart_seed_action h)
+  exact ⟨hcX, hsaX, hposX, hinjX, hnormX, hconfX, hanti, hpair, hcomp, hunb, hshift⟩
 
 end ConditionalBandedZetaRealization
 
