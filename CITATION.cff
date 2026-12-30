@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this Lean 4 formalization or verification archive, please cite it as below."
 title: "hilbert-polya-lean: Lean 4 Formalization of Intrinsic Hilbert-Polya Operators"
 type: software
-version: 3.1.1
+version: 3.2.0
 date-released: "2026-12-29"
 doi: "10.5281/zenodo.25677018"
 # Version refers to the source tag. The DOI identifies the concept across versions.
@@ -13,13 +13,19 @@ authors:
     given-names: "Minh-Tue"
     email: "minhtuev@alum.mit.edu"
 abstract: >-
-  This archive records 90 Lean modules. The Jacobi development defines the
-  operators, proves inverse identities and identifies the spectra under a
-  prime-sum estimate. The banded and modular developments verify selected
-  components and implications for supplied stages and models. Seven
-  Applied modules use precompiled arithmetic imports. Independent replay
-  of the full applied import closure remains incomplete. The DOI identifies
-  the software project across versions.
+  This archive records 96 Lean modules (89 Mathlib-only Tier 1 + 7 Tier 2 Applied).
+  The Jacobi development defines the operators, proves inverse identities and
+  identifies the spectra under a prime-sum estimate. The banded development
+  formalizes the unbounded self-adjoint chiral Hamiltonian, compact resolvent,
+  all-time unitary Schrödinger radius-four confinement, infinite pi/4-rotation
+  brickwork with interior cut leakage >= 1/4, and a conditional banded
+  zeta-zero realization. The modular development formalizes real-ray decay of
+  the zeta scattering quotient, the concrete Hardy/Lax-Phillips model space
+  and reproducing-kernel null sequence, and the unbounded normal endpoint
+  N = H + i C with true two-sided resolvents and sharpened e^(-u/2) wall under
+  C = 0. Seven Applied modules use precompiled arithmetic imports. Independent
+  replay of the full applied import closure remains incomplete. The DOI
+  identifies the software project across versions.
 keywords:
   - Lean 4
   - formal verification
@@ -48,7 +54,7 @@ references:
       - family-names: "Vo"
         given-names: "Minh-Tue"
     year: 2026
-    url: "https://hexagonmath.org/2612.07064v1"
+    url: "https://hexagonmath.org/2612.07064v2"
   - type: software
     title: "leanprover-community/riemann-hypothesis"
     authors:

@@ -33,8 +33,10 @@ This module formalizes four structural theorems from Sections 3, 4, 5, and 8 of
    `∑_j a'_j * t_j^(k + 1) + ε * q k = ∑_j a_j * t_j^(k + 1)` for ALL `0 ≤ k ≤ K`.
    Thus no finite collection of exact trace identities can exclude an off-line zero quartet.
 4. **Wired Conditional Equivalence Chain (`PrimeHamiltonian`, Theorem 8.4 core):**
-   Connects the actual `PrimeHamiltonian` one-sided prime bound directly through
-   `PrimeRampWindow` → `RiemannHypothesis` → `C_c²(ℝ)` Weil explicit formula & Weil positivity.
+   Connects an eventual global one-sided prime bound (sufficient for the window hypothesis `(P)`)
+   through `PrimeRampWindow` → `RiemannHypothesis` → `C_c²(ℝ)` Weil explicit formula & Weil positivity.
+   (See `PrimeHamiltonian.BandedPrimeRealization.conditional_chain_from_window` for the direct
+   window version starting from `HilbertPolya.PrimeRampWindow`.)
 -/
 
 set_option autoImplicit false
@@ -397,7 +399,7 @@ section WiredConditionalChain
 
 /--
 **Wired Conditional Spectral Chain (`PrimeHamiltonian`, Theorem 8.4 core):**
-The global one-sided prime-sum bound `(P)` of `PrimeHamiltonian` unconditionally implies:
+An eventual global one-sided prime-sum bound (sufficient for the paper's window `(P)`) implies:
 1. `HilbertPolya.PrimeRampWindow`;
 2. `RiemannHypothesis`;
 3. For every `C_c²(ℝ)` test function `f`, the exact Weil explicit formula and Weil positivity

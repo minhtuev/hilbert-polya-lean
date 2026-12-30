@@ -21,7 +21,7 @@ jobs:
         run: python3 -B scripts/verify_export.py
 
   lean-conditional-build:
-    name: Lean 4.36.0 Conditional Build (83 Mathlib-only modules)
+    name: Lean 4.36.0 Conditional Build (89 Mathlib-only modules)
     runs-on: ubuntu-latest
     needs: offline-audit
     steps:
@@ -113,6 +113,24 @@ jobs:
               r"'PrimeHamiltonian\.ConcreteBandedOperator\.assembledSeed_properties' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'PrimeHamiltonian\.ConcreteBandedOperator\.chiralGamma_anticomm_bandedBoundedInv' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'PrimeHamiltonian\.ConcreteBandedOperator\.bandedK_mul_one_add_quarter_R_sq' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              # v3.2.0 Construction II & III upgrades
+              r"'PrimeHamiltonian\.UnboundedChiralHamiltonian\.bandedHamiltonian_full_package' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.UnboundedChiralHamiltonian\.assembledHamiltonian_full_package' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.DynamicalConfinement\.bandedQ_radius_four_confinement' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.DynamicalConfinement\.schrodingerOrbit_all_time_confinement' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.BandedPrimeRealization\.brickworkConj_even_cut_leakage' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.BandedPrimeRealization\.conditional_chain_from_window' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.BandedPrimeRealization\.banded_zeta_realization_of_estimate' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.ScatteringInnerProperties\.norm_modularTheta_real_le' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.ScatteringInnerProperties\.modularTheta_tendsto_zero_real_ray' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.HardyModelSpace\.compressedShiftAdj_hasNullVectorsOnFiniteCodim' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.HardyModelSpace\.modularTheta_compressedShiftAdj_hasNullVectors' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.HardyModelSpace\.pureShift_compressedShiftAdj_ne_zero' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.UnboundedNormalEndpoint\.endpointN_isSelfAdjoint_iff' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.UnboundedNormalEndpoint\.endpointResolvent_two_sided' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.UnboundedNormalEndpoint\.endpointResolvent_strong_kernel_exclusion' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.UnboundedNormalEndpoint\.unbounded_modular_endpoint_theorem' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'ModularEndpoint\.UnboundedNormalEndpoint\.nonempty_nontrivial_unboundedModularEndpointModel' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
           ]
           missing = [p for p in patterns if not re.search(p, log)]
           if missing:

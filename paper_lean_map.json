@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "https://github.com/minhtuev/hilbert-polya-lean",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "upstream_rh_rev": "c592e91eb8f41bfd149227c09460fae0c17bf3c5",
@@ -28,7 +28,7 @@
     },
     "ModularEndpoint": {
       "title": "An Intrinsic Modular Hilbert-Polya Operator as a Spectral Corollary of the Riemann Hypothesis",
-      "hexagon_id": "2612.07064v1"
+      "hexagon_id": "2612.07064v2"
     }
   },
   "entries": [
@@ -309,7 +309,35 @@
         "PrimeHamiltonian.ConcreteBandedOperator.bandedK_mul_one_add_quarter_R_sq",
         "PrimeHamiltonian.ConcreteBandedOperator.assembledSeed_resolvent_factorization"
       ],
-      "scope_note": "BandedStageSequence supplies positive self-adjoint stages with a common norm ceiling below one, summable increments and all-power confinement within distance four. The limit has these operator properties and satisfies Gamma R + R Gamma = 0 and K(I + R^2/4) = R^2. The partial-map inverse is defined. The witness uses a constant reference diagonal. The assumptions admit both zero stages and I/2 stages, so they do not imply injectivity or compactness. The prime-stage construction, unbounded inverse laws, spectral comparison and time evolution in the paper require further arguments."
+      "scope_note": "BandedStageSequence supplies positive self-adjoint stages with a common norm ceiling below one, summable increments and all-power confinement within distance four. The limit has these operator properties and satisfies Gamma R + R Gamma = 0 and K(I + R^2/4) = R^2. InjectiveCompactBandedStageSequence (in UnboundedChiralHamiltonian) strengthens this with decaying column bounds and injectivity, ruling out zero and I/2 stages."
+    },
+    {
+      "paper": "PrimeHamiltonian",
+      "item": "Theorem 1.1 & Proposition 5.2: Unbounded chiral Hamiltonian self-adjointness, compact resolvent, all-time Schrödinger confinement, infinite brickwork, and conditional banded zeta realization",
+      "status": "conditional",
+      "lean_modules": [
+        "PrimeHamiltonian.UnboundedChiralHamiltonian",
+        "PrimeHamiltonian.DynamicalConfinement",
+        "PrimeHamiltonian.BandedPrimeRealization"
+      ],
+      "lean_declarations": [
+        "PrimeHamiltonian.UnboundedChiralHamiltonian.bandedHamiltonian_chiral_symmetry",
+        "PrimeHamiltonian.UnboundedChiralHamiltonian.bandedHamiltonian_full_package",
+        "PrimeHamiltonian.UnboundedChiralHamiltonian.assembledSeed_isCompactOperator",
+        "PrimeHamiltonian.UnboundedChiralHamiltonian.assembledHamiltonian_full_package",
+        "PrimeHamiltonian.UnboundedChiralHamiltonian.failSafeInjectiveCompactSequence",
+        "PrimeHamiltonian.DynamicalConfinement.cyclicSubspace_finrank_le_nine",
+        "PrimeHamiltonian.DynamicalConfinement.bandedK0_radius_four_confinement",
+        "PrimeHamiltonian.DynamicalConfinement.bandedQ_radius_four_confinement",
+        "PrimeHamiltonian.DynamicalConfinement.schrodingerOrbit_all_time_confinement",
+        "PrimeHamiltonian.BandedPrimeRealization.brickworkU_support_radius_le_two",
+        "PrimeHamiltonian.BandedPrimeRealization.brickworkConj_diag_all_power_confinement",
+        "PrimeHamiltonian.BandedPrimeRealization.brickworkConj_even_cut_leakage",
+        "PrimeHamiltonian.BandedPrimeRealization.brickworkRvmStageSequence",
+        "PrimeHamiltonian.BandedPrimeRealization.conditional_chain_from_window",
+        "PrimeHamiltonian.BandedPrimeRealization.banded_zeta_realization_of_estimate"
+      ],
+      "scope_note": "For any injective compact positive strict contraction X with polynomial radius-four confinement, proves unbounded self-adjointness of H = R^(-1), exact Paired H K, compact shifted resolvents, chiral +-z symmetry, radius-four confinement for K_0 and Q, and exact all-time unitary Schrödinger evolution exp(-i t H) confined to radius 4. Constructs the infinite pi/4-rotation brickwork unitary U = U_e U_o (cut leakage >= 1/4 at every even cut 2k+2), a non-diagonal InjectiveCompactBandedStageSequence witness, the direct PrimeRampWindow conditional chain, and a conditional non-diagonal banded zeta-zero realization under PrimeSumEstimate. Intrinsic prime-only Tarski-QE stage selection (Section 4) remains paper-only."
     },
     {
       "paper": "PrimeHamiltonian",
@@ -432,7 +460,42 @@
         "ModularEndpoint.ZetaScatteringInner.coupled_modular_endpoint_theorem",
         "ModularEndpoint.ZetaScatteringInner.nonempty_coupledModularEndpointModel"
       ],
-      "scope_note": "The modularXi identities, quotient holomorphy for Re q >= 0, boundary norm and open-strip zero equivalence are proved. The completed-ratio identity has the exclusions q = 0, 1, -1. Interior contractivity, real-ray decay and the singular-factor argument are paper results. CoupledModularEndpointModel supplies a unitary diagonalization, convergence to the specified diagonal resolvent and a separate null-vector condition. Its initialOnK need not be dyadicRes 0. The nonemptiness example uses artificial labels, not a zeta-zero enumeration."
+      "scope_note": "The modularXi identities, quotient holomorphy for Re q >= 0, boundary norm and open-strip zero equivalence are proved. The completed-ratio identity has the exclusions q = 0, 1, -1. Real-ray decay, the concrete Hardy model space, reproducing-kernel null sequence, and unbounded normal endpoint N = H + i C are formalized in the companion modules below; interior contractivity and absence of a singular inner factor remain paper results."
+    },
+    {
+      "paper": "ModularEndpoint",
+      "item": "Lemma 2.1, Section 3, Section 8, Theorem 1.1 & Corollary 1.2: Real-ray decay of modularTheta, concrete Hardy model space and reproducing-kernel null sequence, and actual unbounded normal endpoint N = H + i C",
+      "status": "partial-kernel",
+      "lean_modules": [
+        "ModularEndpoint.ScatteringInnerProperties",
+        "ModularEndpoint.HardyModelSpace",
+        "ModularEndpoint.UnboundedNormalEndpoint"
+      ],
+      "lean_declarations": [
+        "ModularEndpoint.ScatteringInnerProperties.modularTheta_neg_mul",
+        "ModularEndpoint.ScatteringInnerProperties.real_gamma_ratio_le",
+        "ModularEndpoint.ScatteringInnerProperties.norm_modularTheta_real_le",
+        "ModularEndpoint.ScatteringInnerProperties.modularTheta_tendsto_zero_real_ray",
+        "ModularEndpoint.ScatteringInnerProperties.scatteringBoundaryUnitary",
+        "ModularEndpoint.HardyModelSpace.hasNullVectorsOnFiniteCodim_of_weaklyNull_unit_seq",
+        "ModularEndpoint.HardyModelSpace.expKernel_norm_sq",
+        "ModularEndpoint.HardyModelSpace.normalizedKernel_tendsto_weak_zero",
+        "ModularEndpoint.HardyModelSpace.compressedShift_adjoint_eq",
+        "ModularEndpoint.HardyModelSpace.compressedShiftAdj_hasNullVectorsOnFiniteCodim",
+        "ModularEndpoint.HardyModelSpace.modularTheta_compressedShiftAdj_hasNullVectors",
+        "ModularEndpoint.HardyModelSpace.pureShift_compressedShiftAdj_hasNullVectors",
+        "ModularEndpoint.HardyModelSpace.pureShift_compressedShiftAdj_ne_zero",
+        "ModularEndpoint.UnboundedNormalEndpoint.unboundedDiagOp_adjoint",
+        "ModularEndpoint.UnboundedNormalEndpoint.endpointH_isSelfAdjoint",
+        "ModularEndpoint.UnboundedNormalEndpoint.endpointN_domain_eq_endpointH_domain",
+        "ModularEndpoint.UnboundedNormalEndpoint.endpointN_isSelfAdjoint_iff",
+        "ModularEndpoint.UnboundedNormalEndpoint.endpointResolvent_two_sided",
+        "ModularEndpoint.UnboundedNormalEndpoint.endpointResolvent_strong_kernel_exclusion",
+        "ModularEndpoint.UnboundedNormalEndpoint.endpointSemigroup_sharpened_wall_of_defect_zero",
+        "ModularEndpoint.UnboundedNormalEndpoint.unbounded_modular_endpoint_theorem",
+        "ModularEndpoint.UnboundedNormalEndpoint.nonempty_nontrivial_unboundedModularEndpointModel"
+      ],
+      "scope_note": "Proves modularTheta (-q) * modularTheta q = 1, explicit O(R^(-1/2)) real-ray decay modularTheta R -> 0, and unitary boundary multiplication M_Theta on L^2(R). Constructs HardySpace = L^2(0, infty), shift semigroups, reproducing kernels k_a, concrete model space M_J = (range J)^perp, and proves HasNullVectorsOnFiniteCodim for compressedShiftAdj from weakly-null projected kernels (specialized to modularTheta and concretely witnessed by a nonzero pure-shift compression). Constructs the unbounded self-adjoint H and normal endpoint N = H + i C with true two-sided resolvents on {z | 1 <= |Im z|}, strong kernel exclusion, IsSelfAdjoint N <-> C = 0 <-> Re rho_k = 1/2, sharpened e^(-u/2) wall under C = 0, and a nontrivial witness with initialOnK != 0. Automorphic Eisenstein unfolding, Uetake equivalence, and derivation of eigUnitary from the concrete dyadic polar-transport path remain paper arguments."
     },
     {
       "paper": "ModularEndpoint",
@@ -452,11 +515,11 @@
     },
     {
       "paper": "ModularEndpoint",
-      "item": "Sections 2-4 & Section 8: Concrete PSL_2(Z)\\H Eisenstein series, unfolding isometry, Uetake equivalence, Hardy model spaces K_Theta(I), and reproducing-kernel null sequence",
+      "item": "Sections 2 & 4: Concrete PSL_2(Z)\\H Eisenstein series, unfolding isometry, Uetake equivalence, and geometric derivation of dyadic polar transport",
       "status": "paper-only",
       "lean_modules": [],
       "lean_declarations": [],
-      "scope_note": "The concrete Eisenstein series, unfolding isometry, Uetake identification, Hardy model spaces, geometric coupling and reproducing-kernel null sequence are paper arguments. The formal quotient and abstract model have separate entries above."
+      "scope_note": "The concrete PSL_2(Z)\\H Eisenstein series, unfolding isometry, Uetake identification, interior contractivity / singular-factor exclusion, and geometric derivation of eigUnitary from the dyadic polar-transport path remain paper arguments. The scattering quotient, real-ray decay, Hardy model space, reproducing-kernel null sequence, and unbounded normal endpoint N = H + i C have separate entries above."
     }
   ],
   "source_commit": "01ba5404c3c774b57f16cdaa35344ea9e63ffd41",

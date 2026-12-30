@@ -105,7 +105,7 @@ roots = [
   "Applied.PrimeHamiltonianApplied",
 ]
 
-# Extensions: Construction III (Modular Scattering Normal Endpoint, Hexagon 2612.07064v1)
+# Extensions: Construction III (Modular Scattering Normal Endpoint, Hexagon 2612.07064v2)
 [[lean_lib]]
 name = "ModularEndpoint"
 moreLeanArgs = ["--tstack=400000"]
@@ -121,9 +121,12 @@ roots = [
   "ModularEndpoint.DyadicPathAssembly",
   "ModularEndpoint.ModelSpaceBridge",
   "ModularEndpoint.ZetaScatteringInner",
+  "ModularEndpoint.ScatteringInnerProperties",
+  "ModularEndpoint.HardyModelSpace",
+  "ModularEndpoint.UnboundedNormalEndpoint",
 ]
 
-# Extensions: Construction II (Banded Prime-Form Hamiltonian, PrimeHamiltonian)
+# Extensions: Construction II (Banded Prime-Form Hamiltonian, Hexagon 2612.07477v1)
 [[lean_lib]]
 name = "PrimeHamiltonian"
 moreLeanArgs = ["--tstack=400000"]
@@ -142,4 +145,7 @@ roots = [
   "PrimeHamiltonian.BandedAssembly",
   "PrimeHamiltonian.SpectralEquivalences",
   "PrimeHamiltonian.ConcreteBandedOperator",
+  "PrimeHamiltonian.UnboundedChiralHamiltonian",
+  "PrimeHamiltonian.DynamicalConfinement",
+  "PrimeHamiltonian.BandedPrimeRealization",
 ]

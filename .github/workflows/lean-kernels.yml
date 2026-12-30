@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   independent-kernels:
-    name: Comparator checks on 41 selected Tier 1 roots
+    name: Comparator checks on 71 selected Tier 1 roots
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
@@ -53,7 +53,7 @@ jobs:
       - name: Fetch Mathlib cache
         run: lake exe cache get
 
-      - name: Build all 83 Tier 1 modules
+      - name: Build all 89 Tier 1 modules
         run: |
           set -o pipefail
           lake build 2>&1 | tee ci-kernel-receipts/build.log

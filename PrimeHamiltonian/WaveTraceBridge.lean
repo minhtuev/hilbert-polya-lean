@@ -22,10 +22,12 @@ from *A Banded Prime-Form Hilbert–Pólya Operator as a Spectral Corollary of t
    For any real frequency `ω ≠ 0` and `T > 0`,
    `‖(1 / T) ∫_0^T exp(i ω t) dt‖ ≤ 2 / (T |ω|)`.
 4. **Cross-Construction Prime-Ramp Bridge (§2 ↔ `HilbertPolya.PrimeEstimate.PrimeRamp`):**
-   Proves that `PrimeHamiltonian`'s global one-sided prime bound `(P)`
-   (`∀ ε > 0, ∃ x₀ ≥ 1, ∀ x ≥ x₀, primeRampG x ≤ x ^ (1/2 + ε)`) directly implies
-   `HilbertPolya.PrimeRampWindow`, linking Construction II directly into the already
-   machine-verified `HilbertPolya.PrimeEstimate` pipeline.
+   Proves that an eventual global one-sided prime bound
+   (`∀ ε > 0, ∃ x₀ ≥ 1, ∀ x ≥ x₀, primeRampG x ≤ x ^ (1/2 + ε)`, sufficient for the paper's
+   window hypothesis `(P)`) directly implies `HilbertPolya.PrimeRampWindow`, linking Construction II
+   into the already machine-verified `HilbertPolya.PrimeEstimate` pipeline.
+   (See `PrimeHamiltonian.BandedPrimeRealization.conditional_chain_from_window` for the direct
+   chain starting from `PrimeRampWindow` itself.)
 -/
 
 set_option autoImplicit false
@@ -203,9 +205,9 @@ section PrimeEstimateBridge
 
 /--
 **Cross-Construction Prime-Ramp Bridge (`PrimeHamiltonian` §2 ↔ `HilbertPolya.PrimeEstimate.PrimeRamp`):**
-The global one-sided prime-ramp bound `(P)` of `PrimeHamiltonian`
-(`∀ ε > 0, ∃ x₀ ≥ 1, ∀ x ≥ x₀, primeRampG x ≤ x ^ (1/2 + ε)`)
-directly implies `HilbertPolya.PrimeRampWindow`.
+An eventual global one-sided prime-ramp bound
+(`∀ ε > 0, ∃ x₀ ≥ 1, ∀ x ≥ x₀, primeRampG x ≤ x ^ (1/2 + ε)`, sufficient for the paper's
+window hypothesis `(P)`) directly implies `HilbertPolya.PrimeRampWindow`.
 -/
 theorem primeRampWindow_of_one_sided_bound
     (hP : ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℝ, 1 ≤ x₀ ∧
