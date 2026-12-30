@@ -778,6 +778,61 @@ private noncomputable def brickworkRvmBandedSeq : BandedStageSequence where
   stage_norm_le _ := brickworkRvmSeed_norm_le
   stage_power_conf _ := brickworkRvmSeed_power_conf
 
+private lemma brickworkRvmSeed_injective : Function.Injective brickworkRvmSeed := by
+  intro x y hxy
+  rw [brickworkRvmSeed, brickworkConj_apply, brickworkConj_apply] at hxy
+  have h1 : rvmBaseSeed (brickworkU.symm x) = rvmBaseSeed (brickworkU.symm y) :=
+    brickworkU.injective hxy
+  rw [rvmBaseSeed] at h1
+  have h2 : brickworkU.symm x = brickworkU.symm y :=
+    failSafeSeed_injective rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
+      (fun j => (rvmDiagSeq_gt j).le) h1
+  exact brickworkU.symm.injective h2
+
+private lemma brickworkRvmSeed_col_le (j : ℕ) :
+    ‖brickworkRvmSeed (stdBasis j)‖ ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ := by
+  rw [brickworkRvmSeed, brickworkConj_apply, brickworkU.norm_map]
+  let w := brickworkU.symm (stdBasis j)
+  let y := rvmBaseSeed w
+  have hw_norm : ‖w‖ = 1 := by
+    dsimp only [w]
+    rw [brickworkU.symm.norm_map]
+    unfold stdBasis
+    simp [lp.norm_single]
+  have hsum_w : Summable (fun m : ℕ => ‖w m‖ ^ 2) := lp_summable_sq w
+  have hsum_y : Summable (fun m : ℕ => ‖y m‖ ^ 2) := lp_summable_sq y
+  have hbd_sq : ‖y‖ ^ 2 ≤ ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 := by
+    rw [lp_norm_sq_tsum y]
+    have h1 : (∑' m : ℕ, ‖w m‖ ^ 2) = 1 := by rw [← lp_norm_sq_tsum w, hw_norm, one_pow]
+    have hmul : ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 =
+        ∑' m : ℕ, ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 * ‖w m‖ ^ 2 := by
+      rw [tsum_mul_left, h1, mul_one]
+    rw [hmul]
+    refine hsum_y.tsum_le_tsum (fun m => ?_) (hsum_w.mul_left _)
+    by_cases hmj : 2 < Int.natAbs ((m : ℤ) - (j : ℤ))
+    · have hw0 : w m = 0 := (brickworkU_support_radius_le_two m j hmj).2
+      change ‖(((1 + (rvmDiagSeq m) ^ 2)⁻¹ : ℝ) : ℂ) * w m‖ ^ 2 ≤ _
+      rw [hw0, mul_zero, norm_zero, zero_pow two_ne_zero]
+      positivity
+    · have hm_ge : j - 2 ≤ m := by omega
+      have hrvm : rvmDiagSeq (j - 2) ≤ rvmDiagSeq m := rvmDiagSeq_strictMono.monotone hm_ge
+      have hpos1 : 0 < rvmDiagSeq (j - 2) := rvmDiagSeq_pos (j - 2)
+      have hinv_le : (1 + (rvmDiagSeq m) ^ 2)⁻¹ ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ :=
+        inv_anti₀ (by positivity) (by nlinarith)
+      change ‖(((1 + (rvmDiagSeq m) ^ 2)⁻¹ : ℝ) : ℂ) * w m‖ ^ 2 ≤ _
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity), mul_pow]
+      exact mul_le_mul_of_nonneg_right
+        (pow_le_pow_left₀ (by positivity) hinv_le 2) (sq_nonneg _)
+  nlinarith [norm_nonneg y, show (0 : ℝ) ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ by positivity]
+
+private lemma brickworkRvmBandedSeq_assembled_inj :
+    Function.Injective (assembledSeed brickworkRvmBandedSeq) := by
+  have hlim := assembledSeed_tendsto brickworkRvmBandedSeq
+  have hEq : assembledSeed brickworkRvmBandedSeq = brickworkRvmSeed :=
+    tendsto_nhds_unique hlim tendsto_const_nhds
+  rw [hEq]
+  exact brickworkRvmSeed_injective
+
 /-- Genuine **non-diagonal** inhabitant of `InjectiveCompactBandedStageSequence` obtained by
 conjugating the RvM reference diagonal by the infinite two-layer `π/4` brickwork unitary `U = U_e U_o`. -/
 noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequence :=
@@ -787,51 +842,8 @@ noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequenc
       have hsub : Tendsto (fun j : ℕ => j - 2) atTop atTop :=
         tendsto_atTop_atTop.mpr fun N => ⟨N + 2, fun j hj => by omega⟩
       exact failSafeSeed_rvm_col_tendsto.comp hsub
-    stage_col_le := fun _ j => by
-      change ‖brickworkU (rvmBaseSeed (brickworkU.symm (stdBasis j)))‖ ≤
-        (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹
-      rw [brickworkU.norm_map]
-      let w := brickworkU.symm (stdBasis j)
-      let y := rvmBaseSeed w
-      have hw_norm : ‖w‖ = 1 := by
-        dsimp only [w]
-        rw [brickworkU.symm.norm_map]
-        unfold stdBasis
-        simp [lp.norm_single]
-      have hsum_w : Summable (fun m : ℕ => ‖w m‖ ^ 2) := lp_summable_sq w
-      have hsum_y : Summable (fun m : ℕ => ‖y m‖ ^ 2) := lp_summable_sq y
-      have hbd_sq : ‖y‖ ^ 2 ≤ ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 := by
-        rw [lp_norm_sq_tsum y]
-        have h1 : (∑' m : ℕ, ‖w m‖ ^ 2) = 1 := by rw [← lp_norm_sq_tsum w, hw_norm, one_pow]
-        have hmul : ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 =
-            ∑' m : ℕ, ((1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹) ^ 2 * ‖w m‖ ^ 2 := by
-          rw [tsum_mul_left, h1, mul_one]
-        rw [hmul]
-        refine hsum_y.tsum_le_tsum (fun m => ?_) (hsum_w.mul_left _)
-        by_cases hmj : 2 < Int.natAbs ((m : ℤ) - (j : ℤ))
-        · have hw0 : w m = 0 := (brickworkU_support_radius_le_two m j hmj).2
-          change ‖(((1 + (rvmDiagSeq m) ^ 2)⁻¹ : ℝ) : ℂ) * w m‖ ^ 2 ≤ _
-          rw [hw0, mul_zero, norm_zero, zero_pow two_ne_zero]
-          positivity
-        · have hm_ge : j - 2 ≤ m := by omega
-          have hrvm : rvmDiagSeq (j - 2) ≤ rvmDiagSeq m := rvmDiagSeq_strictMono.monotone hm_ge
-          have hpos1 : 0 < rvmDiagSeq (j - 2) := rvmDiagSeq_pos (j - 2)
-          have hinv_le : (1 + (rvmDiagSeq m) ^ 2)⁻¹ ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ :=
-            inv_anti₀ (by positivity) (by nlinarith)
-          change ‖(((1 + (rvmDiagSeq m) ^ 2)⁻¹ : ℝ) : ℂ) * w m‖ ^ 2 ≤ _
-          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity), mul_pow]
-          exact mul_le_mul_of_nonneg_right
-            (pow_le_pow_left₀ (by positivity) hinv_le 2) (sq_nonneg _)
-      nlinarith [norm_nonneg y, show (0 : ℝ) ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ by positivity]
-    assembled_inj := by
-      have hlim := assembledSeed_tendsto brickworkRvmBandedSeq
-      have hEq : assembledSeed brickworkRvmBandedSeq = brickworkRvmSeed :=
-        tendsto_nhds_unique hlim tendsto_const_nhds
-      rw [hEq]
-      intro x y hxy
-      exact brickworkU.symm.injective
-        ((failSafeSeed_injective rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
-          (fun j => (rvmDiagSeq_gt j).le)) (brickworkU.injective hxy)) }
+    stage_col_le := fun _ j => brickworkRvmSeed_col_le j
+    assembled_inj := brickworkRvmBandedSeq_assembled_inj }
 
 end NonDiagonalWitness
 

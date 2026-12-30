@@ -894,22 +894,29 @@ private lemma pullBackPMap_isSelfAdjoint_iff
   rw [LinearPMap.isSelfAdjoint_def, LinearPMap.isSelfAdjoint_def,
     pullBackPMap_adjoint U hd, pullBackPMap_eq_iff]
 
-private lemma unbounded_model_add_decomp
+private lemma pullBackPMap_apply
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    {ι : Type*} (M : UnboundedModularEndpointModel K ι)
-    (x : M.normalEndpointN.domain) :
-    ∃ hx : x.1 ∈ M.realPartH.domain,
-      M.normalEndpointN x = M.realPartH ⟨x.1, hx⟩ + Complex.I • M.defectOpOnK x.1 := by
-  have hxH : M.eigUnitary x.1 ∈ (endpointH M.zeros).domain :=
-    (endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip) ▸ x.2
+    {ι : Type*} (U : K ≃ₗᵢ[ℂ] ZeroSpace ι)
+    (T : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι) (x : (pullBackPMap U T).domain) :
+    pullBackPMap U T x = U.symm (T ⟨U x.1, x.2⟩) := rfl
+
+private lemma pullBackPMap_endpointN_add_decomp
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (U : K ≃ₗᵢ[ℂ] ZeroSpace ι) (ρ : ι → ℂ)
+    (hstrip : ∀ k : ι, 0 ≤ (ρ k).re ∧ (ρ k).re ≤ 1)
+    (x : (pullBackPMap U (endpointN ρ)).domain) :
+    ∃ hx : x.1 ∈ (pullBackPMap U (endpointH ρ)).domain,
+      pullBackPMap U (endpointN ρ) x =
+        pullBackPMap U (endpointH ρ) ⟨x.1, hx⟩ +
+          Complex.I • pullBackOp U (defectOp ρ hstrip) x.1 := by
+  have hxN : U x.1 ∈ (endpointN ρ).domain := x.2
+  have hxH : U x.1 ∈ (endpointH ρ).domain :=
+    (endpointN_domain_eq_endpointH_domain ρ hstrip) ▸ hxN
   refine ⟨hxH, ?_⟩
-  apply M.eigUnitary.injective
-  rw [map_add, map_smul]
-  change M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary x.1, x.2⟩)) =
-    M.eigUnitary (M.eigUnitary.symm (endpointH M.zeros ⟨M.eigUnitary x.1, hxH⟩)) +
-      Complex.I • M.eigUnitary (M.eigUnitary.symm (defectOp M.zeros M.zeros_strip (M.eigUnitary x.1)))
-  rw [M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply]
-  exact endpointN_eq_H_add_I_smul_C M.zeros M.zeros_strip ⟨M.eigUnitary x.1, x.2⟩
+  rw [pullBackPMap_apply, pullBackPMap_apply, pullBackOp_apply,
+    ← map_smul U.symm, ← map_add U.symm]
+  congr 1
+  exact endpointN_eq_H_add_I_smul_C ρ hstrip ⟨U x.1, hxN⟩
 
 private lemma unbounded_model_operator_part
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
@@ -935,7 +942,7 @@ private lemma unbounded_model_operator_part
       ((endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1.trans
         (pullBackOp_eq_zero_iff M.eigUnitary _).symm)
   exact ⟨hH_sa, pullBackPMap_dense M.eigUnitary hdN, hdom_eq,
-    unbounded_model_add_decomp M, hN_sa_iff,
+    pullBackPMap_endpointN_add_decomp M.eigUnitary M.zeros M.zeros_strip, hN_sa_iff,
     (pullBackOp_eq_zero_iff M.eigUnitary _).trans
       (defectOp_eq_zero_iff_critical_line M.zeros M.zeros_strip)⟩
 
