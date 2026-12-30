@@ -860,8 +860,7 @@ theorem schrodingerOrbit_all_time_confinement {X : HalfLine →L[ℂ] HalfLine}
     refine ⟨ht, ?_⟩
     have hd := ((embedDoubledCyclic X j).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t (hφ_deriv t)
     change HasDerivAt ψ (embedDoubledCyclic X j ((-Complex.I) • Hj (φ t))) t at hd
-    rw [map_smul] at hd
-    rw [hHt]
+    rw [map_smul, ← hHt] at hd
     exact hd
   · intro t
     rw [hψ_eq, embedDoubledCyclic_norm, hnorm_const t]

@@ -515,11 +515,11 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
       (∫ t, ‖(f : ℝ → ℂ) t‖ * Set.indicator (Set.Ioi δ) kfn t ∂halfLineMeasure) := by
     have hi1 : Integrable (fun t => Set.indicator (Set.Ioc 0 δ) (fun t => ‖(f : ℝ → ℂ) t‖) t * kfn t)
         halfLineMeasure := by
-      refine (hprod_int.indicator measurableSet_Ioc).congr ?_
+      refine (hprod_int.indicator (s := Set.Ioc 0 δ) measurableSet_Ioc).congr ?_
       filter_upwards with t; by_cases ht : t ∈ Set.Ioc 0 δ <;> simp [ht]
     have hi2 : Integrable (fun t => ‖(f : ℝ → ℂ) t‖ * Set.indicator (Set.Ioi δ) kfn t)
         halfLineMeasure := by
-      refine (hprod_int.indicator measurableSet_Ioi).congr ?_
+      refine (hprod_int.indicator (s := Set.Ioi δ) measurableSet_Ioi).congr ?_
       filter_upwards with t; by_cases ht : t ∈ Set.Ioi δ <;> simp [ht]
     rw [← integral_add hi1 hi2]
     refine integral_congr_ae ?_
@@ -539,10 +539,10 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
       simp [h1, h2]
   have hpart1 : ∫ t, Set.indicator (Set.Ioc 0 δ) (fun t => ‖(f : ℝ → ℂ) t‖) t * kfn t ∂halfLineMeasure < ε / 2 := by
     have hg2 : Integrable (fun t => Set.indicator (Set.Ioc 0 δ) (fun t => ‖(f : ℝ → ℂ) t‖) t ^ 2) halfLineMeasure := by
-      refine (hf_sq.indicator measurableSet_Ioc).congr ?_
+      refine (hf_sq.indicator (s := Set.Ioc 0 δ) measurableSet_Ioc).congr ?_
       filter_upwards with t; by_cases ht : t ∈ Set.Ioc 0 δ <;> simp [ht]
     have hgh : Integrable (fun t => Set.indicator (Set.Ioc 0 δ) (fun t => ‖(f : ℝ → ℂ) t‖) t * kfn t) halfLineMeasure := by
-      refine (hprod_int.indicator measurableSet_Ioc).congr ?_
+      refine (hprod_int.indicator (s := Set.Ioc 0 δ) measurableSet_Ioc).congr ?_
       filter_upwards with t; by_cases ht : t ∈ Set.Ioc 0 δ <;> simp [ht]
     have hcs1 := hcs _ _ hg2 hk2_int hgh
       (fun t => Set.indicator_nonneg (fun _ _ => norm_nonneg _) t) (fun t => by dsimp only [kfn]; positivity)
@@ -561,10 +561,10 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
     linarith
   have hpart2 : ∫ t, ‖(f : ℝ → ℂ) t‖ * Set.indicator (Set.Ioi δ) kfn t ∂halfLineMeasure < ε / 2 := by
     have hh2 : Integrable (fun t => Set.indicator (Set.Ioi δ) kfn t ^ 2) halfLineMeasure := by
-      refine (hk2_int.indicator measurableSet_Ioi).congr ?_
+      refine (hk2_int.indicator (s := Set.Ioi δ) measurableSet_Ioi).congr ?_
       filter_upwards with t; by_cases ht : t ∈ Set.Ioi δ <;> simp [ht]
     have hgh : Integrable (fun t => ‖(f : ℝ → ℂ) t‖ * Set.indicator (Set.Ioi δ) kfn t) halfLineMeasure := by
-      refine (hprod_int.indicator measurableSet_Ioi).congr ?_
+      refine (hprod_int.indicator (s := Set.Ioi δ) measurableSet_Ioi).congr ?_
       filter_upwards with t; by_cases ht : t ∈ Set.Ioi δ <;> simp [ht]
     have hcs2 := hcs _ _ hf_sq hh2 hgh (fun _ => norm_nonneg _)
       (fun t => Set.indicator_nonneg (fun _ _ => by dsimp only [kfn]; positivity) t)
@@ -580,8 +580,9 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
           rw [mul_pow, Real.sq_sqrt (by linarith), ← Real.exp_nat_mul]
           congr 2; push_cast; ring
         · simp [ht]
-      rw [heq, integral_indicator measurableSet_Ioi,
-        Measure.restrict_restrict_of_subset (Set.Ioi_subset_Ioi hδ_pos.le),
+      have hres : halfLineMeasure.restrict (Set.Ioi δ) = volume.restrict (Set.Ioi δ) :=
+        Measure.restrict_restrict_of_subset (Set.Ioi_subset_Ioi hδ_pos.le)
+      rw [heq, integral_indicator measurableSet_Ioi, hres,
         integral_const_mul, integral_exp_neg_mul_Ioi_shift (by linarith)]
       field_simp [ha.ne']
     have hsqrt_tail : Real.sqrt (Real.exp (-((2 * a) * δ))) = Real.exp (-(a * δ)) := by
