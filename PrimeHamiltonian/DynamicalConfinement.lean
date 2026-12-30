@@ -47,7 +47,6 @@ open scoped BigOperators InnerProductSpace ENNReal
 open PrimeHamiltonian.LimitOperator
 open PrimeHamiltonian.ConcreteBandedOperator
 open PrimeHamiltonian.UnboundedChiralHamiltonian
-open HilbertPolya.PrimeJacobi
 open HilbertPolya.DirectSpectrum.Raw
 
 namespace PrimeHamiltonian.DynamicalConfinement
@@ -170,14 +169,14 @@ theorem cyclicSubspace_finiteDimensional {X : HalfLine →L[ℂ] HalfLine}
     (hconf : ∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
       ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0) (j : ℕ) :
     FiniteDimensional ℂ (cyclicSubspace X j) := by
-  haveI := windowSubspace_finiteDimensional j
+  letI := windowSubspace_finiteDimensional j
   exact Submodule.finiteDimensional_of_le (cyclicSubspace_le_windowSubspace hconf j)
 
 theorem cyclicSubspace_finrank_le_nine {X : HalfLine →L[ℂ] HalfLine}
     (hconf : ∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
       ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0) (j : ℕ) :
     Module.finrank ℂ (cyclicSubspace X j) ≤ 9 := by
-  haveI := windowSubspace_finiteDimensional j
+  letI := windowSubspace_finiteDimensional j
   exact le_trans (Submodule.finrank_mono (cyclicSubspace_le_windowSubspace hconf j))
     (windowSubspace_finrank_le_nine j)
 
@@ -185,7 +184,7 @@ theorem cyclicSubspace_isClosed {X : HalfLine →L[ℂ] HalfLine}
     (hconf : ∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
       ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0) (j : ℕ) :
     IsClosed (cyclicSubspace X j : Set HalfLine) := by
-  haveI := cyclicSubspace_finiteDimensional hconf j
+  letI := cyclicSubspace_finiteDimensional hconf j
   exact Submodule.closed_of_finiteDimensional (cyclicSubspace X j)
 
 theorem cyclicSubspace_X_invariant (X : HalfLine →L[ℂ] HalfLine) (j : ℕ) :
@@ -301,9 +300,9 @@ theorem opSqrt_mapsTo_of_reducing {E : Type*} [NormedAddCommGroup E] [InnerProdu
     [CompleteSpace E] {Z : E →L[ℂ] E} (hZ : 0 ≤ Z)
     {K : Submodule ℂ E} [K.HasOrthogonalProjection]
     (hKZ : ∀ v ∈ K, Z v ∈ K) :
-    ∀ v ∈ K, opSqrt Z v ∈ K := by
-  haveI : CompleteSpace K := K.completeSpace_coe_of_hasOrthogonalProjection
-  haveI : CompleteSpace (Kᗮ) := (Submodule.isClosed_orthogonal K).completeSpace_coe
+    ∀ v ∈ K, HilbertPolya.PrimeJacobi.opSqrt Z v ∈ K := by
+  letI : CompleteSpace K := K.completeSpace_coe_of_hasOrthogonalProjection
+  letI : CompleteSpace (Kᗮ) := (Submodule.isClosed_orthogonal K).completeSpace_coe
   have hZsa : IsSelfAdjoint Z := (ContinuousLinearMap.nonneg_iff_isPositive.mp hZ).isSelfAdjoint
   have hKorthZ : ∀ v ∈ Kᗮ, Z v ∈ Kᗮ := by
     intro v hv
@@ -325,8 +324,8 @@ theorem opSqrt_mapsTo_of_reducing {E : Type*} [NormedAddCommGroup E] [InnerProdu
     intro u
     exact (ContinuousLinearMap.isPositive_iff_complex Z).mp
       (ContinuousLinearMap.nonneg_iff_isPositive.mp hZ) u.1
-  let Q1 : K →L[ℂ] K := opSqrt Z1
-  let Q2 : Kᗮ →L[ℂ] Kᗮ := opSqrt Z2
+  let Q1 : K →L[ℂ] K := HilbertPolya.PrimeJacobi.opSqrt Z1
+  let Q2 : Kᗮ →L[ℂ] Kᗮ := HilbertPolya.PrimeJacobi.opSqrt Z2
   have hQ1_nn : 0 ≤ Q1 := CFC.sqrt_nonneg Z1
   have hQ2_nn : 0 ≤ Q2 := CFC.sqrt_nonneg Z2
   have hQ1_sq : Q1 * Q1 = Z1 := CFC.sqrt_mul_sqrt_self Z1 hZ1_nn
@@ -388,8 +387,8 @@ theorem opSqrt_mapsTo_of_reducing {E : Type*} [NormedAddCommGroup E] [InnerProdu
     change Z (P1 x : E) + Z (P2 x : E) = Z x
     rw [← map_add]
     exact congrArg Z (Submodule.orthogonalProjection_add_orthogonalProjection_orthogonal K x)
-  have hEq : opSqrt Z = S := by
-    unfold opSqrt
+  have hEq : HilbertPolya.PrimeJacobi.opSqrt Z = S := by
+    unfold HilbertPolya.PrimeJacobi.opSqrt
     exact (CFC.sqrt_unique hS_sq (ContinuousLinearMap.nonneg_iff_isPositive.mpr hS_pos)).symm
   intro v hv
   rw [hEq]
@@ -432,7 +431,7 @@ theorem bandedQ_radius_four_confinement {X : HalfLine →L[ℂ] HalfLine}
     exact Commute.mul_nonneg hx hr hcomm
   have hQ_inv : ∀ j : ℕ, ∀ v ∈ cyclicSubspace X j, bandedQ X v ∈ cyclicSubspace X j := by
     intro j
-    haveI : CompleteSpace (cyclicSubspace X j) :=
+    letI : CompleteSpace (cyclicSubspace X j) :=
       (cyclicSubspace_isClosed hconf j).completeSpace_coe
     have hZ_inv : ∀ v ∈ cyclicSubspace X j, X.comp (Ring.inverse (1 - X)) v ∈ cyclicSubspace X j := by
       intro v hv
@@ -461,7 +460,7 @@ noncomputable def localBlockA {X : HalfLine →L[ℂ] HalfLine}
       ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0)
     (j : ℕ) :
     cyclicSubspace X j →L[ℂ] cyclicSubspace X j := by
-  haveI : FiniteDimensional ℂ (cyclicSubspace X j) := cyclicSubspace_finiteDimensional hconf j
+  letI : FiniteDimensional ℂ (cyclicSubspace X j) := cyclicSubspace_finiteDimensional hconf j
   have hQ_inv := (bandedQ_radius_four_confinement hsa hpos hX hconf).1 j
   let Qj : cyclicSubspace X j →ₗ[ℂ] cyclicSubspace X j := ((bandedQ X).restrict hQ_inv).toLinearMap
   have hQj_inj : Function.Injective Qj := by
@@ -481,7 +480,7 @@ lemma localBlockA_right_inv {X : HalfLine →L[ℂ] HalfLine}
     (j : ℕ) (u : cyclicSubspace X j) :
     bandedQ X (localBlockA hc hsa hpos hinj hX hconf j u : HalfLine) = (u : HalfLine) := by
   unfold localBlockA
-  haveI : FiniteDimensional ℂ (cyclicSubspace X j) := cyclicSubspace_finiteDimensional hconf j
+  letI : FiniteDimensional ℂ (cyclicSubspace X j) := cyclicSubspace_finiteDimensional hconf j
   have hQ_inv := (bandedQ_radius_four_confinement hsa hpos hX hconf).1 j
   let Qj : cyclicSubspace X j →ₗ[ℂ] cyclicSubspace X j := ((bandedQ X).restrict hQ_inv).toLinearMap
   have hQj_inj : Function.Injective Qj := by
@@ -521,7 +520,7 @@ noncomputable def localDoubledH {X : HalfLine →L[ℂ] HalfLine}
     (j : ℕ) :
     WithLp 2 (cyclicSubspace X j × cyclicSubspace X j) →L[ℂ]
       WithLp 2 (cyclicSubspace X j × cyclicSubspace X j) :=
-  swapOp (localBlockA hc hsa hpos hinj hX hconf j)
+  HilbertPolya.PrimeJacobi.swapOp (localBlockA hc hsa hpos hinj hX hconf j)
 
 /-- Isometric embedding `ι_j : K_j ⊕₂ K_j →L[ℂ] DoubledHalfLine`. -/
 noncomputable def embedDoubledCyclic (X : HalfLine →L[ℂ] HalfLine) (j : ℕ) :

@@ -66,12 +66,12 @@ theorem hasNullVectorsOnFiniteCodim_of_weaklyNull_unit_seq
   intro F hF ε hε
   let K : Submodule ℂ E := LinearMap.ker F.toLinearMap
   have hK_closed : IsClosed (K : Set E) := isClosed_eq F.continuous continuous_const
-  haveI : CompleteSpace K := hK_closed.completeSpace_coe
-  haveI : K.HasOrthogonalProjection := Submodule.HasOrthogonalProjection.ofCompleteSpace K
-  haveI : CompleteSpace (Kᗮ) := (Submodule.isClosed_orthogonal K).completeSpace_coe
-  haveI : (Kᗮ).HasOrthogonalProjection := Submodule.HasOrthogonalProjection.ofCompleteSpace (Kᗮ)
-  haveI : FiniteDimensional ℂ (LinearMap.range F.toLinearMap) := hF
-  haveI : FiniteDimensional ℂ (Kᗮ) := by
+  letI : CompleteSpace K := hK_closed.completeSpace_coe
+  letI : K.HasOrthogonalProjection := Submodule.HasOrthogonalProjection.ofCompleteSpace K
+  letI : CompleteSpace (Kᗮ) := (Submodule.isClosed_orthogonal K).completeSpace_coe
+  letI : (Kᗮ).HasOrthogonalProjection := Submodule.HasOrthogonalProjection.ofCompleteSpace (Kᗮ)
+  letI : FiniteDimensional ℂ (LinearMap.range F.toLinearMap) := hF
+  letI : FiniteDimensional ℂ (Kᗮ) := by
     let φ : Kᗮ →ₗ[ℂ] LinearMap.range F.toLinearMap :=
       { toFun := fun x => ⟨F x.1, ⟨x.1, rfl⟩⟩
         map_add' := fun x y => Subtype.ext (map_add F x.1 y.1)
@@ -600,8 +600,8 @@ noncomputable def rightShift (u : ℝ) (hu : 0 ≤ u) : HardySpace →L[ℂ] Har
           by_cases htu : t ∈ Set.Ioi u <;> simp [htu]
         rw [h1, integral_indicator measurableSet_Ioi,
           Measure.restrict_restrict_of_subset (Set.Ioi_subset_Ioi hu)]
-        exact (measurePreserving_sub_Ioi u).integral_comp'
-          (f := fun s : ℝ => s - u) (g := fun s : ℝ => ‖(f : ℝ → ℂ) s‖ ^ 2)
+        exact (measurePreserving_sub_Ioi u).integral_comp (measurableEmbedding_subRight u)
+          (fun s : ℝ => ‖(f : ℝ → ℂ) s‖ ^ 2)
       exact le_of_eq (by nlinarith [norm_nonneg ((rightShift_memLp u hu f).toLp _), norm_nonneg f]))
 
 /-- `rightShift u hu` is an exact isometry (`‖rightShift u hu f‖ = ‖f‖`). -/
@@ -617,8 +617,8 @@ theorem rightShift_isometry (u : ℝ) (hu : 0 ≤ u) (f : HardySpace) :
       by_cases htu : t ∈ Set.Ioi u <;> simp [htu]
     rw [h1, integral_indicator measurableSet_Ioi,
       Measure.restrict_restrict_of_subset (Set.Ioi_subset_Ioi hu)]
-    exact (measurePreserving_sub_Ioi u).integral_comp'
-      (f := fun s : ℝ => s - u) (g := fun s : ℝ => ‖(f : ℝ → ℂ) s‖ ^ 2)
+    exact (measurePreserving_sub_Ioi u).integral_comp (measurableEmbedding_subRight u)
+      (fun s : ℝ => ‖(f : ℝ → ℂ) s‖ ^ 2)
   nlinarith [norm_nonneg (rightShift u hu f), norm_nonneg f]
 
 private lemma leftShift_memLp (u : ℝ) (hu : 0 ≤ u) (f : HardySpace) :
@@ -669,8 +669,8 @@ noncomputable def leftShift (u : ℝ) (hu : 0 ≤ u) : HardySpace →L[ℂ] Hard
             refine integral_congr_ae ?_
             filter_upwards [(leftShift_memLp u hu f).coeFn_toLp] with t ht; rw [ht]
           rw [h2]
-          exact (measurePreserving_add_Ioi u).integral_comp'
-            (f := fun s : ℝ => s + u) (g := fun s : ℝ => ‖(f : ℝ → ℂ) s‖ ^ 2)
+          exact (measurePreserving_add_Ioi u).integral_comp (measurableEmbedding_addRight u)
+            (fun s : ℝ => ‖(f : ℝ → ℂ) s‖ ^ 2)
         rw [h1]
         have hf_sq : Integrable (fun t : ℝ => ‖(f : ℝ → ℂ) t‖ ^ 2) halfLineMeasure :=
           (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable f)).mp (Lp.memLp f)
@@ -698,8 +698,8 @@ theorem rightShift_inner_leftShift (u : ℝ) (hu : 0 ≤ u) (f g : HardySpace) :
     refine integral_congr_ae ?_
     filter_upwards [(leftShift_memLp u hu g).coeFn_toLp] with t ht; rw [ht]
   rw [h1, h2]
-  have hcomp := (measurePreserving_add_Ioi u).integral_comp'
-    (f := fun s : ℝ => s + u) (g := fun s : ℝ => inner ℂ ((f : ℝ → ℂ) (s - u)) ((g : ℝ → ℂ) s))
+  have hcomp := (measurePreserving_add_Ioi u).integral_comp (measurableEmbedding_addRight u)
+    (fun s : ℝ => inner ℂ ((f : ℝ → ℂ) (s - u)) ((g : ℝ → ℂ) s))
   symm
   convert hcomp using 2
   ext t
@@ -1101,7 +1101,8 @@ theorem pureShift_compressedShiftAdj_ne_zero {c u : ℝ} (hu : 0 < u) (huc : u <
         simp [ht, htu]
     rw [integral_congr_ae hae, integral_indicator measurableSet_Ioo,
       Measure.restrict_restrict_of_subset (fun _ h => h.1),
-      setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Ioo_of_le (by linarith)]
+      setIntegral_const, smul_eq_mul, mul_one, Measure.real_def, Real.volume_Ioo,
+      ENNReal.toReal_ofReal (by linarith)]
     ring
   linarith
 

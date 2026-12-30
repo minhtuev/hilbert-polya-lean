@@ -195,7 +195,7 @@ theorem riemannZeta_real_bounds {R : ℝ} (hR : 1 < R) :
       exact one_div_le_one_div_of_le (by positivity) (Real.rpow_le_rpow_of_exponent_le hge1 hR2)
     have hval2_le : (∑' n : ℕ, (1 : ℝ) / ((n : ℝ) + 1) ^ (2 : ℝ)) ≤ 2 := by
       rw [hsum2.tsum_eq_zero_add]
-      have h0 : (1 : ℝ) / ((0 : ℝ) + 1) ^ (2 : ℝ) = 1 := by simp
+      have h0 : (1 : ℝ) / ((↑(0 : ℕ) : ℝ) + 1) ^ (2 : ℝ) = 1 := by simp
       rw [h0]
       suffices htail : (∑' n : ℕ, (1 : ℝ) / ((↑(n + 1) : ℝ) + 1) ^ (2 : ℝ)) ≤ 1 by linarith
       have hsum_t : Summable (fun n : ℕ => (1 : ℝ) / ((↑(n + 1) : ℝ) + 1) ^ (2 : ℝ)) :=
@@ -278,7 +278,8 @@ theorem modularTheta_ofReal_eq {R : ℝ} (hR : 1 < R) :
       rw [← Complex.Gamma_ofReal]
       push_cast
       rfl
-    rw [hΛ, Complex.Gammaℝ_def, hcpow, hgam, hζ_eq]
+    rw [hΛ, Complex.Gammaℝ_def, hcpow, hgam]
+    conv_lhs => rw [hζ_eq]
     push_cast
     ring
   rw [hcomp_real R hR, hcomp_real (R + 1) (by linarith)]
@@ -324,12 +325,9 @@ theorem norm_modularTheta_real_le {R : ℝ} (hR : 4 ≤ R) :
     ‖modularTheta (R : ℂ)‖ ≤ 4 * Real.sqrt Real.pi / Real.sqrt R := by
   have hR1 : 1 < R := by linarith
   have hpos := (modularTheta_real_pos hR1).2
-  rw [modularTheta_ofReal_eq hR1, Complex.norm_real, Real.norm_eq_abs]
-  have hval_pos : 0 < (R - 1) / (R + 1) * Real.sqrt Real.pi *
-      (Real.Gamma (R / 2) / Real.Gamma ((R + 1) / 2)) *
-      ((riemannZeta (R : ℂ)).re / (riemannZeta ((R + 1 : ℝ) : ℂ)).re) := by
-    simpa [modularTheta_ofReal_eq hR1] using hpos
-  rw [abs_of_pos hval_pos]
+  rw [modularTheta_ofReal_eq hR1] at hpos ⊢
+  rw [Complex.ofReal_re] at hpos
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos]
   have hfac1 : (R - 1) / (R + 1) ≤ 1 := by
     rw [div_le_one (by linarith)]; linarith
   have hfac_zeta : (riemannZeta (R : ℂ)).re / (riemannZeta ((R + 1 : ℝ) : ℂ)).re ≤ 2 := by
@@ -397,7 +395,9 @@ lemma continuous_boundaryTheta : Continuous boundaryTheta := by
   have hre : 0 ≤ ((η : ℂ) * Complex.I).re := by simp
   have hdiff : DifferentiableAt ℂ modularTheta ((η : ℂ) * Complex.I) :=
     differentiableAt_modularTheta_of_re_nonneg hre
-  exact hdiff.continuousAt.comp (Complex.continuous_ofReal.mul continuous_const).continuousAt
+  have hlin : Continuous (fun y : ℝ => (y : ℂ) * Complex.I) :=
+    Complex.continuous_ofReal.mul continuous_const
+  exact hdiff.continuousAt.comp (f := fun y : ℝ => (y : ℂ) * Complex.I) hlin.continuousAt
 
 lemma norm_boundaryTheta (η : ℝ) : ‖boundaryTheta η‖ = 1 :=
   norm_modularTheta_on_imag_axis η
@@ -410,7 +410,7 @@ noncomputable def scatteringBoundaryUnitary :
       ∀ f : Lp ℂ 2 (volume : Measure ℝ), MemLp (fun η => g η * (f : ℝ → ℂ) η) 2 volume := by
     intro g hg hgn f
     have hf : MemLp (f : ℝ → ℂ) 2 volume := Lp.memLp f
-    refine hf.mono' (hg.aestronglyMeasurable.mul hf.aestronglyMeasurable) ?_
+    refine hf.norm.mono' (hg.aestronglyMeasurable.mul hf.aestronglyMeasurable) ?_
     filter_upwards with η
     rw [norm_mul, hgn η, one_mul]
   have hmul_norm : ∀ (g : ℝ → ℂ) (hg : Continuous g) (hgn : ∀ η, ‖g η‖ = 1)

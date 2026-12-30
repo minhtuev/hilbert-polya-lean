@@ -49,7 +49,6 @@ open PrimeHamiltonian.LimitOperator
 open PrimeHamiltonian.BandedAssembly
 open PrimeHamiltonian.ConcreteBandedOperator
 open ModularEndpoint.EssentialWall
-open HilbertPolya.PrimeJacobi
 open HilbertPolya.DirectSpectrum.Raw
 
 namespace PrimeHamiltonian.UnboundedChiralHamiltonian
@@ -61,8 +60,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- Every continuous finite-rank linear map `F : E →L[ℂ] E` is a compact operator. -/
 theorem isCompactOperator_of_isFiniteRankCLM {F : E →L[ℂ] E} (hF : IsFiniteRankCLM F) :
     IsCompactOperator F := by
-  haveI : FiniteDimensional ℂ (LinearMap.range F.toLinearMap) := hF
-  haveI : ProperSpace (LinearMap.range F.toLinearMap) := FiniteDimensional.proper ℂ _
+  letI : FiniteDimensional ℂ (LinearMap.range F.toLinearMap) := hF
+  letI : ProperSpace (LinearMap.range F.toLinearMap) := FiniteDimensional.proper ℂ _
   let Fcod : E →L[ℂ] LinearMap.range F.toLinearMap :=
     F.codRestrict (LinearMap.range F.toLinearMap) (fun x => ⟨x, rfl⟩)
   let emb : LinearMap.range F.toLinearMap →L[ℂ] E := (LinearMap.range F.toLinearMap).subtypeL
@@ -76,7 +75,8 @@ theorem isCompactOperator_of_isFiniteRankCLM {F : E →L[ℂ] E} (hF : IsFiniteR
     refine Filter.mem_of_superset
       (Metric.closedBall_mem_nhds (0 : E) (by norm_num : (0 : ℝ) < 1)) ?_
     intro x hx
-    rw [Metric.mem_closedBall, dist_zero_right] at hx ⊢
+    rw [Metric.mem_closedBall, dist_zero_right] at hx
+    rw [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right]
     calc
       ‖Fcod x‖ ≤ ‖Fcod‖ * ‖x‖ := Fcod.le_opNorm x
       _ ≤ ‖Fcod‖ * 1 := mul_le_mul_of_nonneg_left hx (norm_nonneg Fcod)
@@ -84,7 +84,7 @@ theorem isCompactOperator_of_isFiniteRankCLM {F : E →L[ℂ] E} (hF : IsFiniteR
   exact hcod.clm_comp emb
 
 /-- Every operator in the operator-norm closure of continuous finite-rank operators is compact. -/
-theorem isCompactOperator_of_mem_closure_finiteRank {T : E →L[ℂ] E}
+theorem isCompactOperator_of_mem_closure_finiteRank [CompleteSpace E] {T : E →L[ℂ] E}
     (hT : T ∈ closure {F : E →L[ℂ] E | IsFiniteRankCLM F}) :
     IsCompactOperator T := by
   have hsub : {F : E →L[ℂ] E | IsFiniteRankCLM F} ⊆ {K : E →L[ℂ] E | IsCompactOperator K} :=
@@ -141,7 +141,7 @@ private theorem denom_selfAdjoint {E : Type*} [NormedAddCommGroup E] [InnerProdu
 
 private theorem doubleOp_compact {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {T : E →L[ℂ] E} (hc : IsCompactOperator T) :
-    IsCompactOperator (doubleOp T) := by
+    IsCompactOperator (HilbertPolya.PrimeJacobi.doubleOp T) := by
   obtain ⟨K, hK, hi⟩ := hc.image_closedBall_subset_compact 1
   have ht : Continuous (fun p : E × E => WithLp.toLp 2 p) := by fun_prop
   refine ⟨_, (hK.prod hK).image ht, ?_⟩
@@ -157,10 +157,10 @@ private theorem doubleOp_compact {E : Type*} [NormedAddCommGroup E] [InnerProduc
 
 private theorem doubleOp_selfAdjoint {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] {T : E →L[ℂ] E} (hs : IsSelfAdjoint T) :
-    IsSelfAdjoint (doubleOp T) := by
+    IsSelfAdjoint (HilbertPolya.PrimeJacobi.doubleOp T) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
   intro p q
-  change ⟪doubleOp T p, q⟫_ℂ = ⟪p, doubleOp T q⟫_ℂ
+  change ⟪HilbertPolya.PrimeJacobi.doubleOp T p, q⟫_ℂ = ⟪p, HilbertPolya.PrimeJacobi.doubleOp T q⟫_ℂ
   rw [WithLp.prod_inner_apply, WithLp.prod_inner_apply]
   change ⟪T p.fst, q.fst⟫_ℂ + ⟪T p.snd, q.snd⟫_ℂ =
     ⟪p.fst, T q.fst⟫_ℂ + ⟪p.snd, T q.snd⟫_ℂ
@@ -168,10 +168,10 @@ private theorem doubleOp_selfAdjoint {E : Type*} [NormedAddCommGroup E] [InnerPr
 
 private theorem doubleOp_injective {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {T : E →L[ℂ] E} (hi : Function.Injective T) :
-    Function.Injective (doubleOp T) := by
+    Function.Injective (HilbertPolya.PrimeJacobi.doubleOp T) := by
   intro x y he
   have hh := congrArg (WithLp.ofLp (p := 2)) he
-  rw [doubleOp_apply, doubleOp_apply] at hh
+  rw [HilbertPolya.PrimeJacobi.doubleOp_apply, HilbertPolya.PrimeJacobi.doubleOp_apply] at hh
   exact WithLp.ofLp_injective 2 (Prod.ext (hi (congrArg Prod.fst hh)) (hi (congrArg Prod.snd hh)))
 
 /-- Compactness, self-adjointness, and injectivity of `bandedK0 X`. -/
@@ -266,9 +266,10 @@ theorem bandedBoundedInv_properties {X : HalfLine →L[ℂ] HalfLine}
     IsCompactOperator (bandedBoundedInv X) ∧ IsSelfAdjoint (bandedBoundedInv X) ∧
       LinearMap.ker (bandedBoundedInv X : DoubledHalfLine →ₗ[ℂ] DoubledHalfLine) = ⊥ := by
   obtain ⟨hcQ, hsaQ, _, hinjQ, _⟩ := bandedQ_properties hc hsa hpos hinj hX
-  have hR_sa : IsSelfAdjoint (bandedBoundedInv X) := swapOp_isSelfAdjoint hsaQ
-  have hR_sq : (bandedBoundedInv X).comp (bandedBoundedInv X) = doubleOp (bandedQ X * bandedQ X) :=
-    swapOp_comp_swapOp (bandedQ X)
+  have hR_sa : IsSelfAdjoint (bandedBoundedInv X) := HilbertPolya.PrimeJacobi.swapOp_isSelfAdjoint hsaQ
+  have hR_sq : (bandedBoundedInv X).comp (bandedBoundedInv X) =
+      HilbertPolya.PrimeJacobi.doubleOp (bandedQ X * bandedQ X) :=
+    HilbertPolya.PrimeJacobi.swapOp_comp_swapOp (bandedQ X)
   have hR_comp : IsCompactOperator (bandedBoundedInv X) := by
     apply (HilbertPolya.formResolvent_isCompactOperator_iff (bandedBoundedInv X)).mp
     rw [HilbertPolya.formResolvent, ← ContinuousLinearMap.star_eq_adjoint, hR_sa.star_eq, hR_sq]
@@ -352,16 +353,16 @@ theorem bandedHamiltonian_inverseGraph {X : HalfLine →L[ℂ] HalfLine}
   refine ⟨?_, ?_⟩
   · intro y
     have hy : bandedBoundedInv X y ∈ (bandedHamiltonian X).domain := by
-      rw [bandedHamiltonian, inverse_toPMap_top_domain]
+      rw [bandedHamiltonian, HilbertPolya.PrimeJacobi.inverse_toPMap_top_domain]
       exact ⟨y, rfl⟩
-    exact ⟨⟨bandedBoundedInv X y, hy⟩, rfl, inverse_toPMap_top_apply hker y⟩
+    exact ⟨⟨bandedBoundedInv X y, hy⟩, rfl, HilbertPolya.PrimeJacobi.inverse_toPMap_top_apply hker y⟩
   · intro x
     have hx : (x : DoubledHalfLine) ∈ LinearMap.range (bandedBoundedInv X : DoubledHalfLine →ₗ[ℂ] DoubledHalfLine) := by
-      rw [← inverse_toPMap_top_domain]
+      rw [← HilbertPolya.PrimeJacobi.inverse_toPMap_top_domain]
       exact x.2
     obtain ⟨v, hv⟩ := hx
     have he : bandedHamiltonian X x = v :=
-      LinearPMap.inverse_apply_eq (toPMap_top_ker_eq_bot hker) (x := ⟨v, trivial⟩) hv
+      LinearPMap.inverse_apply_eq (HilbertPolya.PrimeJacobi.toPMap_top_ker_eq_bot hker) (x := ⟨v, trivial⟩) hv
     change bandedBoundedInv X (bandedHamiltonian X x) = (x : DoubledHalfLine)
     rw [he]
     exact hv
@@ -514,14 +515,15 @@ theorem bandedHamiltonian_full_package {X : HalfLine →L[ℂ] HalfLine}
   obtain ⟨hcR, hsaR, hkerR⟩ := bandedBoundedInv_properties hc hsa hpos hinj hX
   obtain ⟨hcK, hsaK, hkerK⟩ := bandedK_properties hc hsa hinj hX
   obtain ⟨hlKR, hrKR⟩ := bandedK_R_sq_two_sided hsa hpos hX
-  have hH_sa : IsSelfAdjoint H := isSelfAdjoint_inverse_of_selfAdjoint_injective hsaR hkerR
+  have hH_sa : IsSelfAdjoint H := HilbertPolya.PrimeJacobi.isSelfAdjoint_inverse_of_selfAdjoint_injective hsaR hkerR
   have hH_dense : Dense (H.domain : Set DoubledHalfLine) := by
     rw [show H.domain = LinearMap.range (R : DoubledHalfLine →ₗ[ℂ] DoubledHalfLine) from
-      inverse_toPMap_top_domain R]
-    exact dense_range_of_selfAdjoint_injective hsaR hkerR
+      HilbertPolya.PrimeJacobi.inverse_toPMap_top_domain R]
+    exact HilbertPolya.PrimeJacobi.dense_range_of_selfAdjoint_injective hsaR hkerR
   have hg : InverseGraph H R := bandedHamiltonian_inverseGraph hc hsa hpos hinj hX
   have hpaired : HilbertPolya.DirectSpectrum.Direct.Paired H K :=
-    ⟨inverse_comp_right hkerR hlKR, inverse_comp_left hkerR hrKR⟩
+    ⟨HilbertPolya.PrimeJacobi.inverse_comp_right hkerR hlKR,
+     HilbertPolya.PrimeJacobi.inverse_comp_left hkerR hrKR⟩
   have hchiral := (bandedHamiltonian_chiral_symmetry hc hsa hpos hinj hX).2.1
   exact ⟨hH_sa, hH_dense, hg, hcR, hsaR, hpaired, hcK, hsaK, hkerK,
     hg.dense hcR hsaR, hg.full hcR, fun _ hp => hg.real hsaR hp,
