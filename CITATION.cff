@@ -3,7 +3,7 @@ message: "If you use this Lean 4 formalization or verification archive, please c
 title: "hilbert-polya-lean: Lean 4 Formalization of Intrinsic Hilbert-Polya Operators"
 type: software
 version: 3.2.0
-date-released: "2026-12-29"
+date-released: "2026-12-30"
 doi: "10.5281/zenodo.25677018"
 # Version refers to the source tag. The DOI identifies the concept across versions.
 license: Apache-2.0
@@ -18,14 +18,15 @@ abstract: >-
   identifies the spectra under a prime-sum estimate. The banded development
   formalizes the unbounded self-adjoint chiral Hamiltonian, compact resolvent,
   all-time unitary Schrödinger radius-four confinement, infinite pi/4-rotation
-  brickwork with interior cut leakage >= 1/4, and a conditional banded
-  zeta-zero realization. The modular development formalizes real-ray decay of
-  the zeta scattering quotient, the concrete Hardy/Lax-Phillips model space
-  and reproducing-kernel null sequence, and the unbounded normal endpoint
-  N = H + i C with true two-sided resolvents and sharpened e^(-u/2) wall under
-  C = 0. Seven Applied modules use precompiled arithmetic imports. Independent
-  replay of the full applied import closure remains incomplete. The DOI
-  identifies the software project across versions.
+  brickwork (non-diagonal witness and interior cut leakage >= 1/4), and a
+  conditional Level-indexed banded zeta-zero realization. The modular
+  development formalizes real-ray decay of the zeta scattering quotient, the
+  concrete Hardy/Lax-Phillips model space and reproducing-kernel null sequence,
+  and the unbounded normal endpoint N = H + i C with true two-sided resolvents,
+  full unbounded normality, and sharpened e^(-u/2) wall under C = 0. Seven
+  Applied modules use precompiled arithmetic imports. Independent replay of the
+  full applied import closure remains incomplete. The DOI identifies the
+  software project across versions.
 keywords:
   - Lean 4
   - formal verification

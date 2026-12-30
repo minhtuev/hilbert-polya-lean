@@ -186,7 +186,7 @@ def strip_lean_comments(text: str) -> str:
 # Bind this offline review to the source, archived manifests and configuration
 # of the specified tag. These checks detect drift. They cannot authenticate
 # the historical build environment or check the mathematical scope of proofs.
-SOURCE_COMMIT = "01ba5404c3c774b57f16cdaa35344ea9e63ffd41"
+SOURCE_COMMIT = "741e7e68b8fe5253da3b7e536ba73edc261a37e2"
 SOURCE_PIN = "71a31a9a01fae5b9f987e9edfe907baa8e56c33fc9a8736ad6e65c00655afa36"
 EVIDENCE_PIN = "c6ccecb818a93f2bdde89b704699e15694393d8dadcd32838cfe25826b153e89"
 REFERENCE_PIN = "6298f89faa8991da461d28a232720a7b68b68269bc836154250158bec09b2628"

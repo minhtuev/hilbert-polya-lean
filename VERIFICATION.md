@@ -1,6 +1,6 @@
-# Verification guide for the v3.1.0 Lean sources
+# Verification guide for the v3.2.0 Lean sources
 
-The [tagged source](https://github.com/minhtuev/hilbert-polya-lean/tree/v3.1.0) is `01ba5404c3c774b57f16cdaa35344ea9e63ffd41`. This guide distinguishes a source check, an archived compiler run, selected comparator checks and an independent replay starting from a fresh kernel. Only the first three have successful records within the scopes below.
+The verified v3.2.0 Lean source commit is `741e7e68b8fe5253da3b7e536ba73edc261a37e2` (the seven unchanged `Applied/*.lean` files retain their [v3.1.0](https://github.com/minhtuev/hilbert-polya-lean/tree/v3.1.0) compilation receipts from `01ba5404c3c774b57f16cdaa35344ea9e63ffd41`). This guide distinguishes a source check, an archived compiler run, selected comparator checks and an independent replay starting from a fresh kernel. Only the first three have successful records within the scopes below.
 
 ## 1. Source and dependencies
 
@@ -14,7 +14,7 @@ The [tagged source](https://github.com/minhtuev/hilbert-polya-lean/tree/v3.1.0) 
 
 The [Lake configuration](lakefile.toml) disables both forms of automatic implicit arguments. It sets no global heartbeat override. Selected declarations use local settings. In particular, [RHBridge](Applied/RHBridge.lean) sets `maxHeartbeats` to 4,000,000, with a local 2,000,000 setting, and `synthInstance.maxHeartbeats` to 200,000. The route traversals have their own budgets. Changing such a limit in a diagnostic can change resource behavior.
 
-The 83 Tier 1 files include the frozen `Challenge` specification, 52 `HilbertPolya` files, five `Audit` files, 11 `ModularEndpoint` files and 14 `PrimeHamiltonian` files. The banded project imports modules from both `HilbertPolya` and `ModularEndpoint`. The seven `Applied` files add the arithmetic development. Only `Applied.RHBridge` imports the 26 `Development` roots directly. The frozen specification contains the open placeholder at line 77. A proof of its type appears separately in [Solution](Applied/Solution.lean#L17-L21).
+The 89 Tier 1 files include the frozen `Challenge` specification, 52 `HilbertPolya` files, five `Audit` files, 14 `ModularEndpoint` files and 17 `PrimeHamiltonian` files. The banded project imports modules from both `HilbertPolya` and `ModularEndpoint`. The seven `Applied` files add the arithmetic development. Only `Applied.RHBridge` imports the 26 `Development` roots directly. The frozen specification contains the open placeholder at line 77. A proof of its type appears separately in [Solution](Applied/Solution.lean#L17-L21).
 
 ## 2. Offline checks
 
@@ -25,22 +25,22 @@ python3 -B scripts/verify_export.py
 python3 -B scripts/test_verify_export.py
 ```
 
-The [checker](scripts/verify_export.py) binds the 90 Lean sources, build settings and historical receipt directories to the reviewed snapshot. It checks the import graph, each library's roots, the frozen specification hash, the four comparator lists, the [declaration map](paper_lean_map.json), archived hashes and selected log records. The tests cover substituted namespaces, changed statuses and revisions, altered compiler options, misplaced library roots and unrecorded omissions. The source scan recognizes the declarations and namespaces used here. It cannot infer types, prove that a paper statement follows from a named lemma or recheck a compiled proof.
+The [checker](scripts/verify_export.py) binds the 96 Lean sources, build settings and historical receipt directories to the reviewed snapshot. It checks the import graph, each library's roots, the frozen specification hash, the four comparator lists, the [declaration map](paper_lean_map.json), archived hashes and selected log records. The tests cover substituted namespaces, changed statuses and revisions, altered compiler options, misplaced library roots and unrecorded omissions. The source scan recognizes the declarations and namespaces used here. It cannot infer types, prove that a paper statement follows from a named lemma or recheck a compiled proof.
 
 The verifier reads 19 `SHA256SUMS` manifests and two further input lists. It verifies 198 file references in their historical directories. Seven names are absent from those directories. The expected missing sets and hashes are explicit. The [receipt index](verification/README.md) identifies the duplicate copies and the remaining limitations. Nine historical readers exit 0. The K496 and K508 progress readers return 3 because replay was incomplete.
 
 ## 3. Independent checks and archived evidence
 
-[The build workflow](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52212798972) reported success on the source commit for its [offline audit](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52212798972/job/161460380786) and [83-file compiler job](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52212798972/job/161460467165). The [comparator job](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52212798936/job/161460380810) reported success at the same commit. Those runs used the workflows at that commit. They do not cover later changes to the tooling.
+[The v3.2.0 build workflow](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52725028129) reported success at source commit `741e7e68b8fe5253da3b7e536ba73edc261a37e2` for its [offline audit](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52725028129/job/163180076598) and [89-file compiler job](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52725028129/job/163180191989) (passing all 96 `#print axioms` audit assertions with standard axioms only and zero `sorryAx`). The [v3.2.0 6-kernel comparator job](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52725030942/job/163180086112) (artifact [18233506169](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52725030942/artifacts/18233506169)) reported acceptance by all six independent checkers at the same commit across all four Tier 1 configurations. (The earlier v3.1.0 baseline runs remain archived at [52212798972](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52212798972) and [52212798936](https://github.com/minhtuev/hilbert-polya-lean/actions/runs/52212798936).)
 
 | Configuration | Named roots |
 | --- | ---: |
 | [Jacobi](verification/kernels/comparator_jacobi.json) | 4 |
 | [Banded equivalences](verification/kernels/comparator_banded_equiv.json) | 8 |
-| [Banded assembly](verification/kernels/comparator_banded_assembly.json) | 14 |
-| [Modular](verification/kernels/comparator_modular.json) | 15 |
+| [Banded assembly](verification/kernels/comparator_banded_assembly.json) | 31 |
+| [Modular](verification/kernels/comparator_modular.json) | 37 |
 
-Each configuration uses the same module for challenge and solution. The workflow checks log messages for Lean in default and paranoid modes, lean4lean, nanoda, con-leche and con-ron. It checks the 41 selected theorem roots. Their combined local module imports contain **68 of 83** Tier 1 files. Importing a module does not check every declaration in it. The optional full-environment job is nonblocking. Neither procedure covers Tier 2. The public job record establishes its reported outcome. The separate downloadable raw logs have not been independently inspected for this revision.
+Each configuration uses the same module for challenge and solution. The workflow checks log messages for Lean in default and paranoid modes, lean4lean, nanoda, con-leche and con-ron. It checks the **80 selected theorem roots**. Their combined local module imports contain **74 of 89** Tier 1 files. Importing a module does not check every declaration in it. The optional full-environment job is nonblocking. Neither procedure covers Tier 2. The public job record establishes its reported outcome.
 
 | Archived build | Files | Extension and wrapper axiom reports | Other axiom reports | Source warning headers |
 | --- | ---: | ---: | ---: | ---: |
@@ -73,7 +73,7 @@ The [historical worker](verification/DirectApplied/verify.py.txt) shows the rest
 
 ## 5. Reproducing the seven applied compilations
 
-The following recipe is for a separate, adequately provisioned Linux checkout with verified arithmetic objects already staged. It assumes that the 83 Tier 1 files and matching Mathlib dependencies have already been compiled under the pinned toolchain, as in the [source workflow](.github/workflows/ci.yml). A full source build is resource intensive. Run with Bash from a fresh checkout and retain all logs.
+The following recipe is for a separate, adequately provisioned Linux checkout with verified arithmetic objects already staged. It assumes that the 89 Tier 1 files and matching Mathlib dependencies have already been compiled under the pinned toolchain, as in the [source workflow](.github/workflows/ci.yml). A full source build is resource intensive. Run with Bash from a fresh checkout and retain all logs.
 
 ```bash
 set -euo pipefail
