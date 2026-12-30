@@ -60,8 +60,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- Every continuous finite-rank linear map `F : E →L[ℂ] E` is a compact operator. -/
 theorem isCompactOperator_of_isFiniteRankCLM {F : E →L[ℂ] E} (hF : IsFiniteRankCLM F) :
     IsCompactOperator F := by
-  letI : FiniteDimensional ℂ (LinearMap.range F.toLinearMap) := hF
-  letI : ProperSpace (LinearMap.range F.toLinearMap) := FiniteDimensional.proper ℂ _
+  let : FiniteDimensional ℂ (LinearMap.range F.toLinearMap) := hF
+  let : ProperSpace (LinearMap.range F.toLinearMap) := FiniteDimensional.proper ℂ _
   let Fcod : E →L[ℂ] LinearMap.range F.toLinearMap :=
     F.codRestrict (LinearMap.range F.toLinearMap) (fun x => ⟨x, rfl⟩)
   let emb : LinearMap.range F.toLinearMap →L[ℂ] E := (LinearMap.range F.toLinearMap).subtypeL
@@ -231,6 +231,12 @@ private theorem generic_opSqrt_props {E : Type} [NormedAddCommGroup E] [InnerPro
   ⟨ContinuousLinearMap.nonneg_iff_isPositive.mp (CFC.sqrt_nonneg Z),
    CFC.sqrt_mul_sqrt_self Z hZ⟩
 
+/-- Nonnegativity of `X (1 - X)⁻¹` for a self-adjoint positive strict contraction `X`. -/
+theorem bandedRatio_nonneg {X : HalfLine →L[ℂ] HalfLine}
+    (hsa : IsSelfAdjoint X) (hpos : ∀ u : HalfLine, 0 ≤ (⟪u, X u⟫_ℂ).re) (hX : ‖X‖ < 1) :
+    0 ≤ X.comp (Ring.inverse (1 - X)) :=
+  (ratio_props (isPositive_of_sa_and_re hsa hpos) hX).1
+
 /-- Compactness, self-adjointness, positivity, and injectivity of `bandedQ X = √(X (1 - X)⁻¹)`. -/
 theorem bandedQ_properties {X : HalfLine →L[ℂ] HalfLine}
     (hc : IsCompactOperator X) (hsa : IsSelfAdjoint X)
@@ -243,6 +249,7 @@ theorem bandedQ_properties {X : HalfLine →L[ℂ] HalfLine}
   obtain ⟨hZ_nn, hZ_l, _⟩ := ratio_props hp hX
   let Z : HalfLine →L[ℂ] HalfLine := X.comp (Ring.inverse (1 - X))
   obtain ⟨hQ_pos, hQ_sq⟩ := generic_opSqrt_props Z hZ_nn
+  have hQ_sq' : bandedQ X * bandedQ X = Z := hQ_sq
   have hQ_sa : IsSelfAdjoint (bandedQ X) := hQ_pos.isSelfAdjoint
   have hZ_comp : IsCompactOperator Z := hc.comp_clm (Ring.inverse (1 - X))
   have hZ_inj : Function.Injective Z := by
@@ -254,14 +261,14 @@ theorem bandedQ_properties {X : HalfLine →L[ℂ] HalfLine}
     apply (HilbertPolya.formResolvent_isCompactOperator_iff (bandedQ X)).mp
     rw [HilbertPolya.formResolvent, ← ContinuousLinearMap.star_eq_adjoint, hQ_sa.star_eq]
     change IsCompactOperator (bandedQ X * bandedQ X)
-    rw [hQ_sq]
+    rw [hQ_sq']
     exact hZ_comp
   have hQ_inj : Function.Injective (bandedQ X) := by
     intro u v huv
     apply hZ_inj
-    rw [← hQ_sq]
-    exact congrArg (bandedQ X) huv
-  exact ⟨hQ_comp, hQ_sa, hQ_pos, hQ_inj, hQ_sq⟩
+    have h1 : (bandedQ X * bandedQ X) u = (bandedQ X * bandedQ X) v := congrArg (bandedQ X) huv
+    rwa [hQ_sq'] at h1
+  exact ⟨hQ_comp, hQ_sa, hQ_pos, hQ_inj, hQ_sq'⟩
 
 /-- Compactness, self-adjointness, and trivial kernel of `bandedBoundedInv X = [[0, Q], [Q, 0]]`. -/
 theorem bandedBoundedInv_properties {X : HalfLine →L[ℂ] HalfLine}
@@ -407,7 +414,6 @@ theorem bandedHamiltonian_chiral_symmetry {X : HalfLine →L[ℂ] HalfLine}
     obtain ⟨y, hy_eq, hy_H⟩ := hg.right (-(chiralGamma (H x)))
     have hval : (y : DoubledHalfLine) = chiralGamma (x : DoubledHalfLine) := by
       rw [hy_eq, map_neg, ← hanti (H x), ← hg.left x]
-      exact neg_neg _
     have hx_mem : chiralGamma (x : DoubledHalfLine) ∈ H.domain := hval ▸ y.2
     refine ⟨hx_mem, ?_⟩
     have hsub : (⟨chiralGamma (x : DoubledHalfLine), hx_mem⟩ : H.domain) = y := Subtype.ext hval.symm
@@ -469,7 +475,7 @@ theorem bandedHamiltonian_chiral_symmetry {X : HalfLine →L[ℂ] HalfLine}
           apply Subtype.ext; apply Subtype.ext
           exact map_smul chiralGamma c (v.1 : DoubledHalfLine) }
     let e : A ≃ₗ[ℂ] B :=
-      LinearEquiv.ofLinear toF invF
+      LinearEquiv.ofLinearMap toF invF
         (by
           ext v
           change chiralGamma (chiralGamma (v.1 : DoubledHalfLine)) = (v.1 : DoubledHalfLine)

@@ -82,9 +82,36 @@ lemma cRotS_conj : (starRingEnd ℂ) cRotS = cRotS := by
 
 private lemma pair_norm_sq_eq (a b : ℂ) :
     ‖cRotS * (a - b)‖ ^ 2 + ‖cRotS * (a + b)‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
-  rw [norm_mul, norm_mul, mul_pow, mul_pow, cRotS_norm_sq, ← mul_add]
-  have hpar := parallelogram_law_with_norm (𝕜 := ℂ) a b
-  linarith
+  rw [norm_mul, norm_mul, mul_pow, mul_pow, cRotS_norm_sq, ← mul_add,
+    ← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq,
+    ← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq]
+  simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im]
+  ring
+
+private lemma summable_of_even_odd {f : ℕ → ℝ}
+    (hev : Summable (fun k : ℕ => f (2 * k))) (hod : Summable (fun k : ℕ => f (2 * k + 1))) :
+    Summable f := by
+  let e : ℕ ⊕ ℕ ≃ ℕ :=
+    { toFun := Sum.elim (fun k => 2 * k) (fun k => 2 * k + 1)
+      invFun := fun n => if n % 2 = 0 then Sum.inl (n / 2) else Sum.inr (n / 2)
+      left_inv := fun x => by
+        cases x with
+        | inl k =>
+          have h1 : (2 * k) % 2 = 0 := by omega
+          have h2 : (2 * k) / 2 = k := by omega
+          simp [h1, h2]
+        | inr k =>
+          have h1 : (2 * k + 1) % 2 ≠ 0 := by omega
+          have h2 : (2 * k + 1) / 2 = k := by omega
+          simp [h1, h2]
+      right_inv := fun n => by
+        by_cases h : n % 2 = 0
+        · simp [h]; omega
+        · simp [h]; omega }
+  have hsum : Summable (fun x : ℕ ⊕ ℕ => f (e x)) := by
+    rw [Summable.sum_iff]
+    exact ⟨hev, hod⟩
+  exact (Equiv.summable_iff e).mp hsum
 
 private lemma pair_norm_sq_eq_inv (a b : ℂ) :
     ‖cRotS * (a + b)‖ ^ 2 + ‖cRotS * (-a + b)‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
@@ -127,8 +154,7 @@ private lemma oddLayerFun_memℓp (x : HalfLine) :
       hpair.congr fun k => by have : (2 * k) / 2 = k := by omega; simp [this]
     have hod : Summable (fun k : ℕ => ‖x (2 * ((2 * k + 1) / 2))‖ ^ 2 + ‖x (2 * ((2 * k + 1) / 2) + 1)‖ ^ 2) :=
       hpair.congr fun k => by have : (2 * k + 1) / 2 = k := by omega; simp [this]
-    have := hev.even_add_odd hod
-    simpa using this
+    exact summable_of_even_odd hev hod
   exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd hdom
 
 private lemma oddLayerInvFun_memℓp (x : HalfLine) :
@@ -157,7 +183,7 @@ private lemma oddLayerInvFun_memℓp (x : HalfLine) :
     hpair.congr fun k => by have : (2 * k) / 2 = k := by omega; simp [this]
   have hod : Summable (fun k : ℕ => ‖x (2 * ((2 * k + 1) / 2))‖ ^ 2 + ‖x (2 * ((2 * k + 1) / 2) + 1)‖ ^ 2) :=
     hpair.congr fun k => by have : (2 * k + 1) / 2 = k := by omega; simp [this]
-  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (hev.even_add_odd hod)
+  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd hev hod)
 
 /-- Infinite odd-layer `π/4` Givens unitary `U_o` on `HalfLine = ℓ²(ℕ, ℂ)` pairing `(2k, 2k+1)`. -/
 noncomputable def oddLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
@@ -299,7 +325,7 @@ private lemma evenLayerFun_memℓp (x : HalfLine) :
     hpair.congr fun k => by have : (2 * k) / 2 = k := by omega; simp [this]
   have hod : Summable (fun k : ℕ => ‖x (2 * ((2 * k + 1) / 2) + 1)‖ ^ 2 + ‖x (2 * ((2 * k + 1) / 2) + 2)‖ ^ 2) :=
     hpair.congr fun k => by have : (2 * k + 1) / 2 = k := by omega; simp [this]
-  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (hev.even_add_odd hod)
+  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd hev hod)
 
 private lemma evenLayerInvFun_memℓp (x : HalfLine) :
     Memℓp (fun n : ℕ =>
@@ -333,7 +359,7 @@ private lemma evenLayerInvFun_memℓp (x : HalfLine) :
     hpair.congr fun k => by have : (2 * k) / 2 = k := by omega; simp [this]
   have hod : Summable (fun k : ℕ => ‖x (2 * ((2 * k + 1) / 2) + 1)‖ ^ 2 + ‖x (2 * ((2 * k + 1) / 2) + 2)‖ ^ 2) :=
     hpair.congr fun k => by have : (2 * k + 1) / 2 = k := by omega; simp [this]
-  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (hev.even_add_odd hod)
+  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd hev hod)
 
 /-- Infinite even-layer `π/4` Givens unitary `U_e` on `HalfLine = ℓ²(ℕ, ℂ)` fixing `0` and
 pairing `(2k+1, 2k+2)`. -/
@@ -894,10 +920,46 @@ noncomputable def zetaBandSeed (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
   brickworkConj (diagOp (fun n : ℕ => (((e n).1.x : ℝ) : ℂ)) c (by
     have h0 := (dataOfEstimate h).hc_pos; exact h0.le) hbd)
 
+/-- Unitary reindexing `HalfLine ≃ₗᵢ[ℂ] ℓ²(I, ℂ)` along any bijection `e : ℕ ≃ I`. -/
+private noncomputable def lpReindex {I : Type} (e : ℕ ≃ I) :
+    HalfLine ≃ₗᵢ[ℂ] lp (fun _ : I => ℂ) 2 :=
+  LinearIsometryEquiv.mk
+    { toFun := fun x => ⟨fun i => x (e.symm i), by
+        refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
+        have hx : Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
+          have hh := (lp.memℓp x).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+          simpa using hh
+        exact (Equiv.summable_iff e.symm).mpr hx⟩
+      invFun := fun y => ⟨fun n => y (e n), by
+        refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
+        have hy : Summable (fun i : I => ‖y i‖ ^ 2) := by
+          have hh := (lp.memℓp y).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+          simpa using hh
+        exact (Equiv.summable_iff e).mpr hy⟩
+      map_add' := fun _ _ => by ext i; rfl
+      map_smul' := fun _ _ => by ext i; rfl
+      left_inv := fun x => by ext n; change x (e.symm (e n)) = x n; rw [e.symm_apply_apply]
+      right_inv := fun y => by ext i; change y (e (e.symm i)) = y i; rw [e.apply_symm_apply] }
+    (fun x => by
+      have hsq : ∀ {J : Type} (v : lp (fun _ : J => ℂ) 2), ‖v‖ ^ 2 = ∑' j : J, ‖v j‖ ^ 2 := fun v => by
+        have hh := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) v
+        simpa using hh
+      let y : lp (fun _ : I => ℂ) 2 := ⟨fun i => x (e.symm i), by
+        refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
+        have hx : Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
+          have hh := (lp.memℓp x).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+          simpa using hh
+        exact (Equiv.summable_iff e.symm).mpr hx⟩
+      have heq_sq : ‖y‖ ^ 2 = ‖x‖ ^ 2 := by
+        rw [hsq y, hsq x]
+        exact Equiv.tsum_eq e.symm (fun n => ‖x n‖ ^ 2)
+      change ‖y‖ = ‖x‖
+      nlinarith [norm_nonneg y, norm_nonneg x])
+
 /-- Unitary equivalence `HalfLine ≃ₗᵢ[ℂ] ℓ²(Σ q : Level, Fin q.d)` diagonalizing `zetaBandSeed h`. -/
 noncomputable def zetaBandHalfChart (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
     HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 :=
-  brickworkU.symm.trans (lp.congrLeft ℂ (fun _ => ℂ) 2 (levelIndexEquiv h))
+  brickworkU.symm.trans (lpReindex (levelIndexEquiv h))
 
 /-- Unitary equivalence `DoubledHalfLine ≃ₗᵢ[ℂ] ℓ²(Tag)` diagonalizing `bandedK (zetaBandSeed h)`. -/
 noncomputable def zetaBandDoubledChart (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
@@ -1062,13 +1124,13 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       change q.y < 1 / ε + 1
       nlinarith [sq_nonneg (q.y - 1 / 2)]
     let S := {q : Level // ε ≤ ‖((q.x : ℝ) : ℂ)‖}
-    letI : Finite S := hs.to_subtype
+    let : Finite S := hs.to_subtype
     let eqv : {i : Σ q : Level, Fin q.d // ε ≤ ‖((i.1.x : ℝ) : ℂ)‖} ≃ (Σ q : S, Fin q.1.d) :=
       { toFun := fun i => ⟨⟨i.1.1, i.2⟩, i.1.2⟩
         invFun := fun a => ⟨⟨a.1.1, a.2⟩, a.1.2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
-    letI : Finite {i : Σ q : Level, Fin q.d // ε ≤ ‖((i.1.x : ℝ) : ℂ)‖} :=
+    let : Finite {i : Σ q : Level, Fin q.d // ε ≤ ‖((i.1.x : ℝ) : ℂ)‖} :=
       Finite.of_equiv _ eqv.symm
     exact Set.toFinite _
   have hcX : IsCompactOperator X :=
@@ -1165,7 +1227,7 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
     intro μ
     by_cases hm : ∃ q : Level, Direct.node q = μ
     · obtain ⟨q, rfl⟩ := hm
-      letI : Fintype {i : Direct.Tag // Direct.weight i = Direct.node q} :=
+      let : Fintype {i : Direct.Tag // Direct.weight i = Direct.node q} :=
         Fintype.ofEquiv _ (Direct.fibre q)
       rw [Coordinates.dimension (zetaBandDoubledChart h) K Direct.weight hK_action,
         Fintype.card_congr (Direct.fibre q).symm]
@@ -1177,8 +1239,8 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
         constructor
         · intro he; exact (Finset.notMem_empty ρ he).elim
         · rintro ⟨q, hq, _⟩; exact (hm ⟨q, hq⟩).elim
-      letI : IsEmpty {i : Direct.Tag // Direct.weight i = μ} := ⟨fun z => hm ⟨z.1.1.1, z.2⟩⟩
-      letI : Fintype {i : Direct.Tag // Direct.weight i = μ} := Fintype.ofIsEmpty
+      let : IsEmpty {i : Direct.Tag // Direct.weight i = μ} := ⟨fun z => hm ⟨z.1.1.1, z.2⟩⟩
+      let : Fintype {i : Direct.Tag // Direct.weight i = μ} := Fintype.ofIsEmpty
       rw [Coordinates.dimension (zetaBandDoubledChart h) K Direct.weight hK_action,
         Direct.sum_at _ _ hs, Finset.sum_empty, Fintype.card_ofIsEmpty]
   -- Signed spectrum `IsHilbertPolyaUnboundedStrip H` (directly matching `SignedTheorem.lean`):
@@ -1236,7 +1298,7 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
     by_cases hz : HilbertPolya.IsNontrivialZero (1 / 2 + z * Complex.I)
     · rw [if_pos hz]
       obtain ⟨q, b, rfl⟩ := (Direct.identify h z).mp hz
-      letI : Fintype {i : Direct.Tag // Direct.scaledWeight (Direct.freq q b : ℂ) i = 1} :=
+      let : Fintype {i : Direct.Tag // Direct.scaledWeight (Direct.freq q b : ℂ) i = 1} :=
         Fintype.ofEquiv _ (Direct.signed_fibre q b)
       rw [(hg.fibreEquiv _).finrank_eq,
         Coordinates.dimension signedC ((Direct.freq q b : ℂ) • R)
@@ -1244,10 +1306,10 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
         Fintype.card_congr (Direct.signed_fibre q b).symm, Fintype.card_fin]
       exact (Direct.order_sign q b).2.symm
     · rw [if_neg hz]
-      letI : IsEmpty {i : Direct.Tag // Direct.scaledWeight z i = 1} :=
+      let : IsEmpty {i : Direct.Tag // Direct.scaledWeight z i = 1} :=
         ⟨fun v => hz ((Direct.identify h z).mpr
           ⟨v.1.1.1, v.1.2, (Direct.scaled_iff z v.1).mp v.2⟩)⟩
-      letI : Fintype {i : Direct.Tag // Direct.scaledWeight z i = 1} := Fintype.ofIsEmpty
+      let : Fintype {i : Direct.Tag // Direct.scaledWeight z i = 1} := Fintype.ofIsEmpty
       rw [(hg.fibreEquiv z).finrank_eq,
         Coordinates.dimension signedC (z • R) (Direct.scaledWeight z) (hscaled z) 1,
         Fintype.card_ofIsEmpty]

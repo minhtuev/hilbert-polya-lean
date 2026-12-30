@@ -924,9 +924,9 @@ theorem nonempty_nontrivial_unboundedModularEndpointModel :
       M.initialOnK 1 zero_lt_one ≠ 0 := by
   let J := rightShift 2 (by norm_num)
   let K := ModelSpace J
-  letI : CompleteSpace K := inferInstance
   -- Obtain a Hilbert basis `b` of `K` (exists on any Hilbert space via Zorn's lemma in Mathlib):
-  obtain ⟨ι, b⟩ := exists_hilbertBasis ℂ K
+  obtain ⟨w, ⟨b⟩⟩ := exists_hilbertBasis ℂ K
+  let ι : Type := w
   let U : K ≃ₗᵢ[ℂ] ZeroSpace ι := b.repr
   let zeros : ι → ℂ := fun _ => (1 / 2 : ℂ) + Complex.I
   have hstrip : ∀ k : ι, 0 ≤ (zeros k).re ∧ (zeros k).re ≤ 1 := by
