@@ -114,6 +114,23 @@ private lemma summable_of_even_odd {f : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n)
     _ ≤ ∑' k : ℕ, (f (2 * k) + f (2 * k + 1)) :=
       hpair.sum_le_tsum (Finset.range M) fun k _ => add_nonneg (hf _) (hf _)
 
+private lemma lp_norm_sq_tsum {ι : Type*} (v : lp (fun _ : ι => ℂ) 2) :
+    ‖v‖ ^ 2 = ∑' i : ι, ‖v i‖ ^ 2 := by
+  have h2 : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
+  have h := lp.norm_rpow_eq_tsum h2 v
+  simpa using h
+
+private lemma lp_summable_sq {ι : Type*} (v : lp (fun _ : ι => ℂ) 2) :
+    Summable (fun i : ι => ‖v i‖ ^ 2) := by
+  have h2 : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
+  simpa using (memℓp_gen_iff h2).mp (lp.memℓp v)
+
+private lemma tsum_eq_tsum_pairs (f : ℕ → ℝ) (hf : Summable f) :
+    (∑' n : ℕ, f n) = ∑' k : ℕ, (f (2 * k) + f (2 * k + 1)) := by
+  have hev : Summable (fun k : ℕ => f (2 * k)) := hf.comp_injective fun a b h => by omega
+  have hod : Summable (fun k : ℕ => f (2 * k + 1)) := hf.comp_injective fun a b h => by omega
+  rw [← tsum_even_add_odd hev hod, ← hev.tsum_add hod]
+
 private lemma pair_norm_sq_eq_inv (a b : ℂ) :
     ‖cRotS * (a + b)‖ ^ 2 + ‖cRotS * (-a + b)‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
   have h1 : -a + b = -(a - b) := by ring
@@ -142,8 +159,8 @@ private lemma oddLayerFun_memℓp (x : HalfLine) :
       simp only [h, ↓reduceIte, h0]
       linarith [pair_norm_sq_eq (x n) (x (n + 1)), sq_nonneg ‖cRotS * (x n + x (n + 1))‖]
     · have h0 : 2 * (n / 2) = n - 1 := by omega
-      have h1 : 2 * (n / 2) + 1 = n := by omega
-      simp only [h, ↓reduceIte, h1, h0]
+      have hsub : n - 1 + 1 = n := by omega
+      simp only [h, ↓reduceIte, h0, hsub]
       linarith [pair_norm_sq_eq (x (n - 1)) (x n), sq_nonneg ‖cRotS * (x (n - 1) - x n)‖]
   have hdom : Summable (fun n : ℕ => ‖x (2 * (n / 2))‖ ^ 2 + ‖x (2 * (n / 2) + 1)‖ ^ 2) := by
     have hev : Summable (fun k : ℕ => ‖x (2 * ((2 * k) / 2))‖ ^ 2 + ‖x (2 * ((2 * k) / 2) + 1)‖ ^ 2) :=
@@ -171,8 +188,8 @@ private lemma oddLayerInvFun_memℓp (x : HalfLine) :
       simp only [h, ↓reduceIte, h0]
       linarith [pair_norm_sq_eq_inv (x n) (x (n + 1)), sq_nonneg ‖cRotS * (-x n + x (n + 1))‖]
     · have h0 : 2 * (n / 2) = n - 1 := by omega
-      have h1 : 2 * (n / 2) + 1 = n := by omega
-      simp only [h, ↓reduceIte, h1, h0]
+      have hsub : n - 1 + 1 = n := by omega
+      simp only [h, ↓reduceIte, h0, hsub]
       linarith [pair_norm_sq_eq_inv (x (n - 1)) (x n), sq_nonneg ‖cRotS * (x (n - 1) + x n)‖]
   have hev : Summable (fun k : ℕ => ‖x (2 * ((2 * k) / 2))‖ ^ 2 + ‖x (2 * ((2 * k) / 2) + 1)‖ ^ 2) :=
     hpair.congr fun k => by rw [show (2 * k) / 2 = k by omega]
@@ -195,26 +212,10 @@ private lemma oddLayerInvFun_apply (x : HalfLine) (n : ℕ) :
     oddLayerInvFun x n = if n % 2 = 0 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n) := rfl
 
 private lemma oddLayerFun_norm (x : HalfLine) : ‖oddLayerFun x‖ = ‖x‖ := by
-  have hsq : ∀ (y : HalfLine), ‖y‖ ^ 2 = ∑' n : ℕ, ‖y n‖ ^ 2 := fun y => by
-    have h := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) y
-    simpa using h
-  have hsum_y : Summable (fun n : ℕ => ‖oddLayerFun x n‖ ^ 2) := by
-    have h := (lp.memℓp (oddLayerFun x)).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-    simpa using h
-  have hsum_x : Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
-    have h := (lp.memℓp x).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-    simpa using h
-  have hy_ev : Summable (fun k : ℕ => ‖oddLayerFun x (2 * k)‖ ^ 2) :=
-    hsum_y.comp_injective fun a b h => by omega
-  have hy_od : Summable (fun k : ℕ => ‖oddLayerFun x (2 * k + 1)‖ ^ 2) :=
-    hsum_y.comp_injective fun a b h => by omega
-  have hx_ev : Summable (fun k : ℕ => ‖x (2 * k)‖ ^ 2) :=
-    hsum_x.comp_injective fun a b h => by omega
-  have hx_od : Summable (fun k : ℕ => ‖x (2 * k + 1)‖ ^ 2) :=
-    hsum_x.comp_injective fun a b h => by omega
   have heq_sq : ‖oddLayerFun x‖ ^ 2 = ‖x‖ ^ 2 := by
-    rw [hsq (oddLayerFun x), hsq x, ← tsum_even_add_odd hy_ev hy_od,
-      ← tsum_even_add_odd hx_ev hx_od, ← hy_ev.tsum_add hy_od, ← hx_ev.tsum_add hx_od]
+    rw [lp_norm_sq_tsum (oddLayerFun x), lp_norm_sq_tsum x,
+      tsum_eq_tsum_pairs _ (lp_summable_sq (oddLayerFun x)),
+      tsum_eq_tsum_pairs _ (lp_summable_sq x)]
     refine tsum_congr fun k => ?_
     have h0 : (2 * k) % 2 = 0 := by omega
     have h1 : (2 * k + 1) % 2 ≠ 0 := by omega
@@ -231,13 +232,13 @@ noncomputable def oddLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
       invFun := oddLayerInvFun
       map_add' := fun x y => by
         ext n
-        rw [oddLayerFun_apply, lp.coeFn_add, Pi.add_apply, oddLayerFun_apply, oddLayerFun_apply]
         change (if n % 2 = 0 then cRotS * ((x n + y n) - (x (n + 1) + y (n + 1)))
-          else cRotS * ((x (n - 1) + y (n - 1)) + (x n + y n))) = _
+          else cRotS * ((x (n - 1) + y (n - 1)) + (x n + y n))) =
+          (if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n)) +
+          (if n % 2 = 0 then cRotS * (y n - y (n + 1)) else cRotS * (y (n - 1) + y n))
         split_ifs <;> ring
       map_smul' := fun c x => by
         ext n
-        rw [oddLayerFun_apply, lp.coeFn_smul, Pi.smul_apply, oddLayerFun_apply]
         change (if n % 2 = 0 then cRotS * (c * x n - c * x (n + 1))
           else cRotS * (c * x (n - 1) + c * x n)) =
           c * (if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n))
@@ -379,32 +380,15 @@ private lemma evenLayerInvFun_apply (x : HalfLine) (n : ℕ) :
       else cRotS * (-x (n - 1) + x n) := rfl
 
 private lemma evenLayerFun_norm (x : HalfLine) : ‖evenLayerFun x‖ = ‖x‖ := by
-  have hsq : ∀ (y : HalfLine), ‖y‖ ^ 2 = ∑' n : ℕ, ‖y n‖ ^ 2 := fun y => by
-    have h := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) y
-    simpa using h
-  have hsum_y : Summable (fun n : ℕ => ‖evenLayerFun x n‖ ^ 2) := by
-    have h := (lp.memℓp (evenLayerFun x)).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-    simpa using h
-  have hsum_x : Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
-    have h := (lp.memℓp x).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-    simpa using h
-  have hsum_y1 : Summable (fun m : ℕ => ‖evenLayerFun x (m + 1)‖ ^ 2) := (summable_nat_add_iff 1).mpr hsum_y
-  have hsum_x1 : Summable (fun m : ℕ => ‖x (m + 1)‖ ^ 2) := (summable_nat_add_iff 1).mpr hsum_x
-  have hy1_ev : Summable (fun k : ℕ => ‖evenLayerFun x (2 * k + 1)‖ ^ 2) :=
-    hsum_y1.comp_injective fun a b h => by omega
-  have hy1_od : Summable (fun k : ℕ => ‖evenLayerFun x (2 * k + 1 + 1)‖ ^ 2) :=
-    hsum_y1.comp_injective fun a b h => by omega
-  have hx1_ev : Summable (fun k : ℕ => ‖x (2 * k + 1)‖ ^ 2) :=
-    hsum_x1.comp_injective fun a b h => by omega
-  have hx1_od : Summable (fun k : ℕ => ‖x (2 * k + 1 + 1)‖ ^ 2) :=
-    hsum_x1.comp_injective fun a b h => by omega
   have heq_sq : ‖evenLayerFun x‖ ^ 2 = ‖x‖ ^ 2 := by
-    rw [hsq (evenLayerFun x), hsq x, hsum_y.tsum_eq_zero_add, hsum_x.tsum_eq_zero_add]
+    rw [lp_norm_sq_tsum (evenLayerFun x), lp_norm_sq_tsum x,
+      (lp_summable_sq (evenLayerFun x)).tsum_eq_zero_add,
+      (lp_summable_sq x).tsum_eq_zero_add]
     have hy0 : evenLayerFun x 0 = x 0 := rfl
     rw [hy0]
     congr 1
-    rw [← tsum_even_add_odd hy1_ev hy1_od, ← tsum_even_add_odd hx1_ev hx1_od,
-      ← hy1_ev.tsum_add hy1_od, ← hx1_ev.tsum_add hx1_od]
+    rw [tsum_eq_tsum_pairs _ ((summable_nat_add_iff 1).mpr (lp_summable_sq (evenLayerFun x))),
+      tsum_eq_tsum_pairs _ ((summable_nat_add_iff 1).mpr (lp_summable_sq x))]
     refine tsum_congr fun k => ?_
     have h1ne : 2 * k + 1 ≠ 0 := by omega
     have h1m : (2 * k + 1) % 2 = 1 := by omega
@@ -424,14 +408,14 @@ noncomputable def evenLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
       invFun := evenLayerInvFun
       map_add' := fun x y => by
         ext n
-        rw [evenLayerFun_apply, lp.coeFn_add, Pi.add_apply, evenLayerFun_apply, evenLayerFun_apply]
         change (if n = 0 then x 0 + y 0
           else if n % 2 = 1 then cRotS * ((x n + y n) - (x (n + 1) + y (n + 1)))
-          else cRotS * ((x (n - 1) + y (n - 1)) + (x n + y n))) = _
+          else cRotS * ((x (n - 1) + y (n - 1)) + (x n + y n))) =
+          (if n = 0 then x 0 else if n % 2 = 1 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n)) +
+          (if n = 0 then y 0 else if n % 2 = 1 then cRotS * (y n - y (n + 1)) else cRotS * (y (n - 1) + y n))
         split_ifs <;> ring
       map_smul' := fun c x => by
         ext n
-        rw [evenLayerFun_apply, lp.coeFn_smul, Pi.smul_apply, evenLayerFun_apply]
         change (if n = 0 then c * x 0
           else if n % 2 = 1 then cRotS * (c * x n - c * x (n + 1))
           else cRotS * (c * x (n - 1) + c * x n)) =
@@ -515,10 +499,28 @@ lemma brickworkConj_pow (D : HalfLine →L[ℂ] HalfLine) (k : ℕ) :
       brickworkU (D ((D ^ k) (brickworkU.symm x)))
     rw [brickworkU.symm_apply_apply]
 
+private lemma oddLayer_apply (x : HalfLine) (n : ℕ) :
+    oddLayer x n = if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n) := rfl
+
+private lemma oddLayer_symm_apply (x : HalfLine) (n : ℕ) :
+    oddLayer.symm x n = if n % 2 = 0 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n) := rfl
+
+private lemma evenLayer_apply (x : HalfLine) (n : ℕ) :
+    evenLayer x n =
+      if n = 0 then x 0
+      else if n % 2 = 1 then cRotS * (x n - x (n + 1))
+      else cRotS * (x (n - 1) + x n) := rfl
+
+private lemma evenLayer_symm_apply (x : HalfLine) (n : ℕ) :
+    evenLayer.symm x n =
+      if n = 0 then x 0
+      else if n % 2 = 1 then cRotS * (x n + x (n + 1))
+      else cRotS * (-x (n - 1) + x n) := rfl
+
 lemma oddLayer_support (x : HalfLine) (i : ℕ)
     (hx : ∀ m : ℕ, Int.natAbs ((m : ℤ) - (i : ℤ)) ≤ 1 → x m = 0) :
     oddLayer x i = 0 := by
-  change (if i % 2 = 0 then cRotS * (x i - x (i + 1)) else cRotS * (x (i - 1) + x i)) = 0
+  rw [oddLayer_apply]
   have hi0 : x i = 0 := hx i (by simp)
   have hi1 : x (i + 1) = 0 := hx (i + 1) (by omega)
   have him : x (i - 1) = 0 := hx (i - 1) (by omega)
@@ -527,9 +529,7 @@ lemma oddLayer_support (x : HalfLine) (i : ℕ)
 lemma evenLayer_support (x : HalfLine) (i : ℕ)
     (hx : ∀ m : ℕ, Int.natAbs ((m : ℤ) - (i : ℤ)) ≤ 1 → x m = 0) :
     evenLayer x i = 0 := by
-  change (if i = 0 then x 0
-    else if i % 2 = 1 then cRotS * (x i - x (i + 1))
-    else cRotS * (x (i - 1) + x i)) = 0
+  rw [evenLayer_apply]
   have hi0 : x i = 0 := hx i (by simp)
   have hi1 : x (i + 1) = 0 := hx (i + 1) (by omega)
   have him : x (i - 1) = 0 := hx (i - 1) (by omega)
@@ -541,7 +541,7 @@ lemma evenLayer_support (x : HalfLine) (i : ℕ)
 lemma oddLayer_symm_support (x : HalfLine) (i : ℕ)
     (hx : ∀ m : ℕ, Int.natAbs ((m : ℤ) - (i : ℤ)) ≤ 1 → x m = 0) :
     oddLayer.symm x i = 0 := by
-  change (if i % 2 = 0 then cRotS * (x i + x (i + 1)) else cRotS * (-x (i - 1) + x i)) = 0
+  rw [oddLayer_symm_apply]
   have hi0 : x i = 0 := hx i (by simp)
   have hi1 : x (i + 1) = 0 := hx (i + 1) (by omega)
   have him : x (i - 1) = 0 := hx (i - 1) (by omega)
@@ -550,9 +550,7 @@ lemma oddLayer_symm_support (x : HalfLine) (i : ℕ)
 lemma evenLayer_symm_support (x : HalfLine) (i : ℕ)
     (hx : ∀ m : ℕ, Int.natAbs ((m : ℤ) - (i : ℤ)) ≤ 1 → x m = 0) :
     evenLayer.symm x i = 0 := by
-  change (if i = 0 then x 0
-    else if i % 2 = 1 then cRotS * (x i + x (i + 1))
-    else cRotS * (-x (i - 1) + x i)) = 0
+  rw [evenLayer_symm_apply]
   have hi0 : x i = 0 := hx i (by simp)
   have hi1 : x (i + 1) = 0 := hx (i + 1) (by omega)
   have him : x (i - 1) = 0 := hx (i - 1) (by omega)
@@ -669,13 +667,18 @@ theorem brickworkConj_even_cut_leakage (k : ℕ) :
     have hm1_odd : (m - 1) % 2 = 1 := by dsimp only [m]; omega
     have hm1_add : m - 1 + 1 = m := by dsimp only [m]; omega
     have hm_ne : m ≠ m - 1 := by dsimp only [m]; omega
-    change (if m = 0 then _ else if m % 2 = 1 then _ else
-      cRotS * ((if m - 1 < m then evenLayer.symm (stdBasis (m - 1)) (m - 1) else 0) +
-        (if m < m then evenLayer.symm (stdBasis (m - 1)) m else 0))) = (1 / 2 : ℂ)
-    simp only [hm0, hm_even, hm1_lt, hm_nlt, ↓reduceIte, add_zero]
+    rw [evenLayer_apply]
+    simp only [hm0, hm_even, ↓reduceIte]
+    have hproj1 : coordProj m (evenLayer.symm (stdBasis (m - 1))) (m - 1) =
+        evenLayer.symm (stdBasis (m - 1)) (m - 1) := by
+      change (if m - 1 < m then evenLayer.symm (stdBasis (m - 1)) (m - 1) else 0) = _
+      simp [hm1_lt]
+    have hproj2 : coordProj m (evenLayer.symm (stdBasis (m - 1))) m = 0 := by
+      change (if m < m then evenLayer.symm (stdBasis (m - 1)) m else 0) = 0
+      simp [hm_nlt]
+    rw [hproj1, hproj2, add_zero]
     have hsymm : evenLayer.symm (stdBasis (m - 1)) (m - 1) = cRotS := by
-      change (if m - 1 = 0 then _ else if (m - 1) % 2 = 1 then
-        cRotS * ((stdBasis (m - 1)) (m - 1) + (stdBasis (m - 1)) (m - 1 + 1)) else _) = cRotS
+      rw [evenLayer_symm_apply]
       simp only [hm1_0, hm1_odd, hm1_add, ↓reduceIte, stdBasis, lp.single_apply_self]
       rw [lp.single_apply_ne (E := fun _ : ℕ => ℂ) 2 (m - 1) (1 : ℂ) hm_ne]
       ring
@@ -723,8 +726,11 @@ private lemma brickworkRvmSeed_sa : IsSelfAdjoint brickworkRvmSeed := by
   rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
   have hsym := (failSafeSeed_isSelfAdjoint rvmDiagSeq (2 * Real.pi * Real.exp 1)
     (by positivity) (fun j => (rvmDiagSeq_gt j).le)).isSymmetric (brickworkU.symm x) (brickworkU.symm y)
-  change ⟪rvmBaseSeed (brickworkU.symm x), brickworkU.symm y⟫_ℂ = _
-  rw [hsym, ← brickworkU.inner_map_map, brickworkU.apply_symm_apply]
+  change ⟪(failSafeSeed rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
+    (fun j => (rvmDiagSeq_gt j).le) : HalfLine →ₗ[ℂ] HalfLine) (brickworkU.symm x), brickworkU.symm y⟫_ℂ = _
+  rw [hsym]
+  change ⟪brickworkU.symm x, rvmBaseSeed (brickworkU.symm y)⟫_ℂ = _
+  rw [← brickworkU.inner_map_map, brickworkU.apply_symm_apply]
 
 private lemma brickworkRvmSeed_pos (u : HalfLine) : 0 ≤ (⟪u, brickworkRvmSeed u⟫_ℂ).re := by
   change 0 ≤ (⟪u, brickworkU (rvmBaseSeed (brickworkU.symm u))⟫_ℂ).re
@@ -754,6 +760,12 @@ private lemma brickworkRvm_ceil_lt_one :
   have hpos : (0 : ℝ) < 2 * Real.pi * Real.exp 1 := by positivity
   nlinarith
 
+private lemma brickworkRvmSeed_power_conf :
+    ∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
+      ⟪stdBasis i, (brickworkRvmSeed ^ k) (stdBasis j)⟫_ℂ = 0 := by
+  unfold brickworkRvmSeed rvmBaseSeed failSafeSeed
+  exact brickworkConj_diag_all_power_confinement _ _ _ _
+
 /-- Genuine **non-diagonal** inhabitant of `InjectiveCompactBandedStageSequence` obtained by
 conjugating the RvM reference diagonal by the infinite two-layer `π/4` brickwork unitary `U = U_e U_o`. -/
 noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequence where
@@ -766,7 +778,7 @@ noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequenc
   stage_sa _ := brickworkRvmSeed_sa
   stage_pos _ := brickworkRvmSeed_pos
   stage_norm_le _ := brickworkRvmSeed_norm_le
-  stage_power_conf _ := brickworkConj_diag_all_power_confinement _ _ _ _
+  stage_power_conf _ := brickworkRvmSeed_power_conf
   columnBound := fun j => (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹
   columnBound_tendsto := by
     have hsub : Tendsto (fun j : ℕ => j - 2) atTop atTop :=
@@ -825,7 +837,7 @@ noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequenc
         stage_sa := fun _ => brickworkRvmSeed_sa
         stage_pos := fun _ => brickworkRvmSeed_pos
         stage_norm_le := fun _ => brickworkRvmSeed_norm_le
-        stage_power_conf := fun _ => brickworkConj_diag_all_power_confinement _ _ _ _ }
+        stage_power_conf := fun _ => brickworkRvmSeed_power_conf }
     have hlim := assembledSeed_tendsto seq
     have hEq : assembledSeed seq = brickworkRvmSeed := tendsto_nhds_unique hlim tendsto_const_nhds
     change Function.Injective (assembledSeed seq)
@@ -888,7 +900,7 @@ noncomputable def levelIndexEquiv (h : HilbertPolya.PrimeEstimate.PrimeSumEstima
 
 private lemma level_x_le_cfBudget (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) (q : Level) :
     q.x ≤ HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment := by
-  have hD := dataOfEstimate h
+  let hD := dataOfEstimate h
   have he1 : (1 : ℝ) ≤ (hD.d q : ℝ) := by
     exact_mod_cast Nat.succ_le_of_lt (hD.hd_pos q)
   have hdx : (hD.d q : ℝ) * q.x ≤
@@ -942,6 +954,9 @@ private noncomputable def lpReindex {I : Type} (e : ℕ ≃ I) :
       change ‖y‖ = ‖x‖
       nlinarith [norm_nonneg y, norm_nonneg x])
 
+private lemma lpReindex_apply {I : Type} (e : ℕ ≃ I) (x : HalfLine) (i : I) :
+    lpReindex e x i = x (e.symm i) := rfl
+
 /-- Unitary equivalence `HalfLine ≃ₗᵢ[ℂ] ℓ²(Σ q : Level, Fin q.d)` diagonalizing `zetaBandSeed h`. -/
 noncomputable def zetaBandHalfChart (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
     HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 :=
@@ -953,18 +968,37 @@ private noncomputable def zetaBandDoubledFwd (h : HilbertPolya.PrimeEstimate.Pri
   let u2 := zetaBandHalfChart h p.snd
   ⟨fun q => if q.2 then u2 q.1 else u1 q.1, by
     refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
-    have h1 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u1 idx‖ ^ 2) := by
-      have hh := (lp.memℓp u1).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-      simpa using hh
-    have h2 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u2 idx‖ ^ 2) := by
-      have hh := (lp.memℓp u2).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-      simpa using hh
+    have h1 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u1 idx‖ ^ 2) := lp_summable_sq u1
+    have h2 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u2 idx‖ ^ 2) := lp_summable_sq u2
     refine (summable_prod_of_nonneg (fun _ => sq_nonneg _)).mpr
       ⟨fun _ => (hasSum_fintype _).summable, ?_⟩
     refine (h1.add h2).congr fun idx => ?_
     rw [tsum_fintype, Fintype.sum_bool]
     change ‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2 = ‖u2 idx‖ ^ 2 + ‖u1 idx‖ ^ 2
     ring⟩
+
+private lemma zetaBandDoubledFwd_norm (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (p : DoubledHalfLine) : ‖zetaBandDoubledFwd h p‖ = ‖p‖ := by
+  let u1 := zetaBandHalfChart h p.fst
+  let u2 := zetaBandHalfChart h p.snd
+  have heq_sq : ‖zetaBandDoubledFwd h p‖ ^ 2 = ‖p‖ ^ 2 := by
+    rw [lp_norm_sq_tsum (zetaBandDoubledFwd h p), WithLp.prod_norm_sq_eq_of_L2]
+    have hs : Summable (fun q : Direct.Tag => ‖zetaBandDoubledFwd h p q‖ ^ 2) :=
+      lp_summable_sq (zetaBandDoubledFwd h p)
+    rw [hs.tsum_prod]
+    have h1 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u1 idx‖ ^ 2) := lp_summable_sq u1
+    have h2 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u2 idx‖ ^ 2) := lp_summable_sq u2
+    have hrew : (∑' idx : (Σ q : Level, Fin q.d), ∑' b : Bool, ‖zetaBandDoubledFwd h p (idx, b)‖ ^ 2) =
+        ∑' idx : (Σ q : Level, Fin q.d), (‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2) := by
+      refine tsum_congr fun idx => ?_
+      rw [tsum_fintype, Fintype.sum_bool]
+      change ‖u2 idx‖ ^ 2 + ‖u1 idx‖ ^ 2 = ‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2
+      ring
+    rw [hrew, h1.tsum_add h2, ← lp_norm_sq_tsum u1, ← lp_norm_sq_tsum u2]
+    have hn1 : ‖u1‖ = ‖p.fst‖ := (zetaBandHalfChart h).norm_map p.fst
+    have hn2 : ‖u2‖ = ‖p.snd‖ := (zetaBandHalfChart h).norm_map p.snd
+    rw [hn1, hn2]
+  nlinarith [norm_nonneg (zetaBandDoubledFwd h p), norm_nonneg p]
 
 /-- Unitary equivalence `DoubledHalfLine ≃ₗᵢ[ℂ] ℓ²(Tag)` diagonalizing `bandedK (zetaBandSeed h)`. -/
 noncomputable def zetaBandDoubledChart (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
@@ -975,22 +1009,26 @@ noncomputable def zetaBandDoubledChart (h : HilbertPolya.PrimeEstimate.PrimeSumE
         WithLp.toLp 2
           ((zetaBandHalfChart h).symm ⟨fun a => f (a, false), by
             refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
-            have hf : Summable (fun i : Direct.Tag => ‖f i‖ ^ 2) := by
-              have hh := (lp.memℓp f).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-              simpa using hh
-            exact hf.comp_injective fun a b hab => by simpa using congrArg Prod.fst hab⟩,
+            exact (lp_summable_sq f).comp_injective fun a b hab => by simpa using congrArg Prod.fst hab⟩,
            (zetaBandHalfChart h).symm ⟨fun a => f (a, true), by
             refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
-            have hf : Summable (fun i : Direct.Tag => ‖f i‖ ^ 2) := by
-              have hh := (lp.memℓp f).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-              simpa using hh
-            exact hf.comp_injective fun a b hab => by simpa using congrArg Prod.fst hab⟩)
+            exact (lp_summable_sq f).comp_injective fun a b hab => by simpa using congrArg Prod.fst hab⟩)
       map_add' := fun p q => by
         ext ⟨a, b⟩
-        cases b <;> simp [zetaBandDoubledFwd, map_add]
+        cases b
+        · change (zetaBandHalfChart h (p.fst + q.fst)) a =
+            (zetaBandHalfChart h p.fst) a + (zetaBandHalfChart h q.fst) a
+          rw [map_add]; rfl
+        · change (zetaBandHalfChart h (p.snd + q.snd)) a =
+            (zetaBandHalfChart h p.snd) a + (zetaBandHalfChart h q.snd) a
+          rw [map_add]; rfl
       map_smul' := fun c p => by
         ext ⟨a, b⟩
-        cases b <;> simp [zetaBandDoubledFwd, map_smul]
+        cases b
+        · change (zetaBandHalfChart h (c • p.fst)) a = c * (zetaBandHalfChart h p.fst) a
+          rw [map_smul]; rfl
+        · change (zetaBandHalfChart h (c • p.snd)) a = c * (zetaBandHalfChart h p.snd) a
+          rw [map_smul]; rfl
       left_inv := fun p => by
         apply WithLp.ofLp_injective 2
         apply Prod.ext
@@ -1003,40 +1041,119 @@ noncomputable def zetaBandDoubledChart (h : HilbertPolya.PrimeEstimate.PrimeSumE
         cases b
         · change (zetaBandHalfChart h ((zetaBandHalfChart h).symm _)) a = f (a, false)
           rw [(zetaBandHalfChart h).apply_symm_apply]
-          rfl
         · change (zetaBandHalfChart h ((zetaBandHalfChart h).symm _)) a = f (a, true)
-          rw [(zetaBandHalfChart h).apply_symm_apply]
-          rfl }
-    (fun p => by
-      have hsq : ∀ {ι : Type} (v : lp (fun _ : ι => ℂ) 2), ‖v‖ ^ 2 = ∑' i : ι, ‖v i‖ ^ 2 := fun v => by
-        have hh := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) v
-        simpa using hh
-      let u1 := zetaBandHalfChart h p.fst
-      let u2 := zetaBandHalfChart h p.snd
-      have heq_sq : ‖zetaBandDoubledFwd h p‖ ^ 2 = ‖p‖ ^ 2 := by
-        rw [hsq (zetaBandDoubledFwd h p), WithLp.prod_norm_sq_eq_of_L2]
-        have hs : Summable (fun q : Direct.Tag => ‖zetaBandDoubledFwd h p q‖ ^ 2) := by
-          have hh := (lp.memℓp (zetaBandDoubledFwd h p)).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-          simpa using hh
-        rw [hs.tsum_prod]
-        have h1 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u1 idx‖ ^ 2) := by
-          have hh := (lp.memℓp u1).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-          simpa using hh
-        have h2 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u2 idx‖ ^ 2) := by
-          have hh := (lp.memℓp u2).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-          simpa using hh
-        have hrew : (∑' idx : (Σ q : Level, Fin q.d), ∑' b : Bool, ‖zetaBandDoubledFwd h p (idx, b)‖ ^ 2) =
-            ∑' idx : (Σ q : Level, Fin q.d), (‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2) := by
-          refine tsum_congr fun idx => ?_
-          rw [tsum_fintype, Fintype.sum_bool]
-          change ‖u2 idx‖ ^ 2 + ‖u1 idx‖ ^ 2 = ‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2
-          ring
-        rw [hrew, h1.tsum_add h2, ← hsq u1, ← hsq u2]
-        have hn1 : ‖u1‖ = ‖p.fst‖ := (zetaBandHalfChart h).norm_map p.fst
-        have hn2 : ‖u2‖ = ‖p.snd‖ := (zetaBandHalfChart h).norm_map p.snd
-        rw [hn1, hn2]
-      change ‖zetaBandDoubledFwd h p‖ = ‖p‖
-      nlinarith [norm_nonneg (zetaBandDoubledFwd h p), norm_nonneg p])
+          rw [(zetaBandHalfChart h).apply_symm_apply] }
+    (zetaBandDoubledFwd_norm h)
+
+private lemma zetaBandHalfChart_seed_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (f : HalfLine) (i : Σ q : Level, Fin q.d) :
+    zetaBandHalfChart h (zetaBandSeed h f) i = ((i.1.x : ℝ) : ℂ) * zetaBandHalfChart h f i := by
+  unfold zetaBandHalfChart zetaBandSeed
+  simp only [LinearIsometryEquiv.trans_apply, lpReindex_apply, brickworkConj_apply,
+    brickworkU.symm_apply_apply, diagOp_apply, Equiv.apply_symm_apply]
+
+private lemma zetaBandSeed_norm_lt_one (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
+    ‖zetaBandSeed h‖ < 1 := by
+  let c : ℝ := HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment
+  have hc_lt : c < 1 := HilbertPolya.PrimeJacobi.cfBudget_lt_one HilbertPolya.PrimeJacobi.primeJacobiMoment
+  have hc_pos : 0 < c := (dataOfEstimate h).hc_pos
+  have hle : ‖zetaBandSeed h‖ ≤ c := by
+    refine ContinuousLinearMap.opNorm_le_bound _ hc_pos.le fun u => ?_
+    unfold zetaBandSeed
+    rw [brickworkConj_apply, brickworkU.norm_map]
+    refine (ContinuousLinearMap.le_opNorm _ (brickworkU.symm u)).trans ?_
+    rw [brickworkU.symm.norm_map]
+    exact mul_le_mul_of_nonneg_right (diagOp_norm_le _ _ _ _) (norm_nonneg u)
+  exact lt_of_le_of_lt hle hc_lt
+
+private lemma zetaBandHalfChart_bandedK0_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (f : HalfLine) (i : Σ q : Level, Fin q.d) :
+    zetaBandHalfChart h (bandedK0 (zetaBandSeed h) f) i =
+      Direct.node i.1 * zetaBandHalfChart h f i := by
+  let X := zetaBandSeed h
+  have hnormX : ‖X‖ < 1 := zetaBandSeed_norm_lt_one h
+  have h34_norm : ‖(3 / 4 : ℂ) • X‖ < 1 := by
+    rw [norm_smul]
+    have h34 : ‖(3 / 4 : ℂ)‖ = (3 / 4 : ℝ) := by norm_num
+    rw [h34]; linarith [norm_nonneg X]
+  have hu34 : IsUnit (1 - (3 / 4 : ℂ) • X) :=
+    (Units.oneSub (R := HalfLine →L[ℂ] HalfLine) ((3 / 4 : ℂ) • X) h34_norm).isUnit
+  let v := Ring.inverse (1 - (3 / 4 : ℂ) • X) f
+  have hv : v - (3 / 4 : ℂ) • X v = f := by
+    change ((1 - (3 / 4 : ℂ) • X) * Ring.inverse (1 - (3 / 4 : ℂ) • X)) f = f
+    rw [Ring.mul_inverse_cancel _ hu34]; rfl
+  have hfv : zetaBandHalfChart h f i =
+      (1 - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ)) * zetaBandHalfChart h v i := by
+    have h1 := congrArg (fun u => zetaBandHalfChart h u i) hv.symm
+    rw [map_sub, map_smul, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply,
+      smul_eq_mul, zetaBandHalfChart_seed_action] at h1
+    linear_combination h1
+  change zetaBandHalfChart h (X v) i = _
+  rw [zetaBandHalfChart_seed_action, hfv, ← Direct.fraction i.1]
+  have hden_pos : (0 : ℝ) < 1 - 3 * i.1.x / 4 := by
+    have hxlt := i.1.x_lt
+    linarith
+  have hden_ne : (1 : ℂ) - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ) ≠ 0 := by
+    have hcast : ((1 - 3 * i.1.x / 4 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hden_pos.ne'
+    convert hcast using 1
+    push_cast; ring
+  have hfrac : ((i.1.x / (1 - 3 * i.1.x / 4) : ℝ) : ℂ) =
+      ((i.1.x : ℝ) : ℂ) / (1 - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ)) := by
+    push_cast; ring
+  have h43 : (4 : ℂ) - ((i.1.x : ℝ) : ℂ) * 3 ≠ 0 := by
+    intro h0
+    apply hden_ne
+    linear_combination h0 / 4
+  rw [hfrac]
+  field_simp [hden_ne, h43]
+
+private lemma zetaBandDoubledChart_bandedK_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (p : DoubledHalfLine) (i : Direct.Tag) :
+    zetaBandDoubledChart h (bandedK (zetaBandSeed h) p) i =
+      Direct.weight i * zetaBandDoubledChart h p i := by
+  rcases i with ⟨a, b⟩
+  cases b
+  · change zetaBandHalfChart h (bandedK0 (zetaBandSeed h) p.fst) a =
+      Direct.node a.1 * zetaBandHalfChart h p.fst a
+    exact zetaBandHalfChart_bandedK0_action h p.fst a
+  · change zetaBandHalfChart h (bandedK0 (zetaBandSeed h) p.snd) a =
+      Direct.node a.1 * zetaBandHalfChart h p.snd a
+    exact zetaBandHalfChart_bandedK0_action h p.snd a
+
+private lemma zetaBandHalfChart_bandedQ_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (f : HalfLine) (i : Σ q : Level, Fin q.d) :
+    zetaBandHalfChart h (bandedQ (zetaBandSeed h) f) i =
+      ((1 / i.1.y : ℝ) : ℂ) * zetaBandHalfChart h f i := by
+  have hc_lt : HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment < 1 :=
+    HilbertPolya.PrimeJacobi.cfBudget_lt_one HilbertPolya.PrimeJacobi.primeJacobiMoment
+  have h1 := root_of_ratio (zetaBandHalfChart h) (zetaBandSeed h) (fun i => i.1.y) (fun i => i.1.y_pos) hc_lt
+    (fun i => level_x_le_cfBudget h i.1)
+    ((Units.oneSub (R := HalfLine →L[ℂ] HalfLine) (zetaBandSeed h) (zetaBandSeed_norm_lt_one h)).isUnit)
+    (zetaBandHalfChart_seed_action h)
+  exact h1.2 f i
+
+private lemma zetaBandSigned_bandedR_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (p : DoubledHalfLine) (i : Direct.Tag) :
+    ((HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans (zetaBandDoubledChart h))
+        (bandedBoundedInv (zetaBandSeed h) p) i =
+      ((1 / Direct.freq i.1.1 i.2 : ℝ) : ℂ) *
+        ((HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans (zetaBandDoubledChart h)) p i := by
+  rcases i with ⟨⟨q, k⟩, b⟩
+  cases b
+  · change zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ (zetaBandSeed h)) p)).fst ⟨q, k⟩ =
+      ((1 / Direct.freq q false : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).fst ⟨q, k⟩
+    simp only [Direct.freq, Bool.false_eq_true, ↓reduceIte]
+    rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_fst, zetaBandHalfChart_bandedQ_action]
+  · change zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ (zetaBandSeed h)) p)).snd ⟨q, k⟩ =
+      ((1 / Direct.freq q true : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd ⟨q, k⟩
+    simp only [Direct.freq, ↓reduceIte]
+    rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_snd]
+    have hn := congrArg
+      (fun z : lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 => z ⟨q, k⟩)
+      (map_neg (zetaBandHalfChart h) (bandedQ (zetaBandSeed h) (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd))
+    refine hn.trans ?_
+    change -(zetaBandHalfChart h (bandedQ (zetaBandSeed h) (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd) ⟨q, k⟩) = _
+    rw [zetaBandHalfChart_bandedQ_action, div_neg, Complex.ofReal_neg, neg_mul]
 
 /--
 **Conditional Banded Non-Diagonal Zeta-Zero Realization (`PrimeHamiltonian`, Theorem 1.1 synthesis):**
@@ -1072,22 +1189,7 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       (∀ z : ℂ, ¬ Point H z →
         ∃ S : DoubledHalfLine →L[ℂ] DoubledHalfLine, Shift H z S ∧ IsCompactOperator S) := by
   intro X H R K
-  let e := levelIndexEquiv h
-  let c : ℝ := HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment
-  have hc_lt : c < 1 := HilbertPolya.PrimeJacobi.cfBudget_lt_one HilbertPolya.PrimeJacobi.primeJacobiMoment
-  have hc_pos : 0 < c := (dataOfEstimate h).hc_pos
-  have hbd : ∀ n : ℕ, ‖(((e n).1.x : ℝ) : ℂ)‖ ≤ c := fun n => by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (e n).1.x_pos]
-    exact level_x_le_cfBudget h (e n).1
-  have hX_action : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
-      zetaBandHalfChart h (X f) i = ((i.1.x : ℝ) : ℂ) * zetaBandHalfChart h f i := by
-    intro f i
-    dsimp only [X, zetaBandSeed, zetaBandHalfChart, LinearIsometryEquiv.trans_apply,
-      brickworkConj_apply, lpReindex]
-    change ((brickworkU.symm (brickworkU (diagOp (fun n : ℕ => (((e n).1.x : ℝ) : ℂ)) c hc_pos.le hbd
-      (brickworkU.symm f)))) (e.symm i)) = ((i.1.x : ℝ) : ℂ) * (brickworkU.symm f) (e.symm i)
-    rw [brickworkU.symm_apply_apply, diagOp_apply, Equiv.apply_symm_apply]
-  -- Compactness, self-adjointness, positivity, injectivity, strict contraction of `X`:
+  have hX_action := zetaBandHalfChart_seed_action h
   have hX_fin : ∀ ε : ℝ, 0 < ε → {i : Σ q : Level, Fin q.d | ε ≤ ‖((i.1.x : ℝ) : ℂ)‖}.Finite := by
     intro ε hε
     have hs : {q : Level | ε ≤ ‖((q.x : ℝ) : ℂ)‖}.Finite := by
@@ -1129,69 +1231,13 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       Complex.ofReal_im, Complex.conj_re, Complex.conj_im]
     nlinarith [mul_nonneg i.1.x_pos.le (sq_nonneg (zetaBandHalfChart h u i).re),
       mul_nonneg i.1.x_pos.le (sq_nonneg (zetaBandHalfChart h u i).im)]
-  have hnormX : ‖X‖ < 1 := by
-    have hle : ‖X‖ ≤ c := by
-      refine ContinuousLinearMap.opNorm_le_bound _ hc_pos.le fun u => ?_
-      change ‖brickworkU (diagOp _ c hc_pos.le hbd (brickworkU.symm u))‖ ≤ c * ‖u‖
-      rw [brickworkU.norm_map]
-      calc
-        ‖diagOp _ c hc_pos.le hbd (brickworkU.symm u)‖
-            ≤ ‖diagOp (fun n : ℕ => (((e n).1.x : ℝ) : ℂ)) c hc_pos.le hbd‖ * ‖brickworkU.symm u‖ :=
-              ContinuousLinearMap.le_opNorm _ _
-        _ ≤ c * ‖u‖ := by
-              rw [brickworkU.symm.norm_map]
-              exact mul_le_mul_of_nonneg_right (diagOp_norm_le _ _ _ _) (norm_nonneg u)
-    exact lt_of_le_of_lt hle hc_lt
+  have hnormX : ‖X‖ < 1 := zetaBandSeed_norm_lt_one h
   have hconfX : ∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
-      ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0 :=
-    brickworkConj_diag_all_power_confinement _ _ _ _
-  -- Diagonalize `bandedK0 X`, `bandedK X`, `bandedQ X`, and `R = bandedBoundedInv X`:
-  have hK0_action : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
-      zetaBandHalfChart h (bandedK0 X f) i = Direct.node i.1 * zetaBandHalfChart h f i := by
-    intro f i
-    have h34_norm : ‖(3 / 4 : ℂ) • X‖ < 1 := by
-      rw [norm_smul]
-      have h34 : ‖(3 / 4 : ℂ)‖ = (3 / 4 : ℝ) := by norm_num
-      rw [h34]; linarith [norm_nonneg X]
-    have hu34 : IsUnit (1 - (3 / 4 : ℂ) • X) :=
-      (Units.oneSub (R := HalfLine →L[ℂ] HalfLine) ((3 / 4 : ℂ) • X) h34_norm).isUnit
-    let v := Ring.inverse (1 - (3 / 4 : ℂ) • X) f
-    have hv : v - (3 / 4 : ℂ) • X v = f := by
-      change ((1 - (3 / 4 : ℂ) • X) * Ring.inverse (1 - (3 / 4 : ℂ) • X)) f = f
-      rw [Ring.mul_inverse_cancel _ hu34]; rfl
-    have hfv : zetaBandHalfChart h f i =
-        (1 - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ)) * zetaBandHalfChart h v i := by
-      have h1 := congrArg (fun u => zetaBandHalfChart h u i) hv.symm
-      rw [map_sub, map_smul, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply,
-        smul_eq_mul, hX_action] at h1
-      linear_combination h1
-    change zetaBandHalfChart h (X v) i = _
-    rw [hX_action, hfv, ← Direct.fraction i.1]
-    have hden_pos : (0 : ℝ) < 1 - 3 * i.1.x / 4 := by
-      have hxlt := i.1.x_lt
-      linarith
-    have hden_ne : (1 : ℂ) - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ) ≠ 0 := by
-      have hcast : ((1 - 3 * i.1.x / 4 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hden_pos.ne'
-      convert hcast using 1
-      push_cast; ring
-    have hfrac : ((i.1.x / (1 - 3 * i.1.x / 4) : ℝ) : ℂ) =
-        ((i.1.x : ℝ) : ℂ) / (1 - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ)) := by
-      push_cast; ring
-    have h43 : (4 : ℂ) - ((i.1.x : ℝ) : ℂ) * 3 ≠ 0 := by
-      intro h0
-      apply hden_ne
-      linear_combination h0 / 4
-    rw [hfrac]
-    field_simp [hden_ne, h43]
-  have hK_action : ∀ (p : DoubledHalfLine) (i : Direct.Tag),
-      zetaBandDoubledChart h (K p) i = Direct.weight i * zetaBandDoubledChart h p i := by
-    intro p ⟨a, b⟩
-    cases b
-    · change zetaBandHalfChart h (bandedK0 X p.fst) a = Direct.node a.1 * zetaBandHalfChart h p.fst a
-      exact hK0_action p.fst a
-    · change zetaBandHalfChart h (bandedK0 X p.snd) a = Direct.node a.1 * zetaBandHalfChart h p.snd a
-      exact hK0_action p.snd a
-  -- Compact spectrum `IsHilbertPolyaCompact K` (directly matching `CompactTheorem.lean`):
+      ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0 := by
+    dsimp only [X]
+    unfold zetaBandSeed
+    exact brickworkConj_diag_all_power_confinement _ _ _ _
+  have hK_action := zetaBandDoubledChart_bandedK_action h
   have hK_hit : ∀ μ : ℂ,
       Module.End.HasEigenvalue (K : DoubledHalfLine →ₗ[ℂ] DoubledHalfLine) μ ↔
         ∃ ρ, HilbertPolya.IsNontrivialZero ρ ∧ HilbertPolya.mu ρ = μ := by
@@ -1226,33 +1272,8 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       let : Fintype {i : Direct.Tag // Direct.weight i = μ} := Fintype.ofIsEmpty
       rw [Coordinates.dimension (zetaBandDoubledChart h) K Direct.weight hK_action,
         Direct.sum_at _ _ hs, Finset.sum_empty, Fintype.card_ofIsEmpty]
-  -- Signed spectrum `IsHilbertPolyaUnboundedStrip H` (directly matching `SignedTheorem.lean`):
   let signedC : DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2 :=
     (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine).trans (zetaBandDoubledChart h)
-  have hQ_chart : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
-      zetaBandHalfChart h (bandedQ X f) i = ((1 / i.1.y : ℝ) : ℂ) * zetaBandHalfChart h f i := by
-    have h1 := root_of_ratio (zetaBandHalfChart h) X (fun i => i.1.y) (fun i => i.1.y_pos) hc_lt
-      (fun i => level_x_le_cfBudget h i.1)
-      ((Units.oneSub (R := HalfLine →L[ℂ] HalfLine) X hnormX).isUnit) hX_action
-    exact h1.2
-  have hR_action : ∀ (p : DoubledHalfLine) (i : Direct.Tag),
-      signedC (R p) i = ((1 / Direct.freq i.1.1 i.2 : ℝ) : ℂ) * signedC p i := by
-    intro p ⟨⟨q, k⟩, b⟩
-    cases b
-    · change zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ X) p)).fst ⟨q, k⟩ =
-        ((1 / Direct.freq q false : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).fst ⟨q, k⟩
-      simp only [Direct.freq, Bool.false_eq_true, ↓reduceIte]
-      rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_fst, hQ_chart]
-    · change zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ X) p)).snd ⟨q, k⟩ =
-        ((1 / Direct.freq q true : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd ⟨q, k⟩
-      simp only [Direct.freq, ↓reduceIte]
-      rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_snd]
-      have hn := congrArg
-        (fun z : lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 => z ⟨q, k⟩)
-        (map_neg (zetaBandHalfChart h) (bandedQ X (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd))
-      refine hn.trans ?_
-      change -(zetaBandHalfChart h (bandedQ X (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd) ⟨q, k⟩) = _
-      rw [hQ_chart, div_neg, Complex.ofReal_neg, neg_mul]
   have hscaled : ∀ (z : ℂ) (p : DoubledHalfLine) (i : Direct.Tag),
       signedC ((z • R : DoubledHalfLine →L[ℂ] DoubledHalfLine) p) i =
         Direct.scaledWeight z i * signedC p i := by
@@ -1260,7 +1281,7 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
     change signedC (z • R p) i = _
     rw [map_smul, lp.coeFn_smul, Pi.smul_apply]
     change z * signedC (R p) i = _
-    rw [hR_action, Direct.scaledWeight, mul_assoc]
+    rw [zetaBandSigned_bandedR_action h, Direct.scaledWeight, mul_assoc]
   have hpkg := bandedHamiltonian_full_package hcX hsaX hposX hinjX hnormX
   have hg : InverseGraph H R := hpkg.2.2.1
   have hH_hit : ∀ z : ℂ, Point H z ↔ HilbertPolya.IsNontrivialZero (1 / 2 + z * Complex.I) := by

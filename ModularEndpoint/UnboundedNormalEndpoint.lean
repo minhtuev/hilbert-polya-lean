@@ -236,8 +236,10 @@ theorem unboundedDiagOp_isNormal (w : ι → ℂ) :
         exact ⟨⟨x.1, hx_adj⟩, rfl, rfl⟩
       rw [LinearPMap.mem_graph_iff] at hmem
       rcases hmem with ⟨z, hz1, hz2⟩
+      have hz2' : unboundedDiagOp (fun k => (starRingEnd ℂ) (w k)) z =
+          (unboundedDiagOp w).adjoint ⟨x.1, hx_adj⟩ := hz2
       have hzx : z = ⟨x.1, hx_star⟩ := Subtype.ext hz1
-      rw [← hz2, hzx]
+      rw [← hz2', hzx]
     rw [h1, hsq, hsq]
     refine tsum_congr fun k => ?_
     simp only [unboundedDiagOp_apply, norm_mul, Complex.norm_conj]
@@ -414,7 +416,7 @@ private lemma hasSum_ite_finset {ι : Type*} [DecidableEq ι] (F : Finset ι) (f
     HasSum (fun k : ι => if k ∈ F then f k else 0) (∑ k ∈ F, f k) := by
   induction F using Finset.induction_on with
   | empty =>
-    simpa using (hasSum_zero : HasSum (fun _ : ι => (0 : ℝ)) 0)
+    simp
   | insert a s ha ih =>
     have h1 : HasSum (fun k : ι => if k = a then f a else 0) (f a) := hasSum_ite_eq a (f a)
     have hadd := h1.add ih
@@ -644,12 +646,15 @@ noncomputable def pullBackPMap
       map_add' := fun x y => by
         have h : (⟨U (x + y).1, (x + y).2⟩ : T.domain) = ⟨U x.1, x.2⟩ + ⟨U y.1, y.2⟩ := by
           apply Subtype.ext; exact map_add U x.1 y.1
+        change U.symm (T.toFun ⟨U (x + y).1, (x + y).2⟩) =
+          U.symm (T.toFun ⟨U x.1, x.2⟩) + U.symm (T.toFun ⟨U y.1, y.2⟩)
         rw [h, map_add, map_add]
       map_smul' := fun c x => by
         have h : (⟨U (c • x).1, (c • x).2⟩ : T.domain) = c • ⟨U x.1, x.2⟩ := by
           apply Subtype.ext; exact map_smul U c x.1
-        rw [h, map_smul, map_smul]
-        rfl }
+        change U.symm (T.toFun ⟨U (c • x).1, (c • x).2⟩) =
+          c • U.symm (T.toFun ⟨U x.1, x.2⟩)
+        rw [h, map_smul, map_smul] }
 
 lemma pullBackPMap_dense
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
@@ -750,16 +755,20 @@ private lemma pullBackPMap_eq_iff
         have hz2' : T z = b := hz2
         have hdom : U.symm a ∈ (pullBackPMap U T).domain := by
           change U (U.symm a) ∈ T.domain; rw [U.apply_symm_apply, ← hz1']; exact z.2
+        have hdomT : U (U.symm a) ∈ T.domain := hdom
         refine ⟨⟨U.symm a, hdom⟩, rfl, ?_⟩
-        change U.symm (T ⟨U (U.symm a), hdom⟩) = U.symm b
+        change U.symm (T ⟨U (U.symm a), hdomT⟩) = U.symm b
         congr 1
-        have hsub : (⟨U (U.symm a), hdom⟩ : T.domain) = z := Subtype.ext (by rw [U.apply_symm_apply, hz1'])
+        have hsub : (⟨U (U.symm a), hdomT⟩ : T.domain) = z :=
+          Subtype.ext (by change U (U.symm a) = z.1; rw [U.apply_symm_apply, hz1'])
         rw [hsub, hz2']
       · rintro ⟨w, hw1, hw2⟩
         have hw1' : (w : K) = U.symm a := hw1
         have hw2' : pullBackPMap U T w = U.symm b := hw2
-        refine ⟨⟨U w.1, w.2⟩, by rw [hw1', U.apply_symm_apply], ?_⟩
-        exact U.symm.injective hw2'
+        have hwT : U w.1 ∈ T.domain := w.2
+        refine ⟨⟨U w.1, hwT⟩, ?_, U.symm.injective hw2'⟩
+        change U w.1 = a
+        rw [hw1', U.apply_symm_apply]
     rw [hiff T₁, hiff T₂]
     exact hmem
   · intro h; rw [h]
@@ -816,6 +825,136 @@ noncomputable def UnboundedModularEndpointModel.endpointOnK
     {ι : Type*} (M : UnboundedModularEndpointModel K ι) (u : ℝ) (hu : 0 ≤ u) : K →L[ℂ] K :=
   pullBackOp M.eigUnitary (endpointSemigroup M.zeros M.zeros_strip u hu)
 
+private lemma unbounded_model_resolvent_part
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (M : UnboundedModularEndpointModel K ι) :
+    ∃ R_inf : ℂ → (K →L[ℂ] K),
+      (∀ z ∈ resExterior, Tendsto (fun n => M.dyadicRes n z) atTop (nhds (R_inf z))) ∧
+      (∀ z ∈ resExterior, ∀ n : ℕ, ‖M.dyadicRes n z - R_inf z‖ ≤ M.stepConst z * (1 / 2 : ℝ) ^ n) ∧
+      (∀ z ∈ resExterior, ∀ w ∈ resExterior,
+        R_inf z - R_inf w = (z - w) • (R_inf z * R_inf w)) ∧
+      (∀ z ∈ resExterior, star (R_inf z) * R_inf z = R_inf z * star (R_inf z)) ∧
+      (∀ z ∈ resExterior, ∀ y : K,
+        ∃ hy : R_inf z y ∈ M.normalEndpointN.domain,
+          M.normalEndpointN ⟨R_inf z y, hy⟩ - z • R_inf z y = y) ∧
+      (∀ z ∈ resExterior, ∀ x : M.normalEndpointN.domain,
+        R_inf z (M.normalEndpointN x - z • x.1) = x.1) ∧
+      (∀ x : K, Tendsto (fun n : ℕ =>
+        let t : ℝ := (n : ℝ) + 2
+        (-Complex.I * (t : ℂ)) • R_inf ((t : ℂ) * Complex.I) x) atTop (nhds x)) := by
+  obtain ⟨R_inf, hlim, herr, hres⟩ :=
+    dyadic_resolvent_limit_and_identity resExterior M.dyadicRes M.stepConst M.res_step M.res_ident
+  have hR_eq : ∀ z (hz : z ∈ resExterior),
+      R_inf z = pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) := fun z hz =>
+    tendsto_nhds_unique (hlim z hz) (M.res_limit_diag z hz)
+  refine ⟨R_inf, hlim, herr, hres, fun z hz =>
+      norm_limit_isNormal_of_dyadic_commutator (fun n => M.dyadicRes n z) (R_inf z)
+        (M.commConst z) (hlim z hz) (M.res_comm z hz), ?_, ?_, ?_⟩
+  · intro z hz y
+    rw [hR_eq z hz]
+    obtain ⟨hy, hact⟩ := (endpointResolvent_two_sided M.zeros M.zeros_strip z hz).1 (M.eigUnitary y)
+    have hyK : pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) y ∈ M.normalEndpointN.domain := by
+      change M.eigUnitary (pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) y) ∈
+        (endpointN M.zeros).domain
+      rw [pullBackOp_apply, M.eigUnitary.apply_symm_apply]
+      exact hy
+    refine ⟨hyK, ?_⟩
+    apply M.eigUnitary.injective
+    rw [map_sub, map_smul]
+    change M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary (pullBackOp M.eigUnitary _ y), hyK⟩)) -
+      z • M.eigUnitary (M.eigUnitary.symm (endpointResolvent M.zeros M.zeros_strip z hz (M.eigUnitary y))) =
+      M.eigUnitary y
+    rw [M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply]
+    have hsub : (⟨M.eigUnitary (pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) y), hyK⟩ :
+        (endpointN M.zeros).domain) = ⟨endpointResolvent M.zeros M.zeros_strip z hz (M.eigUnitary y), hy⟩ :=
+      Subtype.ext (M.eigUnitary.apply_symm_apply _)
+    rw [hsub, hact]
+  · intro z hz x
+    rw [hR_eq z hz]
+    apply M.eigUnitary.injective
+    change M.eigUnitary (M.eigUnitary.symm (endpointResolvent M.zeros M.zeros_strip z hz
+      (M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary x.1, x.2⟩) - z • x.1)))) =
+      M.eigUnitary x.1
+    rw [M.eigUnitary.apply_symm_apply, map_sub, map_smul, M.eigUnitary.apply_symm_apply]
+    exact (endpointResolvent_two_sided M.zeros M.zeros_strip z hz).2 ⟨M.eigUnitary x.1, x.2⟩
+  · intro x
+    have hlim_z := endpointResolvent_strong_kernel_exclusion M.zeros M.zeros_strip (M.eigUnitary x)
+    have hlim_K := (M.eigUnitary.symm.continuous.tendsto (M.eigUnitary x)).comp hlim_z
+    rw [M.eigUnitary.symm_apply_apply] at hlim_K
+    refine hlim_K.congr fun n => ?_
+    dsimp only [Function.comp_apply]
+    rw [map_smul, hR_eq _ (im_mul_mem_resExterior (by rw [abs_of_pos (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) n]))]
+    rfl
+
+private lemma unbounded_model_operator_part
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (M : UnboundedModularEndpointModel K ι) :
+    IsSelfAdjoint M.realPartH ∧
+      Dense (M.normalEndpointN.domain : Set K) ∧
+      M.normalEndpointN.domain = M.realPartH.domain ∧
+      (∀ x : M.normalEndpointN.domain,
+        ∃ hx : x.1 ∈ M.realPartH.domain,
+          M.normalEndpointN x = M.realPartH ⟨x.1, hx⟩ + Complex.I • M.defectOpOnK x.1) ∧
+      (IsSelfAdjoint M.normalEndpointN ↔ M.defectOpOnK = 0) ∧
+      (M.defectOpOnK = 0 ↔ ∀ k : ι, (M.zeros k).re = 1 / 2) := by
+  have hdom_eq : M.normalEndpointN.domain = M.realPartH.domain := by
+    change (endpointN M.zeros).domain.comap M.eigUnitary.toLinearMap =
+      (endpointH M.zeros).domain.comap M.eigUnitary.toLinearMap
+    rw [endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip]
+  have hdH : Dense ((endpointH M.zeros).domain : Set (ZeroSpace ι)) := unboundedDiagOp_dense _
+  have hdN : Dense ((endpointN M.zeros).domain : Set (ZeroSpace ι)) := unboundedDiagOp_dense _
+  have hH_sa : IsSelfAdjoint M.realPartH := by
+    rw [LinearPMap.isSelfAdjoint_def, UnboundedModularEndpointModel.realPartH,
+      pullBackPMap_adjoint M.eigUnitary hdH,
+      LinearPMap.isSelfAdjoint_def.mp (endpointH_isSelfAdjoint M.zeros)]
+  have hN_sa_iff : IsSelfAdjoint M.normalEndpointN ↔ M.defectOpOnK = 0 := by
+    rw [LinearPMap.isSelfAdjoint_def, UnboundedModularEndpointModel.normalEndpointN,
+      pullBackPMap_adjoint M.eigUnitary hdN, pullBackPMap_eq_iff,
+      ← LinearPMap.isSelfAdjoint_def, (endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1,
+      UnboundedModularEndpointModel.defectOpOnK, pullBackOp_eq_zero_iff]
+  refine ⟨hH_sa, pullBackPMap_dense M.eigUnitary hdN, hdom_eq,
+    fun x => ⟨hdom_eq ▸ x.2, ?_⟩, hN_sa_iff,
+    (pullBackOp_eq_zero_iff M.eigUnitary _).trans
+      (defectOp_eq_zero_iff_critical_line M.zeros M.zeros_strip)⟩
+  have hxH : M.eigUnitary x.1 ∈ (endpointH M.zeros).domain :=
+    (endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip) ▸ x.2
+  apply M.eigUnitary.injective
+  rw [map_add, map_smul]
+  change M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary x.1, x.2⟩)) =
+    M.eigUnitary (M.eigUnitary.symm (endpointH M.zeros ⟨M.eigUnitary x.1, hxH⟩)) +
+      Complex.I • M.eigUnitary (M.eigUnitary.symm (defectOp M.zeros M.zeros_strip (M.eigUnitary x.1)))
+  rw [M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply]
+  exact endpointN_eq_H_add_I_smul_C M.zeros M.zeros_strip ⟨M.eigUnitary x.1, x.2⟩
+
+private lemma unbounded_model_sharpened_wall_part
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (M : UnboundedModularEndpointModel K ι)
+    (hC0 : M.defectOpOnK = 0) (u : ℝ) (hu : 0 < u) :
+    (∀ F ∈ closure {F : K →L[ℂ] K | IsFiniteRankCLM F},
+      Real.exp (-u / 2) ≤ ‖M.initialOnK u hu - (M.endpointOnK u hu.le + F)‖) ∧
+    (∀ x : K, ‖(Real.exp (u / 2) : ℂ) • M.endpointOnK u hu.le x‖ = ‖x‖) := by
+  have hcrit : ∀ k : ι, (M.zeros k).re = 1 / 2 :=
+    ((pullBackOp_eq_zero_iff M.eigUnitary _).trans
+      (defectOp_eq_zero_iff_critical_line M.zeros M.zeros_strip)).mp hC0
+  have hiso : ∀ x : K, ‖(Real.exp (u / 2) : ℂ) • M.endpointOnK u hu.le x‖ = ‖x‖ := by
+    intro x
+    change ‖(Real.exp (u / 2) : ℂ) • M.eigUnitary.symm
+      (endpointSemigroup M.zeros M.zeros_strip u hu.le (M.eigUnitary x))‖ = ‖x‖
+    rw [← map_smul, M.eigUnitary.symm.norm_map]
+    simpa [M.eigUnitary.norm_map] using
+      rescaled_endpointSemigroup_isometry_of_critical_line M.zeros M.zeros_strip hcrit u hu.le
+        (M.eigUnitary x)
+  have hlow : IsBoundedBelow (M.endpointOnK u hu.le) (Real.exp (-u / 2)) := by
+    intro x
+    have hx := hiso x
+    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] at hx
+    have hmul : Real.exp (-u / 2) * ‖x‖ = ‖M.endpointOnK u hu.le x‖ := by
+      rw [← hx, ← mul_assoc, ← Real.exp_add]
+      have h0 : -u / 2 + u / 2 = 0 := by ring
+      rw [h0, Real.exp_zero, one_mul]
+    exact le_of_eq hmul
+  exact ⟨fun _ hF => essential_wall_compact_closure hlow (M.initial_null_on_K u hu) hF, hiso⟩
+
 /--
 **Unified Unbounded Normal Modular Endpoint Theorem directly on `K` (`ModularEndpoint`, Thm. 1.1, Cor. 1.2 & Prop. 1.3):**
 Proves simultaneously on `K`:
@@ -864,109 +1003,14 @@ theorem unbounded_modular_endpoint_theorem
       ∀ (u : ℝ) (hu : 0 < u),
         (∀ F ∈ closure {F : K →L[ℂ] K | IsFiniteRankCLM F},
           Real.exp (-u / 2) ≤ ‖M.initialOnK u hu - (M.endpointOnK u hu.le + F)‖) ∧
-        (∀ x : K, ‖(Real.exp (u / 2) : ℂ) • M.endpointOnK u hu.le x‖ = ‖x‖)) := by
-  obtain ⟨R_inf, hlim, herr, hres⟩ :=
-    dyadic_resolvent_limit_and_identity resExterior M.dyadicRes M.stepConst M.res_step M.res_ident
-  have hR_eq : ∀ z (hz : z ∈ resExterior),
-      R_inf z = pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) := fun z hz =>
-    tendsto_nhds_unique (hlim z hz) (M.res_limit_diag z hz)
-  have hdom_eq : M.normalEndpointN.domain = M.realPartH.domain := by
-    change (endpointN M.zeros).domain.comap M.eigUnitary.toLinearMap =
-      (endpointH M.zeros).domain.comap M.eigUnitary.toLinearMap
-    rw [endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip]
-  have hdH : Dense ((endpointH M.zeros).domain : Set (ZeroSpace ι)) := unboundedDiagOp_dense _
-  have hdN : Dense ((endpointN M.zeros).domain : Set (ZeroSpace ι)) := unboundedDiagOp_dense _
-  have hH_sa : IsSelfAdjoint M.realPartH := by
-    rw [LinearPMap.isSelfAdjoint_def, UnboundedModularEndpointModel.realPartH,
-      pullBackPMap_adjoint M.eigUnitary hdH,
-      LinearPMap.isSelfAdjoint_def.mp (endpointH_isSelfAdjoint M.zeros)]
-  have hN_sa_iff : IsSelfAdjoint M.normalEndpointN ↔ M.defectOpOnK = 0 := by
-    rw [LinearPMap.isSelfAdjoint_def, UnboundedModularEndpointModel.normalEndpointN,
-      pullBackPMap_adjoint M.eigUnitary hdN, pullBackPMap_eq_iff,
-      ← LinearPMap.isSelfAdjoint_def, (endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1,
-      UnboundedModularEndpointModel.defectOpOnK, pullBackOp_eq_zero_iff]
-  refine ⟨⟨R_inf, hlim, herr, hres, fun z hz =>
-      norm_limit_isNormal_of_dyadic_commutator (fun n => M.dyadicRes n z) (R_inf z)
-        (M.commConst z) (hlim z hz) (M.res_comm z hz), ?_, ?_, ?_⟩,
-    ⟨hH_sa, pullBackPMap_dense M.eigUnitary hdN, hdom_eq,
-      fun x => ⟨hdom_eq ▸ x.2, by
-        have hxH : M.eigUnitary x.1 ∈ (endpointH M.zeros).domain :=
-          (endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip) ▸ x.2
-        apply M.eigUnitary.injective
-        rw [map_add, map_smul]
-        change M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary x.1, x.2⟩)) =
-          M.eigUnitary (M.eigUnitary.symm (endpointH M.zeros ⟨M.eigUnitary x.1, hxH⟩)) +
-            Complex.I • M.eigUnitary (M.eigUnitary.symm (defectOp M.zeros M.zeros_strip (M.eigUnitary x.1)))
-        rw [M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply]
-        exact endpointN_eq_H_add_I_smul_C M.zeros M.zeros_strip ⟨M.eigUnitary x.1, x.2⟩⟩,
-      hN_sa_iff,
-      (pullBackOp_eq_zero_iff M.eigUnitary _).trans
-        (defectOp_eq_zero_iff_critical_line M.zeros M.zeros_strip)⟩,
-    fun u hu => modular_endpoint_wall_at_u u
-      (pullBackOp_isBoundedBelow M.eigUnitary
-        (endpointSemigroup_isBoundedBelow M.zeros M.zeros_strip u hu.le))
-      (M.initial_null_on_K u hu),
-    fun hC0 u hu => ?_⟩
-  · -- Right resolvent law `(N_K - z I) R_inf z y = y`:
-    intro z hz y
-    rw [hR_eq z hz]
-    obtain ⟨hy, hact⟩ := (endpointResolvent_two_sided M.zeros M.zeros_strip z hz).1 (M.eigUnitary y)
-    have hyK : pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) y ∈ M.normalEndpointN.domain := by
-      change M.eigUnitary (pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) y) ∈
-        (endpointN M.zeros).domain
-      rw [pullBackOp_apply, M.eigUnitary.apply_symm_apply]
-      exact hy
-    refine ⟨hyK, ?_⟩
-    apply M.eigUnitary.injective
-    rw [map_sub, map_smul]
-    change M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary (pullBackOp M.eigUnitary _ y), hyK⟩)) -
-      z • M.eigUnitary (M.eigUnitary.symm (endpointResolvent M.zeros M.zeros_strip z hz (M.eigUnitary y))) =
-      M.eigUnitary y
-    rw [M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply]
-    have hsub : (⟨M.eigUnitary (pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) y), hyK⟩ :
-        (endpointN M.zeros).domain) = ⟨endpointResolvent M.zeros M.zeros_strip z hz (M.eigUnitary y), hy⟩ :=
-      Subtype.ext (M.eigUnitary.apply_symm_apply _)
-    rw [hsub, hact]
-  · -- Left resolvent law `R_inf z (N_K - z I) x = x`:
-    intro z hz x
-    rw [hR_eq z hz]
-    apply M.eigUnitary.injective
-    change M.eigUnitary (M.eigUnitary.symm (endpointResolvent M.zeros M.zeros_strip z hz
-      (M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary x.1, x.2⟩) - z • x.1)))) =
-      M.eigUnitary x.1
-    rw [M.eigUnitary.apply_symm_apply, map_sub, map_smul, M.eigUnitary.apply_symm_apply]
-    exact (endpointResolvent_two_sided M.zeros M.zeros_strip z hz).2 ⟨M.eigUnitary x.1, x.2⟩
-  · -- Strong kernel exclusion `(-i t) R_inf(i t) x → x`:
-    intro x
-    have hlim_z := endpointResolvent_strong_kernel_exclusion M.zeros M.zeros_strip (M.eigUnitary x)
-    have hlim_K := (M.eigUnitary.symm.continuous.tendsto (M.eigUnitary x)).comp hlim_z
-    rw [M.eigUnitary.symm_apply_apply] at hlim_K
-    refine hlim_K.congr fun n => ?_
-    dsimp only [Function.comp_apply]
-    rw [map_smul, hR_eq _ (im_mul_mem_resExterior (by rw [abs_of_pos (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) n]))]
-    rfl
-  · -- Sharpened `e^{-u/2}` essential-norm wall and isometry under `C_K = 0`:
-    have hcrit : ∀ k : ι, (M.zeros k).re = 1 / 2 :=
-      ((pullBackOp_eq_zero_iff M.eigUnitary _).trans
-        (defectOp_eq_zero_iff_critical_line M.zeros M.zeros_strip)).mp hC0
-    have hiso : ∀ x : K, ‖(Real.exp (u / 2) : ℂ) • M.endpointOnK u hu.le x‖ = ‖x‖ := by
-      intro x
-      change ‖(Real.exp (u / 2) : ℂ) • M.eigUnitary.symm
-        (endpointSemigroup M.zeros M.zeros_strip u hu.le (M.eigUnitary x))‖ = ‖x‖
-      rw [← map_smul, M.eigUnitary.symm.norm_map]
-      simpa [M.eigUnitary.norm_map] using
-        rescaled_endpointSemigroup_isometry_of_critical_line M.zeros M.zeros_strip hcrit u hu.le
-          (M.eigUnitary x)
-    have hlow : IsBoundedBelow (M.endpointOnK u hu.le) (Real.exp (-u / 2)) := by
-      intro x
-      have hx := hiso x
-      rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)] at hx
-      have hmul : Real.exp (-u / 2) * ‖x‖ = ‖M.endpointOnK u hu.le x‖ := by
-        rw [← hx, ← mul_assoc, ← Real.exp_add]
-        have h0 : -u / 2 + u / 2 = 0 := by ring
-        rw [h0, Real.exp_zero, one_mul]
-      exact le_of_eq hmul
-    exact ⟨fun _ hF => essential_wall_compact_closure hlow (M.initial_null_on_K u hu) hF, hiso⟩
+        (∀ x : K, ‖(Real.exp (u / 2) : ℂ) • M.endpointOnK u hu.le x‖ = ‖x‖)) :=
+  ⟨unbounded_model_resolvent_part M,
+   unbounded_model_operator_part M,
+   fun u hu => modular_endpoint_wall_at_u u
+     (pullBackOp_isBoundedBelow M.eigUnitary
+       (endpointSemigroup_isBoundedBelow M.zeros M.zeros_strip u hu.le))
+     (M.initial_null_on_K u hu),
+   fun hC0 u hu => unbounded_model_sharpened_wall_part M hC0 u hu⟩
 
 /-- **Non-Trivial Concrete Witness with `initialOnK ≠ 0` on `ModelSpace (rightShift 2)`:**
 Demonstrates non-vacuity of `UnboundedModularEndpointModel` on a concrete Lax–Phillips Hardy model
@@ -1010,7 +1054,7 @@ theorem nonempty_nontrivial_unboundedModularEndpointModel :
         rw [pullBackOp_mul]
         apply ContinuousLinearMap.ext; intro x
         apply U.injective
-        simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+        simp only [sub_apply, smul_apply,
           pullBackOp_apply, map_sub, map_smul, U.apply_symm_apply]
         ext k
         change (scatteringEig (zeros k) - z)⁻¹ * U x k - (scatteringEig (zeros k) - w)⁻¹ * U x k =
