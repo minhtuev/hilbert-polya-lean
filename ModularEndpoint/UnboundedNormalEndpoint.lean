@@ -68,18 +68,23 @@ variable {ι : Type*}
 def diagDomain (w : ι → ℂ) : Submodule ℂ (ZeroSpace ι) where
   carrier := {x : ZeroSpace ι | Memℓp (fun k => w k * x k) 2}
   add_mem' := fun {x y} hx hy => by
-    have h := hx.add hy
-    refine h.congr (fun k => ?_)
-    change w k * (x k + y k) = w k * x k + w k * y k
-    ring
+    change Memℓp (fun k => w k * (x k + y k)) 2
+    have hfun : (fun k => w k * (x k + y k)) = (fun k => w k * x k) + (fun k => w k * y k) :=
+      funext fun k => mul_add (w k) (x k) (y k)
+    rw [hfun]
+    exact hx.add hy
   zero_mem' := by
     change Memℓp (fun k : ι => w k * (0 : ℂ)) 2
-    simpa using (Memℓp.zero (E := fun _ : ι => ℂ) (p := 2))
+    have hfun : (fun k : ι => w k * (0 : ℂ)) = ((0 : ZeroSpace ι) : ι → ℂ) :=
+      funext fun _ => mul_zero _
+    rw [hfun]
+    exact lp.memℓp (0 : ZeroSpace ι)
   smul_mem' := fun c {x} hx => by
-    have h := hx.const_smul c
-    refine h.congr (fun k => ?_)
-    change w k * (c * x k) = c * (w k * x k)
-    ring
+    change Memℓp (fun k => w k * (c * x k)) 2
+    have hfun : (fun k => w k * (c * x k)) = c • (fun k => w k * x k) :=
+      funext fun k => by change w k * (c * x k) = c * (w k * x k); ring
+    rw [hfun]
+    exact hx.const_smul c
 
 /-- Maximal-domain unbounded diagonal multiplication operator `M_w` on `ZeroSpace ι`. -/
 noncomputable def unboundedDiagOp (w : ι → ℂ) : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι where
@@ -164,8 +169,7 @@ theorem unboundedDiagOp_adjoint (w : ι → ℂ) :
     apply sub_eq_zero.mpr
     rw [lp.inner_eq_tsum (𝕜 := ℂ), lp.inner_eq_tsum (𝕜 := ℂ)]
     refine tsum_congr fun k => ?_
-    simp only [unboundedDiagOp_apply, RCLike.inner_apply, map_mul, RingHomCompTriple.comp_apply,
-      RingHom.id_apply]
+    simp only [unboundedDiagOp_apply, RCLike.inner_apply, map_mul]
     ring
 
 /-- **Exact Self-Adjointness Criterion:** `IsSelfAdjoint (unboundedDiagOp w) ↔ ∀ k, star (w k) = w k`. -/
@@ -219,29 +223,25 @@ theorem unboundedDiagOp_isNormal (w : ι → ℂ) :
   have h2 : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
   have hsq : ∀ (v : ZeroSpace ι), ‖v‖ ^ 2 = ∑' k : ι, ‖v k‖ ^ 2 := fun v => by
     have h := lp.norm_rpow_eq_tsum h2 v; simpa using h
-  have hEq_sq : ‖(unboundedDiagOp w).adjoint ⟨x.1, _⟩‖ ^ 2 = ‖unboundedDiagOp w x‖ ^ 2 := by
-    have h1 : (unboundedDiagOp w).adjoint ⟨x.1, by
-        rw [unboundedDiagOp_adjoint]
-        change Memℓp (fun k => (starRingEnd ℂ) (w k) * x.1 k) 2
-        rw [memℓp_gen_iff h2]
-        exact ((memℓp_gen_iff h2).mp x.2).congr fun k => by rw [norm_mul, norm_mul, Complex.norm_conj]⟩ =
-        unboundedDiagOp (fun k => (starRingEnd ℂ) (w k)) ⟨x.1, by
-          change Memℓp (fun k => (starRingEnd ℂ) (w k) * x.1 k) 2
-          rw [memℓp_gen_iff h2]
-          exact ((memℓp_gen_iff h2).mp x.2).congr fun k => by rw [norm_mul, norm_mul, Complex.norm_conj]⟩ := by
+  have hx_adj : x.1 ∈ (unboundedDiagOp w).adjoint.domain := hdom.symm ▸ x.2
+  have hx_star : x.1 ∈ (unboundedDiagOp (fun k => (starRingEnd ℂ) (w k))).domain := by
+    rw [← unboundedDiagOp_adjoint]; exact hx_adj
+  have hEq_sq : ‖(unboundedDiagOp w).adjoint ⟨x.1, hx_adj⟩‖ ^ 2 = ‖unboundedDiagOp w x‖ ^ 2 := by
+    have h1 : (unboundedDiagOp w).adjoint ⟨x.1, hx_adj⟩ =
+        unboundedDiagOp (fun k => (starRingEnd ℂ) (w k)) ⟨x.1, hx_star⟩ := by
       have hgr := congrArg LinearPMap.graph (unboundedDiagOp_adjoint w)
-      have hmem : (x.1, (unboundedDiagOp w).adjoint ⟨x.1, _⟩) ∈
+      have hmem : (x.1, (unboundedDiagOp w).adjoint ⟨x.1, hx_adj⟩) ∈
           (unboundedDiagOp (fun k => (starRingEnd ℂ) (w k))).graph := by
         rw [← hgr, LinearPMap.mem_graph_iff]
-        exact ⟨⟨x.1, _⟩, rfl, rfl⟩
+        exact ⟨⟨x.1, hx_adj⟩, rfl, rfl⟩
       rw [LinearPMap.mem_graph_iff] at hmem
       rcases hmem with ⟨z, hz1, hz2⟩
-      have hzx : z = ⟨x.1, _⟩ := Subtype.ext hz1
+      have hzx : z = ⟨x.1, hx_star⟩ := Subtype.ext hz1
       rw [← hz2, hzx]
     rw [h1, hsq, hsq]
     refine tsum_congr fun k => ?_
     simp only [unboundedDiagOp_apply, norm_mul, Complex.norm_conj]
-  nlinarith [norm_nonneg ((unboundedDiagOp w).adjoint ⟨x.1, _⟩), norm_nonneg (unboundedDiagOp w x)]
+  nlinarith [norm_nonneg ((unboundedDiagOp w).adjoint ⟨x.1, hx_adj⟩), norm_nonneg (unboundedDiagOp w x)]
 
 end UnboundedDiagonalOperators
 
@@ -258,9 +258,15 @@ lemma resExterior_nonempty : resExterior.Nonempty :=
 lemma im_mul_mem_resExterior {t : ℝ} (ht : 1 ≤ |t|) : (t : ℂ) * Complex.I ∈ resExterior := by
   simpa [resExterior] using ht
 
-/-- Actual unbounded self-adjoint real part `H` (`H e_k = γ_k e_k`) on `ZeroSpace ι`. -/
+private lemma scatteringEig_split (z : ℂ) :
+    scatteringEig z = ((-(z.im) : ℝ) : ℂ) + Complex.I * ((z.re - 1 / 2 : ℝ) : ℂ) := by
+  apply Complex.ext
+  · simp [scatteringEig_re]
+  · simp [scatteringEig_im]
+
+/-- Actual unbounded self-adjoint real part `H` (`H e_k = -γ_k e_k = (Re λ(ρ_k)) e_k`) on `ZeroSpace ι`. -/
 noncomputable def endpointH (ρ : ι → ℂ) : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι :=
-  unboundedDiagOp (fun k => ((ρ k).im : ℂ))
+  unboundedDiagOp (fun k => ((-(ρ k).im : ℝ) : ℂ))
 
 /-- Actual unbounded normal modular endpoint `N = H + i C` (`N e_k = λ(ρ_k) e_k`) on `ZeroSpace ι`. -/
 noncomputable def endpointN (ρ : ι → ℂ) : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι :=
@@ -268,36 +274,47 @@ noncomputable def endpointN (ρ : ι → ℂ) : ZeroSpace ι →ₗ.[ℂ] ZeroSp
 
 /-- `endpointH ρ` is unconditionally self-adjoint on `ZeroSpace ι`. -/
 theorem endpointH_isSelfAdjoint (ρ : ι → ℂ) : IsSelfAdjoint (endpointH ρ) :=
-  (unboundedDiagOp_isSelfAdjoint_iff _).mpr fun k => Complex.conj_ofReal _
+  (unboundedDiagOp_isSelfAdjoint_iff _).mpr fun _ => Complex.conj_ofReal _
 
 /-- Exact domain equality `Dom(N) = Dom(H)` (since `C` is bounded with `‖C‖ ≤ 1/2`). -/
 theorem endpointN_domain_eq_endpointH_domain (ρ : ι → ℂ)
     (hstrip : ∀ k : ι, 0 ≤ (ρ k).re ∧ (ρ k).re ≤ 1) :
     (endpointN ρ).domain = (endpointH ρ).domain := by
   ext x
-  change Memℓp (fun k => scatteringEig (ρ k) * x k) 2 ↔ Memℓp (fun k => ((ρ k).im : ℂ) * x k) 2
-  have hdiff : ∀ k : ι, scatteringEig (ρ k) - ((ρ k).im : ℂ) =
-      Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ) := by
-    intro k
-    have hsplit := scatteringEig_eq_re_add_im_mul_I (ρ k)
-    linear_combination hsplit
+  change Memℓp (fun k => scatteringEig (ρ k) * x k) 2 ↔
+    Memℓp (fun k => ((-(ρ k).im : ℝ) : ℂ) * x k) 2
   have hCx : Memℓp (fun k => (Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ)) * x k) 2 := by
-    have h1 := lp.memℓp (Complex.I • defectOp ρ hstrip x)
-    refine h1.congr fun k => ?_
-    change (Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ)) * x k =
-      Complex.I * ((((ρ k).re - 1 / 2 : ℝ) : ℂ) * x k)
-    ring
+    have hfun : (fun k => (Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ)) * x k) =
+        ((Complex.I • defectOp ρ hstrip x : ZeroSpace ι) : ι → ℂ) := by
+      funext k
+      change (Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ)) * x k =
+        Complex.I * ((((ρ k).re - 1 / 2 : ℝ) : ℂ) * x k)
+      ring
+    rw [hfun]
+    exact lp.memℓp _
   constructor
   · intro hN
-    have h := hN.sub hCx
-    refine h.congr fun k => ?_
-    have hk := hdiff k
-    linear_combination -hk * x k
+    have hfun : (fun k => ((-(ρ k).im : ℝ) : ℂ) * x k) =
+        (fun k => scatteringEig (ρ k) * x k) -
+          (fun k => (Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ)) * x k) := by
+      funext k
+      have hsplit := scatteringEig_split (ρ k)
+      change ((-(ρ k).im : ℝ) : ℂ) * x k =
+        scatteringEig (ρ k) * x k - (Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ)) * x k
+      linear_combination -hsplit * x k
+    rw [hfun]
+    exact hN.sub hCx
   · intro hH
-    have h := hH.add hCx
-    refine h.congr fun k => ?_
-    have hk := hdiff k
-    linear_combination hk * x k
+    have hfun : (fun k => scatteringEig (ρ k) * x k) =
+        (fun k => ((-(ρ k).im : ℝ) : ℂ) * x k) +
+          (fun k => (Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ)) * x k) := by
+      funext k
+      have hsplit := scatteringEig_split (ρ k)
+      change scatteringEig (ρ k) * x k =
+        ((-(ρ k).im : ℝ) : ℂ) * x k + (Complex.I * (((ρ k).re - 1 / 2 : ℝ) : ℂ)) * x k
+      linear_combination hsplit * x k
+    rw [hfun]
+    exact hH.add hCx
 
 /-- Exact additive decomposition `N x = H x + i • C x` on `Dom(N) = Dom(H)`. -/
 theorem endpointN_eq_H_add_I_smul_C (ρ : ι → ℂ)
@@ -308,8 +325,8 @@ theorem endpointN_eq_H_add_I_smul_C (ρ : ι → ℂ)
         Complex.I • defectOp ρ hstrip x.1 := by
   ext k
   change scatteringEig (ρ k) * x.1 k =
-    ((ρ k).im : ℂ) * x.1 k + Complex.I * ((((ρ k).re - 1 / 2 : ℝ) : ℂ) * x.1 k)
-  have hsplit := scatteringEig_eq_re_add_im_mul_I (ρ k)
+    ((-(ρ k).im : ℝ) : ℂ) * x.1 k + Complex.I * ((((ρ k).re - 1 / 2 : ℝ) : ℂ) * x.1 k)
+  have hsplit := scatteringEig_split (ρ k)
   linear_combination hsplit * x.1 k
 
 /-- **Exact Unbounded Self-Adjointness ↔ RH Criterion (`ModularEndpoint`, Corollary 1.2):**
@@ -329,10 +346,7 @@ lemma norm_scatteringEig_sub_ge_half {ρ : ℂ} (hstrip : 0 ≤ ρ.re ∧ ρ.re 
     {z : ℂ} (hz : z ∈ resExterior) :
     (1 / 2 : ℝ) ≤ ‖scatteringEig ρ - z‖ := by
   have him_sc : |(scatteringEig ρ).im| ≤ 1 / 2 := by
-    have heq : (scatteringEig ρ).im = ρ.re - 1 / 2 := by
-      have h := congrArg Complex.im (scatteringEig_eq_re_add_im_mul_I ρ)
-      simpa using h
-    rw [heq, abs_le]
+    rw [scatteringEig_im, abs_le]
     constructor <;> linarith
   have hz' : 1 ≤ |z.im| := hz
   have him_diff : (1 / 2 : ℝ) ≤ |(scatteringEig ρ - z).im| := by
@@ -390,13 +404,25 @@ theorem endpointResolvent_two_sided (ρ : ι → ℂ)
       z * ((scatteringEig (ρ k) - z)⁻¹ * y k) = y k
     have hnk := hne k
     field_simp [hnk]
-    ring
   · intro x
     ext k
     change (scatteringEig (ρ k) - z)⁻¹ * (scatteringEig (ρ k) * x.1 k - z * x.1 k) = x.1 k
     have hnk := hne k
     field_simp [hnk]
-    ring
+
+private lemma hasSum_ite_finset {ι : Type*} [DecidableEq ι] (F : Finset ι) (f : ι → ℝ) :
+    HasSum (fun k : ι => if k ∈ F then f k else 0) (∑ k ∈ F, f k) := by
+  induction F using Finset.induction_on with
+  | empty =>
+    simpa using (hasSum_zero : HasSum (fun _ : ι => (0 : ℝ)) 0)
+  | insert a s ha ih =>
+    have h1 : HasSum (fun k : ι => if k = a then f a else 0) (f a) := hasSum_ite_eq a (f a)
+    have hadd := h1.add ih
+    rw [Finset.sum_insert ha]
+    refine hadd.congr_fun fun k => ?_
+    by_cases hka : k = a
+    · subst hka; simp [ha]
+    · by_cases hks : k ∈ s <;> simp [hka, hks]
 
 /-- **Exact Strong Kernel Exclusion (`ModularEndpoint`, Prop. 6.2 Step 4):**
 For EVERY `x : ZeroSpace ι`, `(-i t) • R_N(i t) x → x` in norm as `t → +∞`. -/
@@ -406,7 +432,10 @@ theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
       let t : ℝ := (n : ℝ) + 2
       let z : ℂ := (t : ℂ) * Complex.I
       (-Complex.I * (t : ℂ)) • endpointResolvent ρ hstrip z
-        (im_mul_mem_resExterior (by rw [abs_of_pos (by positivity)]; linarith)) x)
+        (im_mul_mem_resExterior (by
+          dsimp only [t]
+          rw [abs_of_pos (by positivity)]
+          linarith [Nat.cast_nonneg (α := ℝ) n])) x)
       atTop (nhds x) := by
   classical
   rw [Metric.tendsto_atTop]
@@ -417,6 +446,8 @@ theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
   -- Directly extract `F : Finset ι` with `∑'_{k ∉ F} ‖x k‖² < ε² / 16`:
   have htail_exists : ∃ F : Finset ι, (∑' k : ι, if k ∈ F then (0 : ℝ) else ‖x k‖ ^ 2) < ε ^ 2 / 16 := by
     have hmem := (Metric.tendsto_nhds.mp hsum.hasSum) (ε ^ 2 / 16) (by positivity)
+    change ∀ᶠ F : Finset ι in Filter.atTop,
+      dist (∑ k ∈ F, ‖x k‖ ^ 2) (∑' k : ι, ‖x k‖ ^ 2) < ε ^ 2 / 16 at hmem
     rw [Filter.eventually_atTop] at hmem
     obtain ⟨F, hF'⟩ := hmem
     refine ⟨F, ?_⟩
@@ -424,7 +455,7 @@ theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
     have hsplit : (∑' k : ι, ‖x k‖ ^ 2) =
         (∑ k ∈ F, ‖x k‖ ^ 2) + ∑' k : ι, if k ∈ F then (0 : ℝ) else ‖x k‖ ^ 2 := by
       have h1 : HasSum (fun k : ι => if k ∈ F then ‖x k‖ ^ 2 else 0) (∑ k ∈ F, ‖x k‖ ^ 2) :=
-        hasSum_ite_mem F (fun k => ‖x k‖ ^ 2)
+        hasSum_ite_finset F (fun k => ‖x k‖ ^ 2)
       have h2_sum : Summable (fun k : ι => if k ∈ F then (0 : ℝ) else ‖x k‖ ^ 2) :=
         Summable.of_nonneg_of_le (fun k => by split_ifs <;> positivity)
           (fun k => by split_ifs <;> simp) hsum
@@ -471,10 +502,7 @@ theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
   have hden_ge : ∀ k : ι, t / 2 ≤ ‖scatteringEig (ρ k) - z‖ := by
     intro k
     have him_sc : |(scatteringEig (ρ k)).im| ≤ 1 / 2 := by
-      have heq : (scatteringEig (ρ k)).im = (ρ k).re - 1 / 2 := by
-        have h := congrArg Complex.im (scatteringEig_eq_re_add_im_mul_I (ρ k))
-        simpa using h
-      rw [heq, abs_le]; constructor <;> linarith [(hstrip k).1, (hstrip k).2]
+      rw [scatteringEig_im, abs_le]; constructor <;> linarith [(hstrip k).1, (hstrip k).2]
     have him_z : z.im = t := by simp [z]
     have htri := abs_sub_abs_le_abs_sub z.im (scatteringEig (ρ k)).im
     rw [abs_sub_comm, him_z, abs_of_pos (by linarith)] at htri
@@ -494,10 +522,13 @@ theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
       dsimp only [z]; rw [norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs,
         abs_of_pos (by linarith)]
     have hinv_le : ‖(scatteringEig (ρ k) - z)⁻¹‖ ≤ 2 / t := by
-      rw [norm_inv, inv_le_div₀ (by linarith) (by linarith [hden_ge k])]
+      rw [norm_inv, inv_le_iff_one_le_mul₀ (by linarith [hden_ge k])]
       have hden := hden_ge k
-      rw [le_div_iff₀ (by linarith [hden_ge k])]
-      nlinarith
+      have h1 : t / 2 * (2 / t) = 1 := by field_simp [show t ≠ 0 by linarith]
+      calc
+        (1 : ℝ) = t / 2 * (2 / t) := h1.symm
+        _ ≤ ‖scatteringEig (ρ k) - z‖ * (2 / t) := mul_le_mul_of_nonneg_right hden (by positivity)
+        _ = (2 / t) * ‖scatteringEig (ρ k) - z‖ := mul_comm _ _
     calc
       ‖1 + z * (scatteringEig (ρ k) - z)⁻¹‖ ≤ ‖(1 : ℂ)‖ + ‖z * (scatteringEig (ρ k) - z)⁻¹‖ := norm_add_le _ _
       _ = 1 + t * ‖(scatteringEig (ρ k) - z)⁻¹‖ := by rw [norm_one, norm_mul, hz_norm]
@@ -542,7 +573,7 @@ theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
           have := hfac_unif k; nlinarith [norm_nonneg (-(scatteringEig (ρ k) * (scatteringEig (ρ k) - z)⁻¹))]
         exact mul_le_mul_of_nonneg_right h9 (sq_nonneg _)
     have hs1 : Summable (fun k : ι => if k ∈ F0 then (2 * M / t) ^ 2 * ‖x k‖ ^ 2 else 0) :=
-      (hasSum_ite_mem F0 (fun k => (2 * M / t) ^ 2 * ‖x k‖ ^ 2)).summable
+      (hasSum_ite_finset F0 (fun k => (2 * M / t) ^ 2 * ‖x k‖ ^ 2)).summable
     have hs2 : Summable (fun k : ι => if k ∈ F0 then (0 : ℝ) else 9 * ‖x k‖ ^ 2) :=
       Summable.of_nonneg_of_le (fun k => by split_ifs <;> positivity)
         (fun k => by split_ifs <;> simp) (hsum.mul_left 9)
@@ -550,7 +581,7 @@ theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
     rw [hs1.tsum_add hs2] at hle_sum
     have hpart1 : (∑' k : ι, if k ∈ F0 then (2 * M / t) ^ 2 * ‖x k‖ ^ 2 else 0) ≤
         (2 * M / t) ^ 2 * ‖x‖ ^ 2 := by
-      rw [(hasSum_ite_mem F0 (fun k => (2 * M / t) ^ 2 * ‖x k‖ ^ 2)).tsum_eq,
+      rw [(hasSum_ite_finset F0 (fun k => (2 * M / t) ^ 2 * ‖x k‖ ^ 2)).tsum_eq,
         ← Finset.mul_sum, hsq x]
       exact mul_le_mul_of_nonneg_left (hsum.sum_le_tsum F0 (fun _ _ => sq_nonneg _)) (sq_nonneg _)
     have hpart2 : (∑' k : ι, if k ∈ F0 then (0 : ℝ) else 9 * ‖x k‖ ^ 2) =
@@ -570,6 +601,7 @@ theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
       have hsq_lt : (2 * M / t * ‖x‖) ^ 2 < (ε / 2) ^ 2 := by
         nlinarith [show (0 : ℝ) ≤ 2 * M / t * ‖x‖ by positivity, hdiv_lt]
       nlinarith [mul_pow (2 * M / t) ‖x‖ 2]
+    have hε2_pos : 0 < ε ^ 2 := by positivity
     linarith
   nlinarith [norm_nonneg ((-Complex.I * (t : ℂ)) • endpointResolvent ρ hstrip z hz x - x)]
 
@@ -610,11 +642,11 @@ noncomputable def pullBackPMap
   toFun :=
     { toFun := fun x => U.symm (T ⟨U x.1, x.2⟩)
       map_add' := fun x y => by
-        have h : (⟨U (x.1 + y.1), (x + y).2⟩ : T.domain) = ⟨U x.1, x.2⟩ + ⟨U y.1, y.2⟩ := by
+        have h : (⟨U (x + y).1, (x + y).2⟩ : T.domain) = ⟨U x.1, x.2⟩ + ⟨U y.1, y.2⟩ := by
           apply Subtype.ext; exact map_add U x.1 y.1
         rw [h, map_add, map_add]
       map_smul' := fun c x => by
-        have h : (⟨U (c • x.1), (c • x).2⟩ : T.domain) = c • ⟨U x.1, x.2⟩ := by
+        have h : (⟨U (c • x).1, (c • x).2⟩ : T.domain) = c • ⟨U x.1, x.2⟩ := by
           apply Subtype.ext; exact map_smul U c x.1
         rw [h, map_smul, map_smul]
         rfl }
@@ -624,14 +656,21 @@ lemma pullBackPMap_dense
     {ι : Type*} (U : K ≃ₗᵢ[ℂ] ZeroSpace ι)
     {T : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι} (hd : Dense (T.domain : Set (ZeroSpace ι))) :
     Dense ((pullBackPMap U T).domain : Set K) := by
-  have himg : ((pullBackPMap U T).domain : Set K) = U.symm '' (T.domain : Set (ZeroSpace ι)) := by
-    ext x
-    simp only [pullBackPMap, Submodule.coe_comap, Set.mem_preimage, SetLike.mem_coe, Set.mem_image]
-    constructor
-    · intro hx; exact ⟨U x, hx, U.symm_apply_apply x⟩
-    · rintro ⟨y, hy, rfl⟩; simpa using hy
-  rw [himg]
-  exact hd.image U.symm.continuous U.symm.surjective
+  rw [Submodule.dense_iff_topologicalClosure_eq_top, Submodule.topologicalClosure_eq_top_iff,
+    Submodule.eq_bot_iff]
+  intro x hx
+  have hTbot : (T.domain)ᗮ = ⊥ :=
+    Submodule.topologicalClosure_eq_top_iff.mp (Submodule.dense_iff_topologicalClosure_eq_top.mp hd)
+  have hUx : U x ∈ (T.domain)ᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro y hy
+    have hy' : U.symm y ∈ (pullBackPMap U T).domain := by
+      change U (U.symm y) ∈ T.domain
+      rwa [U.apply_symm_apply]
+    have h0 := (Submodule.mem_orthogonal _ x).mp hx _ hy'
+    rwa [← U.inner_map_map, U.apply_symm_apply] at h0
+  rw [hTbot, Submodule.mem_bot] at hUx
+  exact U.injective (by simpa using hUx)
 
 lemma pullBackPMap_adjoint
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
@@ -665,23 +704,65 @@ lemma pullBackPMap_adjoint
       rwa [hi1, hi2] at h0
     rw [LinearPMap.mem_graph_iff] at hU
     rcases hU with ⟨w, hw1, hw2⟩
+    have hw1' : (w : ZeroSpace ι) = U x := hw1
+    have hw2' : T.adjoint w = U y := hw2
     have hx_mem : x ∈ (pullBackPMap U T.adjoint).domain := by
-      change U x ∈ T.adjoint.domain; rw [← hw1]; exact w.2
+      change U x ∈ T.adjoint.domain
+      rw [← hw1']; exact w.2
     refine ⟨⟨x, hx_mem⟩, rfl, ?_⟩
     change U.symm (T.adjoint ⟨U x, hx_mem⟩) = y
-    have hsub : (⟨U x, hx_mem⟩ : T.adjoint.domain) = w := Subtype.ext hw1.symm
-    rw [hsub, hw2, U.symm_apply_apply]
+    have hsub : (⟨U x, hx_mem⟩ : T.adjoint.domain) = w := Subtype.ext hw1'.symm
+    rw [hsub, hw2', U.symm_apply_apply]
   · rintro ⟨⟨x', hx'⟩, rfl, rfl⟩ a b hab
     rw [LinearPMap.mem_graph_iff] at hab
     rcases hab with ⟨z, rfl, rfl⟩
-    have hmem : (U x', T.adjoint ⟨U x', hx'⟩) ∈ T.adjoint.graph := by
-      rw [LinearPMap.mem_graph_iff]; exact ⟨⟨U x', hx'⟩, rfl, rfl⟩
-    have h0 := (hTadj.mp (by simpa [U.apply_symm_apply] using hmem)) (U z.1) (T ⟨U z.1, z.2⟩)
+    have hmem : (U x', U (pullBackPMap U T.adjoint ⟨x', hx'⟩)) ∈ T.adjoint.graph := by
+      rw [LinearPMap.mem_graph_iff]
+      refine ⟨⟨U x', hx'⟩, rfl, ?_⟩
+      change T.adjoint ⟨U x', hx'⟩ = U (U.symm (T.adjoint ⟨U x', hx'⟩))
+      exact (U.apply_symm_apply _).symm
+    have h0 := (hTadj.mp hmem) (U z.1) (T ⟨U z.1, z.2⟩)
       (by rw [LinearPMap.mem_graph_iff]; exact ⟨⟨U z.1, z.2⟩, rfl, rfl⟩)
-    change ⟪U.symm (T ⟨U z.1, z.2⟩), x'⟫_ℂ - ⟪z.1, U.symm (T.adjoint ⟨U x', hx'⟩)⟫_ℂ = 0
+    change ⟪U.symm (T ⟨U z.1, z.2⟩), x'⟫_ℂ - ⟪z.1, pullBackPMap U T.adjoint ⟨x', hx'⟩⟫_ℂ = 0
     rw [← U.inner_map_map (U.symm (T ⟨U z.1, z.2⟩)) x', U.apply_symm_apply,
-      ← U.inner_map_map z.1 (U.symm (T.adjoint ⟨U x', hx'⟩)), U.apply_symm_apply]
+      ← U.inner_map_map z.1 (pullBackPMap U T.adjoint ⟨x', hx'⟩)]
     exact h0
+
+private lemma pullBackPMap_eq_iff
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (U : K ≃ₗᵢ[ℂ] ZeroSpace ι)
+    (T₁ T₂ : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι) :
+    pullBackPMap U T₁ = pullBackPMap U T₂ ↔ T₁ = T₂ := by
+  constructor
+  · intro h
+    apply LinearPMap.eq_of_eq_graph
+    ext ⟨a, b⟩
+    have hgr := congrArg LinearPMap.graph h
+    have hmem : (U.symm a, U.symm b) ∈ (pullBackPMap U T₁).graph ↔
+        (U.symm a, U.symm b) ∈ (pullBackPMap U T₂).graph := by rw [hgr]
+    have hiff : ∀ T : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι,
+        (a, b) ∈ T.graph ↔ (U.symm a, U.symm b) ∈ (pullBackPMap U T).graph := by
+      intro T
+      rw [LinearPMap.mem_graph_iff, LinearPMap.mem_graph_iff]
+      constructor
+      · rintro ⟨z, hz1, hz2⟩
+        have hz1' : (z : ZeroSpace ι) = a := hz1
+        have hz2' : T z = b := hz2
+        have hdom : U.symm a ∈ (pullBackPMap U T).domain := by
+          change U (U.symm a) ∈ T.domain; rw [U.apply_symm_apply, ← hz1']; exact z.2
+        refine ⟨⟨U.symm a, hdom⟩, rfl, ?_⟩
+        change U.symm (T ⟨U (U.symm a), hdom⟩) = U.symm b
+        congr 1
+        have hsub : (⟨U (U.symm a), hdom⟩ : T.domain) = z := Subtype.ext (by rw [U.apply_symm_apply, hz1'])
+        rw [hsub, hz2']
+      · rintro ⟨w, hw1, hw2⟩
+        have hw1' : (w : K) = U.symm a := hw1
+        have hw2' : pullBackPMap U T w = U.symm b := hw2
+        refine ⟨⟨U w.1, w.2⟩, by rw [hw1', U.apply_symm_apply], ?_⟩
+        exact U.symm.injective hw2'
+    rw [hiff T₁, hiff T₂]
+    exact hmem
+  · intro h; rw [h]
 
 /--
 An **unbounded normal modular endpoint model** (`ModularEndpoint`, Thm. 1.1, Cor. 1.2 & Prop. 1.3):
@@ -793,56 +874,28 @@ theorem unbounded_modular_endpoint_theorem
     change (endpointN M.zeros).domain.comap M.eigUnitary.toLinearMap =
       (endpointH M.zeros).domain.comap M.eigUnitary.toLinearMap
     rw [endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip]
+  have hdH : Dense ((endpointH M.zeros).domain : Set (ZeroSpace ι)) := unboundedDiagOp_dense _
+  have hdN : Dense ((endpointN M.zeros).domain : Set (ZeroSpace ι)) := unboundedDiagOp_dense _
   have hH_sa : IsSelfAdjoint M.realPartH := by
     rw [LinearPMap.isSelfAdjoint_def, UnboundedModularEndpointModel.realPartH,
-      pullBackPMap_adjoint M.eigUnitary (unboundedDiagOp_dense _),
+      pullBackPMap_adjoint M.eigUnitary hdH,
       LinearPMap.isSelfAdjoint_def.mp (endpointH_isSelfAdjoint M.zeros)]
   have hN_sa_iff : IsSelfAdjoint M.normalEndpointN ↔ M.defectOpOnK = 0 := by
     rw [LinearPMap.isSelfAdjoint_def, UnboundedModularEndpointModel.normalEndpointN,
-      pullBackPMap_adjoint M.eigUnitary (unboundedDiagOp_dense _),
-      UnboundedModularEndpointModel.defectOpOnK, pullBackOp_eq_zero_iff,
-      ← (endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1, LinearPMap.isSelfAdjoint_def]
-    constructor
-    · intro h
-      apply LinearPMap.eq_of_eq_graph
-      ext ⟨a, b⟩
-      have h1 : (M.eigUnitary.symm a, M.eigUnitary.symm b) ∈ (pullBackPMap M.eigUnitary (endpointN M.zeros).adjoint).graph ↔
-          (M.eigUnitary.symm a, M.eigUnitary.symm b) ∈ (pullBackPMap M.eigUnitary (endpointN M.zeros)).graph := by
-        rw [h]
-      simp only [LinearPMap.mem_graph_iff, pullBackPMap] at h1 ⊢
-      constructor
-      · rintro ⟨z, hz1, hz2⟩
-        have hL : ∃ x : ((endpointN M.zeros).adjoint.domain.comap M.eigUnitary.toLinearMap),
-            x.1 = M.eigUnitary.symm a ∧ M.eigUnitary.symm ((endpointN M.zeros).adjoint ⟨M.eigUnitary x.1, x.2⟩) = M.eigUnitary.symm b := by
-          refine ⟨⟨M.eigUnitary.symm a, by change M.eigUnitary (M.eigUnitary.symm a) ∈ _; rw [M.eigUnitary.apply_symm_apply, ← hz1]; exact z.2⟩, rfl, ?_⟩
-          congr 1
-          have hsub : (⟨M.eigUnitary (M.eigUnitary.symm a), _⟩ : (endpointN M.zeros).adjoint.domain) = z :=
-            Subtype.ext (by rw [M.eigUnitary.apply_symm_apply, hz1])
-          rw [hsub, hz2]
-        obtain ⟨w, hw1, hw2⟩ := h1.mp hL
-        refine ⟨⟨M.eigUnitary w.1, w.2⟩, by rw [hw1, M.eigUnitary.apply_symm_apply],
-          M.eigUnitary.symm.injective hw2⟩
-      · rintro ⟨z, hz1, hz2⟩
-        have hR : ∃ x : ((endpointN M.zeros).domain.comap M.eigUnitary.toLinearMap),
-            x.1 = M.eigUnitary.symm a ∧ M.eigUnitary.symm ((endpointN M.zeros) ⟨M.eigUnitary x.1, x.2⟩) = M.eigUnitary.symm b := by
-          refine ⟨⟨M.eigUnitary.symm a, by change M.eigUnitary (M.eigUnitary.symm a) ∈ _; rw [M.eigUnitary.apply_symm_apply, ← hz1]; exact z.2⟩, rfl, ?_⟩
-          congr 1
-          have hsub : (⟨M.eigUnitary (M.eigUnitary.symm a), _⟩ : (endpointN M.zeros).domain) = z :=
-            Subtype.ext (by rw [M.eigUnitary.apply_symm_apply, hz1])
-          rw [hsub, hz2]
-        obtain ⟨w, hw1, hw2⟩ := h1.mpr hR
-        refine ⟨⟨M.eigUnitary w.1, w.2⟩, by rw [hw1, M.eigUnitary.apply_symm_apply],
-          M.eigUnitary.symm.injective hw2⟩
-    · intro h; rw [h]
+      pullBackPMap_adjoint M.eigUnitary hdN, pullBackPMap_eq_iff,
+      ← LinearPMap.isSelfAdjoint_def, (endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1,
+      UnboundedModularEndpointModel.defectOpOnK, pullBackOp_eq_zero_iff]
   refine ⟨⟨R_inf, hlim, herr, hres, fun z hz =>
       norm_limit_isNormal_of_dyadic_commutator (fun n => M.dyadicRes n z) (R_inf z)
         (M.commConst z) (hlim z hz) (M.res_comm z hz), ?_, ?_, ?_⟩,
-    ⟨hH_sa, pullBackPMap_dense M.eigUnitary (unboundedDiagOp_dense _), hdom_eq,
+    ⟨hH_sa, pullBackPMap_dense M.eigUnitary hdN, hdom_eq,
       fun x => ⟨hdom_eq ▸ x.2, by
+        have hxH : M.eigUnitary x.1 ∈ (endpointH M.zeros).domain :=
+          (endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip) ▸ x.2
         apply M.eigUnitary.injective
         rw [map_add, map_smul]
         change M.eigUnitary (M.eigUnitary.symm (endpointN M.zeros ⟨M.eigUnitary x.1, x.2⟩)) =
-          M.eigUnitary (M.eigUnitary.symm (endpointH M.zeros ⟨M.eigUnitary x.1, hdom_eq ▸ x.2⟩)) +
+          M.eigUnitary (M.eigUnitary.symm (endpointH M.zeros ⟨M.eigUnitary x.1, hxH⟩)) +
             Complex.I • M.eigUnitary (M.eigUnitary.symm (defectOp M.zeros M.zeros_strip (M.eigUnitary x.1)))
         rw [M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply, M.eigUnitary.apply_symm_apply]
         exact endpointN_eq_H_add_I_smul_C M.zeros M.zeros_strip ⟨M.eigUnitary x.1, x.2⟩⟩,
@@ -859,8 +912,9 @@ theorem unbounded_modular_endpoint_theorem
     rw [hR_eq z hz]
     obtain ⟨hy, hact⟩ := (endpointResolvent_two_sided M.zeros M.zeros_strip z hz).1 (M.eigUnitary y)
     have hyK : pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) y ∈ M.normalEndpointN.domain := by
-      change M.eigUnitary (M.eigUnitary.symm (endpointResolvent M.zeros M.zeros_strip z hz (M.eigUnitary y))) ∈ _
-      rw [M.eigUnitary.apply_symm_apply]
+      change M.eigUnitary (pullBackOp M.eigUnitary (endpointResolvent M.zeros M.zeros_strip z hz) y) ∈
+        (endpointN M.zeros).domain
+      rw [pullBackOp_apply, M.eigUnitary.apply_symm_apply]
       exact hy
     refine ⟨hyK, ?_⟩
     apply M.eigUnitary.injective
@@ -922,6 +976,7 @@ theorem nonempty_nontrivial_unboundedModularEndpointModel :
     ∃ (K : Type) (_ : NormedAddCommGroup K) (_ : InnerProductSpace ℂ K) (_ : CompleteSpace K)
       (ι : Type) (M : UnboundedModularEndpointModel K ι),
       M.initialOnK 1 zero_lt_one ≠ 0 := by
+  classical
   let J := rightShift 2 (by norm_num)
   let K := ModelSpace J
   -- Obtain a Hilbert basis `b` of `K` (exists on any Hilbert space via Zorn's lemma in Mathlib):

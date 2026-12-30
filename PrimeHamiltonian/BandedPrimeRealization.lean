@@ -88,30 +88,31 @@ private lemma pair_norm_sq_eq (a b : ℂ) :
   simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im]
   ring
 
-private lemma summable_of_even_odd {f : ℕ → ℝ}
+private lemma summable_of_even_odd {f : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n)
     (hev : Summable (fun k : ℕ => f (2 * k))) (hod : Summable (fun k : ℕ => f (2 * k + 1))) :
     Summable f := by
-  let e : ℕ ⊕ ℕ ≃ ℕ :=
-    { toFun := Sum.elim (fun k => 2 * k) (fun k => 2 * k + 1)
-      invFun := fun n => if n % 2 = 0 then Sum.inl (n / 2) else Sum.inr (n / 2)
-      left_inv := fun x => by
-        cases x with
-        | inl k =>
-          have h1 : (2 * k) % 2 = 0 := by omega
-          have h2 : (2 * k) / 2 = k := by omega
-          simp [h1, h2]
-        | inr k =>
-          have h1 : (2 * k + 1) % 2 ≠ 0 := by omega
-          have h2 : (2 * k + 1) / 2 = k := by omega
-          simp [h1, h2]
-      right_inv := fun n => by
-        by_cases h : n % 2 = 0
-        · simp [h]; omega
-        · simp [h]; omega }
-  have hsum : Summable (fun x : ℕ ⊕ ℕ => f (e x)) := by
-    rw [Summable.sum_iff]
-    exact ⟨hev, hod⟩
-  exact (Equiv.summable_iff e).mp hsum
+  have hpair : Summable (fun k : ℕ => f (2 * k) + f (2 * k + 1)) := hev.add hod
+  have hrange : ∀ M : ℕ, ∑ n ∈ Finset.range (2 * M), f n = ∑ k ∈ Finset.range M, (f (2 * k) + f (2 * k + 1)) := by
+    intro M
+    induction M with
+    | zero => simp
+    | succ m ih =>
+      have h1 : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
+      rw [h1, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, ih]
+      ring
+  refine summable_of_sum_le hf (c := ∑' k : ℕ, (f (2 * k) + f (2 * k + 1))) fun s => ?_
+  let M : ℕ := s.sup id + 1
+  have hsub : s ⊆ Finset.range (2 * M) := by
+    intro n hn
+    rw [Finset.mem_range]
+    have hle : n ≤ s.sup id := Finset.le_sup (f := id) hn
+    dsimp only [M]; omega
+  calc
+    ∑ n ∈ s, f n ≤ ∑ n ∈ Finset.range (2 * M), f n :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => hf _
+    _ = ∑ k ∈ Finset.range M, (f (2 * k) + f (2 * k + 1)) := hrange M
+    _ ≤ ∑' k : ℕ, (f (2 * k) + f (2 * k + 1)) :=
+      hpair.sum_le_tsum (Finset.range M) fun k _ => add_nonneg (hf _) (hf _)
 
 private lemma pair_norm_sq_eq_inv (a b : ℂ) :
     ‖cRotS * (a + b)‖ ^ 2 + ‖cRotS * (-a + b)‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
@@ -138,23 +139,18 @@ private lemma oddLayerFun_memℓp (x : HalfLine) :
     intro n
     by_cases h : n % 2 = 0
     · have h0 : 2 * (n / 2) = n := by omega
-      have h1 : 2 * (n / 2) + 1 = n + 1 := by omega
-      simp only [h, ↓reduceIte, h0, h1]
+      simp only [h, ↓reduceIte, h0]
       linarith [pair_norm_sq_eq (x n) (x (n + 1)), sq_nonneg ‖cRotS * (x n + x (n + 1))‖]
     · have h0 : 2 * (n / 2) = n - 1 := by omega
       have h1 : 2 * (n / 2) + 1 = n := by omega
-      simp only [h, ↓reduceIte, h0, h1]
+      simp only [h, ↓reduceIte, h1, h0]
       linarith [pair_norm_sq_eq (x (n - 1)) (x n), sq_nonneg ‖cRotS * (x (n - 1) - x n)‖]
   have hdom : Summable (fun n : ℕ => ‖x (2 * (n / 2))‖ ^ 2 + ‖x (2 * (n / 2) + 1)‖ ^ 2) := by
-    have hsplit : Summable (fun k : ℕ => (‖x (2 * k)‖ ^ 2 + ‖x (2 * k + 1)‖ ^ 2) +
-        (‖x (2 * k)‖ ^ 2 + ‖x (2 * k + 1)‖ ^ 2)) := hpair.add hpair
-    rw [← summable_nat_add_iff 0]
-    -- Use even/odd split on `ℕ`:
     have hev : Summable (fun k : ℕ => ‖x (2 * ((2 * k) / 2))‖ ^ 2 + ‖x (2 * ((2 * k) / 2) + 1)‖ ^ 2) :=
-      hpair.congr fun k => by have : (2 * k) / 2 = k := by omega; simp [this]
+      hpair.congr fun k => by rw [show (2 * k) / 2 = k by omega]
     have hod : Summable (fun k : ℕ => ‖x (2 * ((2 * k + 1) / 2))‖ ^ 2 + ‖x (2 * ((2 * k + 1) / 2) + 1)‖ ^ 2) :=
-      hpair.congr fun k => by have : (2 * k + 1) / 2 = k := by omega; simp [this]
-    exact summable_of_even_odd hev hod
+      hpair.congr fun k => by rw [show (2 * k + 1) / 2 = k by omega]
+    exact summable_of_even_odd (fun _ => by positivity) hev hod
   exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd hdom
 
 private lemma oddLayerInvFun_memℓp (x : HalfLine) :
@@ -172,50 +168,87 @@ private lemma oddLayerInvFun_memℓp (x : HalfLine) :
     intro n
     by_cases h : n % 2 = 0
     · have h0 : 2 * (n / 2) = n := by omega
-      have h1 : 2 * (n / 2) + 1 = n + 1 := by omega
-      simp only [h, ↓reduceIte, h0, h1]
+      simp only [h, ↓reduceIte, h0]
       linarith [pair_norm_sq_eq_inv (x n) (x (n + 1)), sq_nonneg ‖cRotS * (-x n + x (n + 1))‖]
     · have h0 : 2 * (n / 2) = n - 1 := by omega
       have h1 : 2 * (n / 2) + 1 = n := by omega
-      simp only [h, ↓reduceIte, h0, h1]
+      simp only [h, ↓reduceIte, h1, h0]
       linarith [pair_norm_sq_eq_inv (x (n - 1)) (x n), sq_nonneg ‖cRotS * (x (n - 1) + x n)‖]
   have hev : Summable (fun k : ℕ => ‖x (2 * ((2 * k) / 2))‖ ^ 2 + ‖x (2 * ((2 * k) / 2) + 1)‖ ^ 2) :=
-    hpair.congr fun k => by have : (2 * k) / 2 = k := by omega; simp [this]
+    hpair.congr fun k => by rw [show (2 * k) / 2 = k by omega]
   have hod : Summable (fun k : ℕ => ‖x (2 * ((2 * k + 1) / 2))‖ ^ 2 + ‖x (2 * ((2 * k + 1) / 2) + 1)‖ ^ 2) :=
-    hpair.congr fun k => by have : (2 * k + 1) / 2 = k := by omega; simp [this]
-  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd hev hod)
+    hpair.congr fun k => by rw [show (2 * k + 1) / 2 = k by omega]
+  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd (fun _ => by positivity) hev hod)
+
+private noncomputable def oddLayerFun (x : HalfLine) : HalfLine :=
+  ⟨fun n => if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n),
+    oddLayerFun_memℓp x⟩
+
+private noncomputable def oddLayerInvFun (x : HalfLine) : HalfLine :=
+  ⟨fun n => if n % 2 = 0 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n),
+    oddLayerInvFun_memℓp x⟩
+
+private lemma oddLayerFun_apply (x : HalfLine) (n : ℕ) :
+    oddLayerFun x n = if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n) := rfl
+
+private lemma oddLayerInvFun_apply (x : HalfLine) (n : ℕ) :
+    oddLayerInvFun x n = if n % 2 = 0 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n) := rfl
+
+private lemma oddLayerFun_norm (x : HalfLine) : ‖oddLayerFun x‖ = ‖x‖ := by
+  have hsq : ∀ (y : HalfLine), ‖y‖ ^ 2 = ∑' n : ℕ, ‖y n‖ ^ 2 := fun y => by
+    have h := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) y
+    simpa using h
+  have hsum_y : Summable (fun n : ℕ => ‖oddLayerFun x n‖ ^ 2) := by
+    have h := (lp.memℓp (oddLayerFun x)).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+    simpa using h
+  have hsum_x : Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
+    have h := (lp.memℓp x).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+    simpa using h
+  have hy_ev : Summable (fun k : ℕ => ‖oddLayerFun x (2 * k)‖ ^ 2) :=
+    hsum_y.comp_injective fun a b h => by omega
+  have hy_od : Summable (fun k : ℕ => ‖oddLayerFun x (2 * k + 1)‖ ^ 2) :=
+    hsum_y.comp_injective fun a b h => by omega
+  have hx_ev : Summable (fun k : ℕ => ‖x (2 * k)‖ ^ 2) :=
+    hsum_x.comp_injective fun a b h => by omega
+  have hx_od : Summable (fun k : ℕ => ‖x (2 * k + 1)‖ ^ 2) :=
+    hsum_x.comp_injective fun a b h => by omega
+  have heq_sq : ‖oddLayerFun x‖ ^ 2 = ‖x‖ ^ 2 := by
+    rw [hsq (oddLayerFun x), hsq x, ← tsum_even_add_odd hy_ev hy_od,
+      ← tsum_even_add_odd hx_ev hx_od, ← hy_ev.tsum_add hy_od, ← hx_ev.tsum_add hx_od]
+    refine tsum_congr fun k => ?_
+    have h0 : (2 * k) % 2 = 0 := by omega
+    have h1 : (2 * k + 1) % 2 ≠ 0 := by omega
+    have hsub : 2 * k + 1 - 1 = 2 * k := by omega
+    rw [oddLayerFun_apply, oddLayerFun_apply]
+    simp only [h0, h1, hsub, ↓reduceIte]
+    exact pair_norm_sq_eq (x (2 * k)) (x (2 * k + 1))
+  nlinarith [norm_nonneg (oddLayerFun x), norm_nonneg x]
 
 /-- Infinite odd-layer `π/4` Givens unitary `U_o` on `HalfLine = ℓ²(ℕ, ℂ)` pairing `(2k, 2k+1)`. -/
 noncomputable def oddLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
   LinearIsometryEquiv.mk
-    { toFun := fun x => ⟨fun n =>
-        if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n),
-        oddLayerFun_memℓp x⟩
-      invFun := fun x => ⟨fun n =>
-        if n % 2 = 0 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n),
-        oddLayerInvFun_memℓp x⟩
+    { toFun := oddLayerFun
+      invFun := oddLayerInvFun
       map_add' := fun x y => by
         ext n
+        rw [oddLayerFun_apply, lp.coeFn_add, Pi.add_apply, oddLayerFun_apply, oddLayerFun_apply]
         change (if n % 2 = 0 then cRotS * ((x n + y n) - (x (n + 1) + y (n + 1)))
-          else cRotS * ((x (n - 1) + y (n - 1)) + (x n + y n))) =
-          (if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n)) +
-          (if n % 2 = 0 then cRotS * (y n - y (n + 1)) else cRotS * (y (n - 1) + y n))
+          else cRotS * ((x (n - 1) + y (n - 1)) + (x n + y n))) = _
         split_ifs <;> ring
       map_smul' := fun c x => by
         ext n
+        rw [oddLayerFun_apply, lp.coeFn_smul, Pi.smul_apply, oddLayerFun_apply]
         change (if n % 2 = 0 then cRotS * (c * x n - c * x (n + 1))
           else cRotS * (c * x (n - 1) + c * x n)) =
           c * (if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n))
         split_ifs <;> ring
       left_inv := fun x => by
         ext n
+        rw [oddLayerInvFun_apply]
         by_cases h : n % 2 = 0
         · have h1 : (n + 1) % 2 ≠ 0 := by omega
           have hsub : n + 1 - 1 = n := by omega
-          change cRotS * ((if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n)) +
-            (if (n + 1) % 2 = 0 then cRotS * (x (n + 1) - x (n + 1 + 1))
-              else cRotS * (x (n + 1 - 1) + x (n + 1)))) = x n
-          simp only [h, h1, hsub, ↓reduceIte]
+          simp only [h, ↓reduceIte, oddLayerFun_apply, h1, hsub]
           calc
             cRotS * (cRotS * (x n - x (n + 1)) + cRotS * (x n + x (n + 1)))
                 = (cRotS * cRotS) * (2 * x n) := by ring
@@ -223,10 +256,7 @@ noncomputable def oddLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
             _ = x n := by ring
         · have h0 : (n - 1) % 2 = 0 := by omega
           have hadd : n - 1 + 1 = n := by omega
-          change cRotS * (-(if (n - 1) % 2 = 0 then cRotS * (x (n - 1) - x (n - 1 + 1))
-              else cRotS * (x (n - 1 - 1) + x (n - 1))) +
-            (if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n))) = x n
-          simp only [h, h0, hadd, ↓reduceIte]
+          simp only [h, ↓reduceIte, oddLayerFun_apply, h0, hadd]
           calc
             cRotS * (-(cRotS * (x (n - 1) - x n)) + cRotS * (x (n - 1) + x n))
                 = (cRotS * cRotS) * (2 * x n) := by ring
@@ -234,13 +264,11 @@ noncomputable def oddLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
             _ = x n := by ring
       right_inv := fun x => by
         ext n
+        rw [oddLayerFun_apply]
         by_cases h : n % 2 = 0
         · have h1 : (n + 1) % 2 ≠ 0 := by omega
           have hsub : n + 1 - 1 = n := by omega
-          change cRotS * ((if n % 2 = 0 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n)) -
-            (if (n + 1) % 2 = 0 then cRotS * (x (n + 1) + x (n + 1 + 1))
-              else cRotS * (-x (n + 1 - 1) + x (n + 1)))) = x n
-          simp only [h, h1, hsub, ↓reduceIte]
+          simp only [h, ↓reduceIte, oddLayerInvFun_apply, h1, hsub]
           calc
             cRotS * (cRotS * (x n + x (n + 1)) - cRotS * (-x n + x (n + 1)))
                 = (cRotS * cRotS) * (2 * x n) := by ring
@@ -248,50 +276,13 @@ noncomputable def oddLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
             _ = x n := by ring
         · have h0 : (n - 1) % 2 = 0 := by omega
           have hadd : n - 1 + 1 = n := by omega
-          change cRotS * ((if (n - 1) % 2 = 0 then cRotS * (x (n - 1) + x (n - 1 + 1))
-              else cRotS * (-x (n - 1 - 1) + x (n - 1))) +
-            (if n % 2 = 0 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n))) = x n
-          simp only [h, h0, hadd, ↓reduceIte]
+          simp only [h, ↓reduceIte, oddLayerInvFun_apply, h0, hadd]
           calc
             cRotS * (cRotS * (x (n - 1) + x n) + cRotS * (-x (n - 1) + x n))
                 = (cRotS * cRotS) * (2 * x n) := by ring
             _ = (1 / 2 : ℂ) * (2 * x n) := by rw [cRotS_mul_self]
             _ = x n := by ring }
-    (fun x => by
-      have hsq : ∀ (y : HalfLine), ‖y‖ ^ 2 = ∑' n : ℕ, ‖y n‖ ^ 2 := fun y => by
-        have h := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) y
-        simpa using h
-      let y : HalfLine := ⟨fun n =>
-        if n % 2 = 0 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n),
-        oddLayerFun_memℓp x⟩
-      have hsum_y : Summable (fun n : ℕ => ‖y n‖ ^ 2) := by
-        have h := (lp.memℓp y).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-        simpa using h
-      have hsum_x : Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
-        have h := (lp.memℓp x).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-        simpa using h
-      have heq_sq : ‖y‖ ^ 2 = ‖x‖ ^ 2 := by
-        rw [hsq y, hsq x, tsum_even_add_odd (hsum_y.comp_injective fun a b h => by omega)
-          (hsum_y.comp_injective fun a b h => by omega),
-          tsum_even_add_odd (hsum_x.comp_injective fun a b h => by omega)
-          (hsum_x.comp_injective fun a b h => by omega),
-          ← Summable.tsum_add (hsum_y.comp_injective fun a b h => by omega)
-            (hsum_y.comp_injective fun a b h => by omega),
-          ← Summable.tsum_add (hsum_x.comp_injective fun a b h => by omega)
-            (hsum_x.comp_injective fun a b h => by omega)]
-        refine tsum_congr fun k => ?_
-        have h0 : (2 * k) % 2 = 0 := by omega
-        have h1 : (2 * k + 1) % 2 ≠ 0 := by omega
-        have hsub : 2 * k + 1 - 1 = 2 * k := by omega
-        change ‖if (2 * k) % 2 = 0 then cRotS * (x (2 * k) - x (2 * k + 1))
-            else cRotS * (x (2 * k - 1) + x (2 * k))‖ ^ 2 +
-          ‖if (2 * k + 1) % 2 = 0 then cRotS * (x (2 * k + 1) - x (2 * k + 1 + 1))
-            else cRotS * (x (2 * k + 1 - 1) + x (2 * k + 1))‖ ^ 2 =
-          ‖x (2 * k)‖ ^ 2 + ‖x (2 * k + 1)‖ ^ 2
-        simp only [h0, h1, hsub, ↓reduceIte]
-        exact pair_norm_sq_eq (x (2 * k)) (x (2 * k + 1))
-      change ‖y‖ = ‖x‖
-      nlinarith [norm_nonneg y, norm_nonneg x])
+    oddLayerFun_norm
 
 private lemma evenLayerFun_memℓp (x : HalfLine) :
     Memℓp (fun n : ℕ =>
@@ -315,17 +306,17 @@ private lemma evenLayerFun_memℓp (x : HalfLine) :
     by_cases h : (m + 1) % 2 = 1
     · have h0 : 2 * (m / 2) + 1 = m + 1 := by omega
       have h1 : 2 * (m / 2) + 2 = m + 1 + 1 := by omega
-      simp only [h, ↓reduceIte, h0, h1]
+      simp only [h, ↓reduceIte, h1, h0]
       linarith [pair_norm_sq_eq (x (m + 1)) (x (m + 1 + 1)), sq_nonneg ‖cRotS * (x (m + 1) + x (m + 1 + 1))‖]
     · have h0 : 2 * (m / 2) + 1 = m + 1 - 1 := by omega
       have h1 : 2 * (m / 2) + 2 = m + 1 := by omega
-      simp only [h, ↓reduceIte, h0, h1]
+      simp only [h, ↓reduceIte, h1, h0]
       linarith [pair_norm_sq_eq (x (m + 1 - 1)) (x (m + 1)), sq_nonneg ‖cRotS * (x (m + 1 - 1) - x (m + 1))‖]
   have hev : Summable (fun k : ℕ => ‖x (2 * ((2 * k) / 2) + 1)‖ ^ 2 + ‖x (2 * ((2 * k) / 2) + 2)‖ ^ 2) :=
-    hpair.congr fun k => by have : (2 * k) / 2 = k := by omega; simp [this]
+    hpair.congr fun k => by rw [show (2 * k) / 2 = k by omega]
   have hod : Summable (fun k : ℕ => ‖x (2 * ((2 * k + 1) / 2) + 1)‖ ^ 2 + ‖x (2 * ((2 * k + 1) / 2) + 2)‖ ^ 2) :=
-    hpair.congr fun k => by have : (2 * k + 1) / 2 = k := by omega; simp [this]
-  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd hev hod)
+    hpair.congr fun k => by rw [show (2 * k + 1) / 2 = k by omega]
+  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd (fun _ => by positivity) hev hod)
 
 private lemma evenLayerInvFun_memℓp (x : HalfLine) :
     Memℓp (fun n : ℕ =>
@@ -349,42 +340,98 @@ private lemma evenLayerInvFun_memℓp (x : HalfLine) :
     by_cases h : (m + 1) % 2 = 1
     · have h0 : 2 * (m / 2) + 1 = m + 1 := by omega
       have h1 : 2 * (m / 2) + 2 = m + 1 + 1 := by omega
-      simp only [h, ↓reduceIte, h0, h1]
+      simp only [h, ↓reduceIte, h1, h0]
       linarith [pair_norm_sq_eq_inv (x (m + 1)) (x (m + 1 + 1)), sq_nonneg ‖cRotS * (-x (m + 1) + x (m + 1 + 1))‖]
     · have h0 : 2 * (m / 2) + 1 = m + 1 - 1 := by omega
       have h1 : 2 * (m / 2) + 2 = m + 1 := by omega
-      simp only [h, ↓reduceIte, h0, h1]
+      simp only [h, ↓reduceIte, h1, h0]
       linarith [pair_norm_sq_eq_inv (x (m + 1 - 1)) (x (m + 1)), sq_nonneg ‖cRotS * (x (m + 1 - 1) + x (m + 1))‖]
   have hev : Summable (fun k : ℕ => ‖x (2 * ((2 * k) / 2) + 1)‖ ^ 2 + ‖x (2 * ((2 * k) / 2) + 2)‖ ^ 2) :=
-    hpair.congr fun k => by have : (2 * k) / 2 = k := by omega; simp [this]
+    hpair.congr fun k => by rw [show (2 * k) / 2 = k by omega]
   have hod : Summable (fun k : ℕ => ‖x (2 * ((2 * k + 1) / 2) + 1)‖ ^ 2 + ‖x (2 * ((2 * k + 1) / 2) + 2)‖ ^ 2) :=
-    hpair.congr fun k => by have : (2 * k + 1) / 2 = k := by omega; simp [this]
-  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd hev hod)
+    hpair.congr fun k => by rw [show (2 * k + 1) / 2 = k by omega]
+  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) hbd (summable_of_even_odd (fun _ => by positivity) hev hod)
+
+private noncomputable def evenLayerFun (x : HalfLine) : HalfLine :=
+  ⟨fun n =>
+    if n = 0 then x 0
+    else if n % 2 = 1 then cRotS * (x n - x (n + 1))
+    else cRotS * (x (n - 1) + x n),
+    evenLayerFun_memℓp x⟩
+
+private noncomputable def evenLayerInvFun (x : HalfLine) : HalfLine :=
+  ⟨fun n =>
+    if n = 0 then x 0
+    else if n % 2 = 1 then cRotS * (x n + x (n + 1))
+    else cRotS * (-x (n - 1) + x n),
+    evenLayerInvFun_memℓp x⟩
+
+private lemma evenLayerFun_apply (x : HalfLine) (n : ℕ) :
+    evenLayerFun x n =
+      if n = 0 then x 0
+      else if n % 2 = 1 then cRotS * (x n - x (n + 1))
+      else cRotS * (x (n - 1) + x n) := rfl
+
+private lemma evenLayerInvFun_apply (x : HalfLine) (n : ℕ) :
+    evenLayerInvFun x n =
+      if n = 0 then x 0
+      else if n % 2 = 1 then cRotS * (x n + x (n + 1))
+      else cRotS * (-x (n - 1) + x n) := rfl
+
+private lemma evenLayerFun_norm (x : HalfLine) : ‖evenLayerFun x‖ = ‖x‖ := by
+  have hsq : ∀ (y : HalfLine), ‖y‖ ^ 2 = ∑' n : ℕ, ‖y n‖ ^ 2 := fun y => by
+    have h := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) y
+    simpa using h
+  have hsum_y : Summable (fun n : ℕ => ‖evenLayerFun x n‖ ^ 2) := by
+    have h := (lp.memℓp (evenLayerFun x)).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+    simpa using h
+  have hsum_x : Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
+    have h := (lp.memℓp x).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+    simpa using h
+  have hsum_y1 : Summable (fun m : ℕ => ‖evenLayerFun x (m + 1)‖ ^ 2) := (summable_nat_add_iff 1).mpr hsum_y
+  have hsum_x1 : Summable (fun m : ℕ => ‖x (m + 1)‖ ^ 2) := (summable_nat_add_iff 1).mpr hsum_x
+  have hy1_ev : Summable (fun k : ℕ => ‖evenLayerFun x (2 * k + 1)‖ ^ 2) :=
+    hsum_y1.comp_injective fun a b h => by omega
+  have hy1_od : Summable (fun k : ℕ => ‖evenLayerFun x (2 * k + 1 + 1)‖ ^ 2) :=
+    hsum_y1.comp_injective fun a b h => by omega
+  have hx1_ev : Summable (fun k : ℕ => ‖x (2 * k + 1)‖ ^ 2) :=
+    hsum_x1.comp_injective fun a b h => by omega
+  have hx1_od : Summable (fun k : ℕ => ‖x (2 * k + 1 + 1)‖ ^ 2) :=
+    hsum_x1.comp_injective fun a b h => by omega
+  have heq_sq : ‖evenLayerFun x‖ ^ 2 = ‖x‖ ^ 2 := by
+    rw [hsq (evenLayerFun x), hsq x, hsum_y.tsum_eq_zero_add, hsum_x.tsum_eq_zero_add]
+    have hy0 : evenLayerFun x 0 = x 0 := rfl
+    rw [hy0]
+    congr 1
+    rw [← tsum_even_add_odd hy1_ev hy1_od, ← tsum_even_add_odd hx1_ev hx1_od,
+      ← hy1_ev.tsum_add hy1_od, ← hx1_ev.tsum_add hx1_od]
+    refine tsum_congr fun k => ?_
+    have h1ne : 2 * k + 1 ≠ 0 := by omega
+    have h1m : (2 * k + 1) % 2 = 1 := by omega
+    have h2ne : 2 * k + 1 + 1 ≠ 0 := by omega
+    have h2m : (2 * k + 1 + 1) % 2 ≠ 1 := by omega
+    have hsub : 2 * k + 1 + 1 - 1 = 2 * k + 1 := by omega
+    rw [evenLayerFun_apply, evenLayerFun_apply]
+    simp only [h1ne, h1m, h2ne, h2m, hsub, ↓reduceIte]
+    exact pair_norm_sq_eq (x (2 * k + 1)) (x (2 * k + 1 + 1))
+  nlinarith [norm_nonneg (evenLayerFun x), norm_nonneg x]
 
 /-- Infinite even-layer `π/4` Givens unitary `U_e` on `HalfLine = ℓ²(ℕ, ℂ)` fixing `0` and
 pairing `(2k+1, 2k+2)`. -/
 noncomputable def evenLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
   LinearIsometryEquiv.mk
-    { toFun := fun x => ⟨fun n =>
-        if n = 0 then x 0
-        else if n % 2 = 1 then cRotS * (x n - x (n + 1))
-        else cRotS * (x (n - 1) + x n),
-        evenLayerFun_memℓp x⟩
-      invFun := fun x => ⟨fun n =>
-        if n = 0 then x 0
-        else if n % 2 = 1 then cRotS * (x n + x (n + 1))
-        else cRotS * (-x (n - 1) + x n),
-        evenLayerInvFun_memℓp x⟩
+    { toFun := evenLayerFun
+      invFun := evenLayerInvFun
       map_add' := fun x y => by
         ext n
+        rw [evenLayerFun_apply, lp.coeFn_add, Pi.add_apply, evenLayerFun_apply, evenLayerFun_apply]
         change (if n = 0 then x 0 + y 0
           else if n % 2 = 1 then cRotS * ((x n + y n) - (x (n + 1) + y (n + 1)))
-          else cRotS * ((x (n - 1) + y (n - 1)) + (x n + y n))) =
-          (if n = 0 then x 0 else if n % 2 = 1 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n)) +
-          (if n = 0 then y 0 else if n % 2 = 1 then cRotS * (y n - y (n + 1)) else cRotS * (y (n - 1) + y n))
+          else cRotS * ((x (n - 1) + y (n - 1)) + (x n + y n))) = _
         split_ifs <;> ring
       map_smul' := fun c x => by
         ext n
+        rw [evenLayerFun_apply, lp.coeFn_smul, Pi.smul_apply, evenLayerFun_apply]
         change (if n = 0 then c * x 0
           else if n % 2 = 1 then cRotS * (c * x n - c * x (n + 1))
           else cRotS * (c * x (n - 1) + c * x n)) =
@@ -392,18 +439,14 @@ noncomputable def evenLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
         split_ifs <;> ring
       left_inv := fun x => by
         ext n
+        rw [evenLayerInvFun_apply]
         by_cases h0 : n = 0
-        · subst h0; simp
+        · subst h0; simp [evenLayerFun_apply]
         · by_cases h1 : n % 2 = 1
           · have hn1_0 : n + 1 ≠ 0 := by omega
             have hn1_m : (n + 1) % 2 ≠ 1 := by omega
             have hsub : n + 1 - 1 = n := by omega
-            change (if n = 0 then _ else if n % 2 = 1 then cRotS *
-                ((if n = 0 then x 0 else if n % 2 = 1 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n)) +
-                (if n + 1 = 0 then x 0 else if (n + 1) % 2 = 1 then cRotS * (x (n + 1) - x (n + 1 + 1))
-                  else cRotS * (x (n + 1 - 1) + x (n + 1))))
-              else _) = x n
-            simp only [h0, h1, hn1_0, hn1_m, hsub, ↓reduceIte]
+            simp only [h0, h1, ↓reduceIte, evenLayerFun_apply, hn1_0, hn1_m, hsub]
             calc
               cRotS * (cRotS * (x n - x (n + 1)) + cRotS * (x n + x (n + 1)))
                   = (cRotS * cRotS) * (2 * x n) := by ring
@@ -412,11 +455,7 @@ noncomputable def evenLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
           · have hnm_0 : n - 1 ≠ 0 := by omega
             have hnm_m : (n - 1) % 2 = 1 := by omega
             have hadd : n - 1 + 1 = n := by omega
-            change (if n = 0 then _ else if n % 2 = 1 then _ else cRotS *
-                (-(if n - 1 = 0 then x 0 else if (n - 1) % 2 = 1 then cRotS * (x (n - 1) - x (n - 1 + 1))
-                    else cRotS * (x (n - 1 - 1) + x (n - 1))) +
-                (if n = 0 then x 0 else if n % 2 = 1 then cRotS * (x n - x (n + 1)) else cRotS * (x (n - 1) + x n)))) = x n
-            simp only [h0, h1, hnm_0, hnm_m, hadd, ↓reduceIte]
+            simp only [h0, h1, ↓reduceIte, evenLayerFun_apply, hnm_0, hnm_m, hadd]
             calc
               cRotS * (-(cRotS * (x (n - 1) - x n)) + cRotS * (x (n - 1) + x n))
                   = (cRotS * cRotS) * (2 * x n) := by ring
@@ -424,18 +463,14 @@ noncomputable def evenLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
               _ = x n := by ring
       right_inv := fun x => by
         ext n
+        rw [evenLayerFun_apply]
         by_cases h0 : n = 0
-        · subst h0; simp
+        · subst h0; simp [evenLayerInvFun_apply]
         · by_cases h1 : n % 2 = 1
           · have hn1_0 : n + 1 ≠ 0 := by omega
             have hn1_m : (n + 1) % 2 ≠ 1 := by omega
             have hsub : n + 1 - 1 = n := by omega
-            change (if n = 0 then _ else if n % 2 = 1 then cRotS *
-                ((if n = 0 then x 0 else if n % 2 = 1 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n)) -
-                (if n + 1 = 0 then x 0 else if (n + 1) % 2 = 1 then cRotS * (x (n + 1) + x (n + 1 + 1))
-                  else cRotS * (-x (n + 1 - 1) + x (n + 1))))
-              else _) = x n
-            simp only [h0, h1, hn1_0, hn1_m, hsub, ↓reduceIte]
+            simp only [h0, h1, ↓reduceIte, evenLayerInvFun_apply, hn1_0, hn1_m, hsub]
             calc
               cRotS * (cRotS * (x n + x (n + 1)) - cRotS * (-x n + x (n + 1)))
                   = (cRotS * cRotS) * (2 * x n) := by ring
@@ -444,63 +479,13 @@ noncomputable def evenLayer : HalfLine ≃ₗᵢ[ℂ] HalfLine :=
           · have hnm_0 : n - 1 ≠ 0 := by omega
             have hnm_m : (n - 1) % 2 = 1 := by omega
             have hadd : n - 1 + 1 = n := by omega
-            change (if n = 0 then _ else if n % 2 = 1 then _ else cRotS *
-                ((if n - 1 = 0 then x 0 else if (n - 1) % 2 = 1 then cRotS * (x (n - 1) + x (n - 1 + 1))
-                    else cRotS * (-x (n - 1 - 1) + x (n - 1))) +
-                (if n = 0 then x 0 else if n % 2 = 1 then cRotS * (x n + x (n + 1)) else cRotS * (-x (n - 1) + x n)))) = x n
-            simp only [h0, h1, hnm_0, hnm_m, hadd, ↓reduceIte]
+            simp only [h0, h1, ↓reduceIte, evenLayerInvFun_apply, hnm_0, hnm_m, hadd]
             calc
               cRotS * (cRotS * (x (n - 1) + x n) + cRotS * (-x (n - 1) + x n))
                   = (cRotS * cRotS) * (2 * x n) := by ring
               _ = (1 / 2 : ℂ) * (2 * x n) := by rw [cRotS_mul_self]
               _ = x n := by ring }
-    (fun x => by
-      have hsq : ∀ (y : HalfLine), ‖y‖ ^ 2 = ∑' n : ℕ, ‖y n‖ ^ 2 := fun y => by
-        have h := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) y
-        simpa using h
-      let y : HalfLine := ⟨fun n =>
-        if n = 0 then x 0
-        else if n % 2 = 1 then cRotS * (x n - x (n + 1))
-        else cRotS * (x (n - 1) + x n),
-        evenLayerFun_memℓp x⟩
-      have hsum_y : Summable (fun n : ℕ => ‖y n‖ ^ 2) := by
-        have h := (lp.memℓp y).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-        simpa using h
-      have hsum_x : Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
-        have h := (lp.memℓp x).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-        simpa using h
-      have hsum_y1 : Summable (fun m : ℕ => ‖y (m + 1)‖ ^ 2) := (summable_nat_add_iff 1).mpr hsum_y
-      have hsum_x1 : Summable (fun m : ℕ => ‖x (m + 1)‖ ^ 2) := (summable_nat_add_iff 1).mpr hsum_x
-      have heq_sq : ‖y‖ ^ 2 = ‖x‖ ^ 2 := by
-        rw [hsq y, hsq x, hsum_y.tsum_eq_zero_add, hsum_x.tsum_eq_zero_add]
-        have hy0 : y 0 = x 0 := rfl
-        rw [hy0]
-        congr 1
-        rw [tsum_even_add_odd (hsum_y1.comp_injective fun a b h => by omega)
-          (hsum_y1.comp_injective fun a b h => by omega),
-          tsum_even_add_odd (hsum_x1.comp_injective fun a b h => by omega)
-          (hsum_x1.comp_injective fun a b h => by omega),
-          ← Summable.tsum_add (hsum_y1.comp_injective fun a b h => by omega)
-            (hsum_y1.comp_injective fun a b h => by omega),
-          ← Summable.tsum_add (hsum_x1.comp_injective fun a b h => by omega)
-            (hsum_x1.comp_injective fun a b h => by omega)]
-        refine tsum_congr fun k => ?_
-        have h1ne : 2 * k + 1 ≠ 0 := by omega
-        have h1m : (2 * k + 1) % 2 = 1 := by omega
-        have h2ne : 2 * k + 1 + 1 ≠ 0 := by omega
-        have h2m : (2 * k + 1 + 1) % 2 ≠ 1 := by omega
-        have hsub : 2 * k + 1 + 1 - 1 = 2 * k + 1 := by omega
-        change ‖if 2 * k + 1 = 0 then x 0
-            else if (2 * k + 1) % 2 = 1 then cRotS * (x (2 * k + 1) - x (2 * k + 1 + 1))
-            else cRotS * (x (2 * k + 1 - 1) + x (2 * k + 1))‖ ^ 2 +
-          ‖if 2 * k + 1 + 1 = 0 then x 0
-            else if (2 * k + 1 + 1) % 2 = 1 then cRotS * (x (2 * k + 1 + 1) - x (2 * k + 1 + 1 + 1))
-            else cRotS * (x (2 * k + 1 + 1 - 1) + x (2 * k + 1 + 1))‖ ^ 2 =
-          ‖x (2 * k + 1)‖ ^ 2 + ‖x (2 * k + 1 + 1)‖ ^ 2
-        simp only [h1ne, h1m, h2ne, h2m, hsub, ↓reduceIte]
-        exact pair_norm_sq_eq (x (2 * k + 1)) (x (2 * k + 1 + 1))
-      change ‖y‖ = ‖x‖
-      nlinarith [norm_nonneg y, norm_nonneg x])
+    evenLayerFun_norm
 
 /-- Infinite two-layer `π/4`-rotation brickwork unitary `U = U_e U_o` on `HalfLine = ℓ²(ℕ, ℂ)`
 (`PrimeHamiltonian`, §4.2 & §7.4). -/
@@ -602,12 +587,9 @@ theorem brickworkConj_diag_all_power_confinement (d : ℕ → ℂ) (M : ℝ) (hM
       ⟪stdBasis i, (brickworkConj (diagOp d M hM hd) ^ k) (stdBasis j)⟫_ℂ = 0 := by
   intro k i j hij
   rw [brickworkConj_pow, brickworkConj_apply]
-  have hinner : ⟪stdBasis i, brickworkU ((diagOp d M hM hd ^ k) (brickworkU.symm (stdBasis j)))⟫_ℂ =
-      ⟪brickworkU.symm (stdBasis i), (diagOp d M hM hd ^ k) (brickworkU.symm (stdBasis j))⟫_ℂ := by
-    rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
-  rw [hinner, lp.inner_eq_tsum (𝕜 := ℂ)]
-  have hdiag_pow : ∀ (x : HalfLine) (m : ℕ), (diagOp d M hM hd ^ k) x m = (d m) ^ k * x m := by
-    induction k with
+  have hdiag_pow : ∀ (r : ℕ) (x : HalfLine) (m : ℕ), (diagOp d M hM hd ^ r) x m = (d m) ^ r * x m := by
+    intro r
+    induction r with
     | zero => intro x m; simp
     | succ r ih =>
       intro x m
@@ -615,10 +597,14 @@ theorem brickworkConj_diag_all_power_confinement (d : ℕ → ℂ) (M : ℝ) (hM
       change diagOp d M hM hd ((diagOp d M hM hd ^ r) x) m = _
       rw [diagOp_apply, ih, pow_succ']
       ring
+  have hinner : ⟪stdBasis i, brickworkU ((diagOp d M hM hd ^ k) (brickworkU.symm (stdBasis j)))⟫_ℂ =
+      ⟪brickworkU.symm (stdBasis i), (diagOp d M hM hd ^ k) (brickworkU.symm (stdBasis j))⟫_ℂ := by
+    rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
+  rw [hinner, lp.inner_eq_tsum (𝕜 := ℂ)]
   have hzero : (fun m : ℕ => ⟪brickworkU.symm (stdBasis i) m,
       ((diagOp d M hM hd ^ k) (brickworkU.symm (stdBasis j))) m⟫_ℂ) = fun _ => (0 : ℂ) := by
     funext m
-    rw [hdiag_pow]
+    rw [hdiag_pow k]
     by_cases hmi : 2 < Int.natAbs ((m : ℤ) - (i : ℤ))
     · have h1 := (brickworkU_support_radius_le_two m i hmi).2
       rw [h1, inner_zero_left]
@@ -720,10 +706,53 @@ end InfiniteBrickworkUnitary
 
 section NonDiagonalWitness
 
-/-- Non-diagonal rotated RvM seed `brickworkConj (failSafeSeed rvmDiagSeq ...)` on `HalfLine`. -/
+/-- Base diagonal RvM seed `failSafeSeed rvmDiagSeq ...` on `HalfLine`. -/
+private noncomputable def rvmBaseSeed : HalfLine →L[ℂ] HalfLine :=
+  failSafeSeed rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
+    (fun j => (rvmDiagSeq_gt j).le)
+
+/-- Non-diagonal rotated RvM seed `brickworkConj rvmBaseSeed` on `HalfLine`. -/
 noncomputable def brickworkRvmSeed : HalfLine →L[ℂ] HalfLine :=
-  brickworkConj (failSafeSeed rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
-    (fun j => (rvmDiagSeq_gt j).le))
+  brickworkConj rvmBaseSeed
+
+private lemma brickworkRvmSeed_sa : IsSelfAdjoint brickworkRvmSeed := by
+  rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+  intro x y
+  change ⟪brickworkU (rvmBaseSeed (brickworkU.symm x)), y⟫_ℂ =
+    ⟪x, brickworkU (rvmBaseSeed (brickworkU.symm y))⟫_ℂ
+  rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
+  have hsym := (failSafeSeed_isSelfAdjoint rvmDiagSeq (2 * Real.pi * Real.exp 1)
+    (by positivity) (fun j => (rvmDiagSeq_gt j).le)).isSymmetric (brickworkU.symm x) (brickworkU.symm y)
+  change ⟪rvmBaseSeed (brickworkU.symm x), brickworkU.symm y⟫_ℂ = _
+  rw [hsym, ← brickworkU.inner_map_map, brickworkU.apply_symm_apply]
+
+private lemma brickworkRvmSeed_pos (u : HalfLine) : 0 ≤ (⟪u, brickworkRvmSeed u⟫_ℂ).re := by
+  change 0 ≤ (⟪u, brickworkU (rvmBaseSeed (brickworkU.symm u))⟫_ℂ).re
+  rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
+  exact failSafeSeed_pos rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
+    (fun j => (rvmDiagSeq_gt j).le) (brickworkU.symm u)
+
+private lemma brickworkRvmSeed_norm_le :
+    ‖brickworkRvmSeed‖ ≤ (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
+  change ‖brickworkU (rvmBaseSeed (brickworkU.symm x))‖ ≤ _
+  rw [brickworkU.norm_map]
+  calc
+    ‖rvmBaseSeed (brickworkU.symm x)‖
+        ≤ ‖rvmBaseSeed‖ * ‖brickworkU.symm x‖ := ContinuousLinearMap.le_opNorm _ _
+    _ ≤ (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹ * ‖x‖ := by
+          rw [brickworkU.symm.norm_map]
+          exact mul_le_mul_of_nonneg_right
+            (failSafeSeed_norm_le rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
+              (fun j => (rvmDiagSeq_gt j).le))
+            (norm_nonneg x)
+
+private lemma brickworkRvm_ceil_lt_one :
+    (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹ < (1 : ℝ) := by
+  rw [inv_lt_one_iff₀]
+  right
+  have hpos : (0 : ℝ) < 2 * Real.pi * Real.exp 1 := by positivity
+  nlinarith
 
 /-- Genuine **non-diagonal** inhabitant of `InjectiveCompactBandedStageSequence` obtained by
 conjugating the RvM reference diagonal by the infinite two-layer `π/4` brickwork unitary `U = U_e U_o`. -/
@@ -731,37 +760,12 @@ noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequenc
   stage _ := brickworkRvmSeed
   inc _ := 0
   ceil := (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹
-  ceil_lt_one := by
-    rw [inv_lt_one_iff₀]
-    right
-    have hpos : (0 : ℝ) < 2 * Real.pi * Real.exp 1 := by positivity
-    nlinarith
+  ceil_lt_one := brickworkRvm_ceil_lt_one
   inc_summable := summable_zero
   stage_step _ := by simp
-  stage_sa _ := by
-    rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
-    intro x y
-    change ⟪brickworkU (failSafeSeed _ _ _ _ (brickworkU.symm x)), y⟫_ℂ =
-      ⟪x, brickworkU (failSafeSeed _ _ _ _ (brickworkU.symm y))⟫_ℂ
-    rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
-    have hsym := (failSafeSeed_isSelfAdjoint rvmDiagSeq (2 * Real.pi * Real.exp 1)
-      (by positivity) (fun j => (rvmDiagSeq_gt j).le)).isSymmetric (brickworkU.symm x) (brickworkU.symm y)
-    rw [hsym, ← brickworkU.inner_map_map, brickworkU.apply_symm_apply]
-  stage_pos _ u := by
-    change 0 ≤ (⟪u, brickworkU (failSafeSeed _ _ _ _ (brickworkU.symm u))⟫_ℂ).re
-    rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
-    exact failSafeSeed_pos _ _ _ _ (brickworkU.symm u)
-  stage_norm_le _ := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
-    change ‖brickworkU (failSafeSeed _ _ _ _ (brickworkU.symm x))‖ ≤ _
-    rw [brickworkU.norm_map]
-    calc
-      ‖failSafeSeed _ _ _ _ (brickworkU.symm x)‖
-          ≤ ‖failSafeSeed rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
-              (fun j => (rvmDiagSeq_gt j).le)‖ * ‖brickworkU.symm x‖ := ContinuousLinearMap.le_opNorm _ _
-      _ ≤ (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹ * ‖x‖ := by
-            rw [brickworkU.symm.norm_map]
-            exact mul_le_mul_of_nonneg_right (failSafeSeed_norm_le _ _ _ _) (norm_nonneg x)
+  stage_sa _ := brickworkRvmSeed_sa
+  stage_pos _ := brickworkRvmSeed_pos
+  stage_norm_le _ := brickworkRvmSeed_norm_le
   stage_power_conf _ := brickworkConj_diag_all_power_confinement _ _ _ _
   columnBound := fun j => (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹
   columnBound_tendsto := by
@@ -769,18 +773,15 @@ noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequenc
       tendsto_atTop_atTop.mpr fun N => ⟨N + 2, fun j hj => by omega⟩
     exact failSafeSeed_rvm_col_tendsto.comp hsub
   stage_col_le _ j := by
-    change ‖brickworkU (failSafeSeed rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
-      (fun k => (rvmDiagSeq_gt k).le) (brickworkU.symm (stdBasis j)))‖ ≤
+    change ‖brickworkU (rvmBaseSeed (brickworkU.symm (stdBasis j)))‖ ≤
       (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹
     rw [brickworkU.norm_map]
     have h2 : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
-    have h2eq : (2 : ENNReal).toReal = 2 := by norm_num
     have hsq : ∀ (v : HalfLine), ‖v‖ ^ 2 = ∑' m : ℕ, ‖v m‖ ^ 2 := fun v => by
       have h := lp.norm_rpow_eq_tsum h2 v
       simpa using h
     let w := brickworkU.symm (stdBasis j)
-    let y := failSafeSeed rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
-      (fun k => (rvmDiagSeq_gt k).le) w
+    let y := rvmBaseSeed w
     have hw_norm : ‖w‖ = 1 := by
       dsimp only [w]
       rw [brickworkU.symm.norm_map]
@@ -814,45 +815,25 @@ noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequenc
           (pow_le_pow_left₀ (by positivity) hinv_le 2) (sq_nonneg _)
     nlinarith [norm_nonneg y, show (0 : ℝ) ≤ (1 + (rvmDiagSeq (j - 2)) ^ 2)⁻¹ by positivity]
   assembled_inj := by
-    have hlim := assembledSeed_tendsto
+    let seq : BandedStageSequence :=
       { stage := fun _ => brickworkRvmSeed
         inc := fun _ => 0
         ceil := (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹
-        ceil_lt_one := by
-          rw [inv_lt_one_iff₀]; right
-          have hpos : (0 : ℝ) < 2 * Real.pi * Real.exp 1 := by positivity; nlinarith
+        ceil_lt_one := brickworkRvm_ceil_lt_one
         inc_summable := summable_zero
         stage_step := fun _ => by simp
-        stage_sa := fun _ => by
-          rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
-          intro x y
-          change ⟪brickworkU (failSafeSeed _ _ _ _ (brickworkU.symm x)), y⟫_ℂ =
-            ⟪x, brickworkU (failSafeSeed _ _ _ _ (brickworkU.symm y))⟫_ℂ
-          rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
-          have hsym := (failSafeSeed_isSelfAdjoint rvmDiagSeq (2 * Real.pi * Real.exp 1)
-            (by positivity) (fun j => (rvmDiagSeq_gt j).le)).isSymmetric (brickworkU.symm x) (brickworkU.symm y)
-          rw [hsym, ← brickworkU.inner_map_map, brickworkU.apply_symm_apply]
-        stage_pos := fun _ u => by
-          change 0 ≤ (⟪u, brickworkU (failSafeSeed _ _ _ _ (brickworkU.symm u))⟫_ℂ).re
-          rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
-          exact failSafeSeed_pos _ _ _ _ (brickworkU.symm u)
-        stage_norm_le := fun _ => by
-          refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x => ?_
-          change ‖brickworkU (failSafeSeed _ _ _ _ (brickworkU.symm x))‖ ≤ _
-          rw [brickworkU.norm_map]
-          calc
-            ‖failSafeSeed _ _ _ _ (brickworkU.symm x)‖
-                ≤ ‖failSafeSeed rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
-                    (fun j => (rvmDiagSeq_gt j).le)‖ * ‖brickworkU.symm x‖ := ContinuousLinearMap.le_opNorm _ _
-            _ ≤ (1 + (2 * Real.pi * Real.exp 1) ^ 2)⁻¹ * ‖x‖ := by
-                  rw [brickworkU.symm.norm_map]
-                  exact mul_le_mul_of_nonneg_right (failSafeSeed_norm_le _ _ _ _) (norm_nonneg x)
+        stage_sa := fun _ => brickworkRvmSeed_sa
+        stage_pos := fun _ => brickworkRvmSeed_pos
+        stage_norm_le := fun _ => brickworkRvmSeed_norm_le
         stage_power_conf := fun _ => brickworkConj_diag_all_power_confinement _ _ _ _ }
-    have hEq : assembledSeed _ = brickworkRvmSeed := tendsto_nhds_unique hlim tendsto_const_nhds
+    have hlim := assembledSeed_tendsto seq
+    have hEq : assembledSeed seq = brickworkRvmSeed := tendsto_nhds_unique hlim tendsto_const_nhds
+    change Function.Injective (assembledSeed seq)
     rw [hEq]
     intro x y hxy
     exact brickworkU.symm.injective
-      ((failSafeSeed_injective _ _ _ _) (brickworkU.injective hxy))
+      ((failSafeSeed_injective rvmDiagSeq (2 * Real.pi * Real.exp 1) (by positivity)
+        (fun j => (rvmDiagSeq_gt j).le)) (brickworkU.injective hxy))
 
 end NonDiagonalWitness
 
@@ -885,7 +866,7 @@ section ConditionalBandedZetaRealization
 private lemma countable_level : Countable Level := by
   have hcov : (Set.univ : Set Level) = ⋃ n : ℕ, {q : Level | q.y < (n : ℝ)} := by
     ext q
-    simp only [Set.mem_univ, Set.mem_iUnion, Set.mem_setOf_eq, true_iff]
+    simp only [Set.mem_univ, Set.mem_iUnion, Set.mem_ofPred_eq, true_iff]
     exact exists_nat_gt q.y
   have hcnt : (Set.univ : Set Level).Countable := by
     rw [hcov]
@@ -898,27 +879,32 @@ noncomputable def levelIndexEquiv (h : HilbertPolya.PrimeEstimate.PrimeSumEstima
     ℕ ≃ (Σ q : Level, Fin q.d) := by
   letI : Countable Level := countable_level
   letI : Countable (Σ q : Level, Fin q.d) := inferInstance
+  letI : Encodable (Σ q : Level, Fin q.d) := Encodable.ofCountable _
   letI : Infinite Level := infinite_levels h
   letI : Infinite (Σ q : Level, Fin q.d) :=
     Infinite.of_injective (fun q : Level => (⟨q, ⟨0, q.d_pos⟩⟩ : Σ q : Level, Fin q.d))
       (fun a b hab => by simpa using congrArg Sigma.fst hab)
   exact (Denumerable.ofEncodableOfInfinite (Σ q : Level, Fin q.d)).eqv.symm
 
+private lemma level_x_le_cfBudget (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) (q : Level) :
+    q.x ≤ HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment := by
+  have hD := dataOfEstimate h
+  have he1 : (1 : ℝ) ≤ (hD.d q : ℝ) := by
+    exact_mod_cast Nat.succ_le_of_lt (hD.hd_pos q)
+  have hdx : (hD.d q : ℝ) * q.x ≤
+      HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment :=
+    hD.dx_le_c q
+  exact (le_mul_of_one_le_left q.x_pos.le he1).trans hdx
+
 /-- Conditional banded non-diagonal zeta-zero seed `X_zeta = U diag((1 + y_n²)⁻¹) U*` on `HalfLine`. -/
 noncomputable def zetaBandSeed (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
     HalfLine →L[ℂ] HalfLine :=
   let e := levelIndexEquiv h
   let c : ℝ := HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment
-  have hc_lt : c < 1 := HilbertPolya.PrimeJacobi.cfBudget_lt_one HilbertPolya.PrimeJacobi.primeJacobiMoment
-  have hbd : ∀ n : ℕ, ‖(( (e n).1.x : ℝ) : ℂ)‖ ≤ c := by
-    intro n
+  have hbd : ∀ n : ℕ, ‖(((e n).1.x : ℝ) : ℂ)‖ ≤ c := fun n => by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (e n).1.x_pos]
-    have hD := dataOfEstimate h
-    have he1 : 1 ≤ (hD.d (e n).1 : ℝ) := by
-      exact_mod_cast Nat.succ_le_of_lt (hD.hd_pos (e n).1)
-    exact (le_mul_of_one_le_left (e n).1.x_pos.le he1).trans (hD.dx_le_c (e n).1)
-  brickworkConj (diagOp (fun n : ℕ => (((e n).1.x : ℝ) : ℂ)) c (by
-    have h0 := (dataOfEstimate h).hc_pos; exact h0.le) hbd)
+    exact level_x_le_cfBudget h (e n).1
+  brickworkConj (diagOp (fun n : ℕ => (((e n).1.x : ℝ) : ℂ)) c (dataOfEstimate h).hc_pos.le hbd)
 
 /-- Unitary reindexing `HalfLine ≃ₗᵢ[ℂ] ℓ²(I, ℂ)` along any bijection `e : ℕ ≃ I`. -/
 private noncomputable def lpReindex {I : Type} (e : ℕ ≃ I) :
@@ -961,103 +947,96 @@ noncomputable def zetaBandHalfChart (h : HilbertPolya.PrimeEstimate.PrimeSumEsti
     HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 :=
   brickworkU.symm.trans (lpReindex (levelIndexEquiv h))
 
+private noncomputable def zetaBandDoubledFwd (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
+    (p : DoubledHalfLine) : lp (fun _ : Direct.Tag => ℂ) 2 :=
+  let u1 := zetaBandHalfChart h p.fst
+  let u2 := zetaBandHalfChart h p.snd
+  ⟨fun q => if q.2 then u2 q.1 else u1 q.1, by
+    refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
+    have h1 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u1 idx‖ ^ 2) := by
+      have hh := (lp.memℓp u1).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+      simpa using hh
+    have h2 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u2 idx‖ ^ 2) := by
+      have hh := (lp.memℓp u2).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+      simpa using hh
+    refine (summable_prod_of_nonneg (fun _ => sq_nonneg _)).mpr
+      ⟨fun _ => (hasSum_fintype _).summable, ?_⟩
+    refine (h1.add h2).congr fun idx => ?_
+    rw [tsum_fintype, Fintype.sum_bool]
+    change ‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2 = ‖u2 idx‖ ^ 2 + ‖u1 idx‖ ^ 2
+    ring⟩
+
 /-- Unitary equivalence `DoubledHalfLine ≃ₗᵢ[ℂ] ℓ²(Tag)` diagonalizing `bandedK (zetaBandSeed h)`. -/
 noncomputable def zetaBandDoubledChart (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
-    DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2 := by
-  let U1 := zetaBandHalfChart h
-  let U2 : DoubledHalfLine ≃ₗᵢ[ℂ]
-      WithLp 2 (lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 × lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2) :=
-    LinearIsometryEquiv.mk
-      { toFun := fun p => WithLp.toLp 2 (U1 p.fst, U1 p.snd)
-        invFun := fun p => WithLp.toLp 2 (U1.symm p.fst, U1.symm p.snd)
-        map_add' := fun p q => by apply WithLp.ofLp_injective 2; ext <;> simp [map_add]
-        map_smul' := fun c p => by apply WithLp.ofLp_injective 2; ext <;> simp [map_smul]
-        left_inv := fun p => by apply WithLp.ofLp_injective 2; ext <;> simp
-        right_inv := fun p => by apply WithLp.ofLp_injective 2; ext <;> simp }
-      (fun p => by
-        have hsq : ‖WithLp.toLp 2 (U1 p.fst, U1 p.snd)‖ ^ 2 = ‖p‖ ^ 2 := by
-          rw [WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_norm_sq_eq_of_L2]
-          change ‖U1 p.fst‖ ^ 2 + ‖U1 p.snd‖ ^ 2 = ‖p.fst‖ ^ 2 + ‖p.snd‖ ^ 2
-          rw [U1.norm_map, U1.norm_map]
-        nlinarith [norm_nonneg (WithLp.toLp 2 (U1 p.fst, U1 p.snd)), norm_nonneg p])
-  -- Identify `ℓ²(L) ⊕₂ ℓ²(L)` with `ℓ²(L × Bool)`:
-  let L := Σ q : Level, Fin q.d
-  let U3 : WithLp 2 (lp (fun _ : L => ℂ) 2 × lp (fun _ : L => ℂ) 2) ≃ₗᵢ[ℂ]
-      lp (fun _ : L × Bool => ℂ) 2 :=
-    LinearIsometryEquiv.mk
-      { toFun := fun p => ⟨fun i => if i.2 then p.snd i.1 else p.fst i.1, by
-          refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
-          have h1 : Summable (fun a : L => ‖p.fst a‖ ^ 2) := by
-            have hh := (lp.memℓp p.fst).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-            simpa using hh
-          have h2 : Summable (fun a : L => ‖p.snd a‖ ^ 2) := by
-            have hh := (lp.memℓp p.snd).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
-            simpa using hh
-          have hsum : Summable (fun b : L ⊕ L => Sum.elim (fun a => ‖p.fst a‖ ^ 2) (fun a => ‖p.snd a‖ ^ 2) b) :=
-            Summable.sum_iff.mpr ⟨h1, h2⟩
-          let eBool : L × Bool ≃ L ⊕ L :=
-            { toFun := fun x => if x.2 then Sum.inr x.1 else Sum.inl x.1
-              invFun := Sum.elim (fun a => (a, false)) (fun a => (a, true))
-              left_inv := fun ⟨a, b⟩ => by cases b <;> rfl
-              right_inv := fun x => by cases x <;> rfl }
-          refine (hsum.comp_injective eBool.injective).congr fun ⟨a, b⟩ => ?_
-          cases b <;> simp [eBool]⟩
-        invFun := fun f => WithLp.toLp 2
-          (⟨fun a => f (a, false), by
+    DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2 :=
+  LinearIsometryEquiv.mk
+    { toFun := zetaBandDoubledFwd h
+      invFun := fun f =>
+        WithLp.toLp 2
+          ((zetaBandHalfChart h).symm ⟨fun a => f (a, false), by
             refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
-            have hf : Summable (fun i : L × Bool => ‖f i‖ ^ 2) := by
+            have hf : Summable (fun i : Direct.Tag => ‖f i‖ ^ 2) := by
               have hh := (lp.memℓp f).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
               simpa using hh
             exact hf.comp_injective fun a b hab => by simpa using congrArg Prod.fst hab⟩,
-           ⟨fun a => f (a, true), by
+           (zetaBandHalfChart h).symm ⟨fun a => f (a, true), by
             refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
-            have hf : Summable (fun i : L × Bool => ‖f i‖ ^ 2) := by
+            have hf : Summable (fun i : Direct.Tag => ‖f i‖ ^ 2) := by
               have hh := (lp.memℓp f).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
               simpa using hh
             exact hf.comp_injective fun a b hab => by simpa using congrArg Prod.fst hab⟩)
-        map_add' := fun p q => by
-          ext ⟨a, b⟩
-          cases b <;> rfl
-        map_smul' := fun c p => by
-          ext ⟨a, b⟩
-          cases b <;> rfl
-        left_inv := fun p => by
-          apply WithLp.ofLp_injective 2
-          apply Prod.ext <;> (ext a; rfl)
-        right_inv := fun f => by
-          ext ⟨a, b⟩
-          cases b <;> rfl }
-      (fun p => by
-        have hsq : ∀ {ι : Type} (v : lp (fun _ : ι => ℂ) 2), ‖v‖ ^ 2 = ∑' i : ι, ‖v i‖ ^ 2 := fun v => by
-          have hh := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) v
+      map_add' := fun p q => by
+        ext ⟨a, b⟩
+        cases b <;> simp [zetaBandDoubledFwd, map_add]
+      map_smul' := fun c p => by
+        ext ⟨a, b⟩
+        cases b <;> simp [zetaBandDoubledFwd, map_smul]
+      left_inv := fun p => by
+        apply WithLp.ofLp_injective 2
+        apply Prod.ext
+        · change (zetaBandHalfChart h).symm (zetaBandHalfChart h p.fst) = p.fst
+          exact (zetaBandHalfChart h).symm_apply_apply p.fst
+        · change (zetaBandHalfChart h).symm (zetaBandHalfChart h p.snd) = p.snd
+          exact (zetaBandHalfChart h).symm_apply_apply p.snd
+      right_inv := fun f => by
+        ext ⟨a, b⟩
+        cases b
+        · change (zetaBandHalfChart h ((zetaBandHalfChart h).symm _)) a = f (a, false)
+          rw [(zetaBandHalfChart h).apply_symm_apply]
+          rfl
+        · change (zetaBandHalfChart h ((zetaBandHalfChart h).symm _)) a = f (a, true)
+          rw [(zetaBandHalfChart h).apply_symm_apply]
+          rfl }
+    (fun p => by
+      have hsq : ∀ {ι : Type} (v : lp (fun _ : ι => ℂ) 2), ‖v‖ ^ 2 = ∑' i : ι, ‖v i‖ ^ 2 := fun v => by
+        have hh := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) v
+        simpa using hh
+      let u1 := zetaBandHalfChart h p.fst
+      let u2 := zetaBandHalfChart h p.snd
+      have heq_sq : ‖zetaBandDoubledFwd h p‖ ^ 2 = ‖p‖ ^ 2 := by
+        rw [hsq (zetaBandDoubledFwd h p), WithLp.prod_norm_sq_eq_of_L2]
+        have hs : Summable (fun q : Direct.Tag => ‖zetaBandDoubledFwd h p q‖ ^ 2) := by
+          have hh := (lp.memℓp (zetaBandDoubledFwd h p)).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
           simpa using hh
-        have h1 : Summable (fun a : L => ‖p.fst a‖ ^ 2) := by
-          have hh := (lp.memℓp p.fst).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+        rw [hs.tsum_prod]
+        have h1 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u1 idx‖ ^ 2) := by
+          have hh := (lp.memℓp u1).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
           simpa using hh
-        have h2 : Summable (fun a : L => ‖p.snd a‖ ^ 2) := by
-          have hh := (lp.memℓp p.snd).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
+        have h2 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u2 idx‖ ^ 2) := by
+          have hh := (lp.memℓp u2).summable (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
           simpa using hh
-        let eBool : L × Bool ≃ L ⊕ L :=
-          { toFun := fun x => if x.2 then Sum.inr x.1 else Sum.inl x.1
-            invFun := Sum.elim (fun a => (a, false)) (fun a => (a, true))
-            left_inv := fun ⟨a, b⟩ => by cases b <;> rfl
-            right_inv := fun x => by cases x <;> rfl }
-        let out : lp (fun _ : L × Bool => ℂ) 2 := ⟨fun i => if i.2 then p.snd i.1 else p.fst i.1, by
-          refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
-          have hsum := Summable.sum_iff.mpr ⟨h1, h2⟩
-          refine (hsum.comp_injective eBool.injective).congr fun ⟨a, b⟩ => ?_
-          cases b <;> simp [eBool]⟩
-        have heq_sq : ‖out‖ ^ 2 = ‖p‖ ^ 2 := by
-          rw [hsq out, WithLp.prod_norm_sq_eq_of_L2, hsq p.fst, hsq p.snd]
-          have htsum_sum := tsum_sum h1 h2
-          rw [← htsum_sum]
-          refine Equiv.tsum_eq eBool (f := fun b : L ⊕ L =>
-            Sum.elim (fun a => ‖p.fst a‖ ^ 2) (fun a => ‖p.snd a‖ ^ 2) b) |>.symm.trans ?_ |>.symm
-          refine tsum_congr fun ⟨a, b⟩ => ?_
-          cases b <;> rfl
-        change ‖out‖ = ‖p‖
-        nlinarith [norm_nonneg out, norm_nonneg p])
-  exact U2.trans U3
+        have hrew : (∑' idx : (Σ q : Level, Fin q.d), ∑' b : Bool, ‖zetaBandDoubledFwd h p (idx, b)‖ ^ 2) =
+            ∑' idx : (Σ q : Level, Fin q.d), (‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2) := by
+          refine tsum_congr fun idx => ?_
+          rw [tsum_fintype, Fintype.sum_bool]
+          change ‖u2 idx‖ ^ 2 + ‖u1 idx‖ ^ 2 = ‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2
+          ring
+        rw [hrew, h1.tsum_add h2, ← hsq u1, ← hsq u2]
+        have hn1 : ‖u1‖ = ‖p.fst‖ := (zetaBandHalfChart h).norm_map p.fst
+        have hn2 : ‖u2‖ = ‖p.snd‖ := (zetaBandHalfChart h).norm_map p.snd
+        rw [hn1, hn2]
+      change ‖zetaBandDoubledFwd h p‖ = ‖p‖
+      nlinarith [norm_nonneg (zetaBandDoubledFwd h p), norm_nonneg p])
 
 /--
 **Conditional Banded Non-Diagonal Zeta-Zero Realization (`PrimeHamiltonian`, Theorem 1.1 synthesis):**
@@ -1097,19 +1076,17 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
   let c : ℝ := HilbertPolya.PrimeJacobi.cfBudget HilbertPolya.PrimeJacobi.primeJacobiMoment
   have hc_lt : c < 1 := HilbertPolya.PrimeJacobi.cfBudget_lt_one HilbertPolya.PrimeJacobi.primeJacobiMoment
   have hc_pos : 0 < c := (dataOfEstimate h).hc_pos
-  have hbd : ∀ n : ℕ, ‖(((e n).1.x : ℝ) : ℂ)‖ ≤ c := by
-    intro n
+  have hbd : ∀ n : ℕ, ‖(((e n).1.x : ℝ) : ℂ)‖ ≤ c := fun n => by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (e n).1.x_pos]
-    have hD := dataOfEstimate h
-    have he1 : 1 ≤ (hD.d (e n).1 : ℝ) := by
-      exact_mod_cast Nat.succ_le_of_lt (hD.hd_pos (e n).1)
-    exact (le_mul_of_one_le_left (e n).1.x_pos.le he1).trans (hD.dx_le_c (e n).1)
+    exact level_x_le_cfBudget h (e n).1
   have hX_action : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
       zetaBandHalfChart h (X f) i = ((i.1.x : ℝ) : ℂ) * zetaBandHalfChart h f i := by
     intro f i
-    change ((diagOp (fun n : ℕ => (((e n).1.x : ℝ) : ℂ)) c hc_pos.le hbd) (brickworkU.symm f)) (e.symm i) =
-      ((i.1.x : ℝ) : ℂ) * (brickworkU.symm f) (e.symm i)
-    rw [diagOp_apply, Equiv.apply_symm_apply]
+    dsimp only [X, zetaBandSeed, zetaBandHalfChart, LinearIsometryEquiv.trans_apply,
+      brickworkConj_apply, lpReindex]
+    change ((brickworkU.symm (brickworkU (diagOp (fun n : ℕ => (((e n).1.x : ℝ) : ℂ)) c hc_pos.le hbd
+      (brickworkU.symm f)))) (e.symm i)) = ((i.1.x : ℝ) : ℂ) * (brickworkU.symm f) (e.symm i)
+    rw [brickworkU.symm_apply_apply, diagOp_apply, Equiv.apply_symm_apply]
   -- Compactness, self-adjointness, positivity, injectivity, strict contraction of `X`:
   have hX_fin : ∀ ε : ℝ, 0 < ε → {i : Σ q : Level, Fin q.d | ε ≤ ‖((i.1.x : ℝ) : ℂ)‖}.Finite := by
     intro ε hε
@@ -1200,14 +1177,20 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
     have hfrac : ((i.1.x / (1 - 3 * i.1.x / 4) : ℝ) : ℂ) =
         ((i.1.x : ℝ) : ℂ) / (1 - (3 / 4 : ℂ) * ((i.1.x : ℝ) : ℂ)) := by
       push_cast; ring
+    have h43 : (4 : ℂ) - ((i.1.x : ℝ) : ℂ) * 3 ≠ 0 := by
+      intro h0
+      apply hden_ne
+      linear_combination h0 / 4
     rw [hfrac]
-    field_simp [hden_ne]
+    field_simp [hden_ne, h43]
   have hK_action : ∀ (p : DoubledHalfLine) (i : Direct.Tag),
       zetaBandDoubledChart h (K p) i = Direct.weight i * zetaBandDoubledChart h p i := by
     intro p ⟨a, b⟩
     cases b
-    · exact hK0_action p.fst a
-    · exact hK0_action p.snd a
+    · change zetaBandHalfChart h (bandedK0 X p.fst) a = Direct.node a.1 * zetaBandHalfChart h p.fst a
+      exact hK0_action p.fst a
+    · change zetaBandHalfChart h (bandedK0 X p.snd) a = Direct.node a.1 * zetaBandHalfChart h p.snd a
+      exact hK0_action p.snd a
   -- Compact spectrum `IsHilbertPolyaCompact K` (directly matching `CompactTheorem.lean`):
   have hK_hit : ∀ μ : ℂ,
       Module.End.HasEigenvalue (K : DoubledHalfLine →ₗ[ℂ] DoubledHalfLine) μ ↔
@@ -1249,10 +1232,7 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
   have hQ_chart : ∀ (f : HalfLine) (i : Σ q : Level, Fin q.d),
       zetaBandHalfChart h (bandedQ X f) i = ((1 / i.1.y : ℝ) : ℂ) * zetaBandHalfChart h f i := by
     have h1 := root_of_ratio (zetaBandHalfChart h) X (fun i => i.1.y) (fun i => i.1.y_pos) hc_lt
-      (fun i => by
-        have hD := dataOfEstimate h
-        have he1 : 1 ≤ (hD.d i.1 : ℝ) := by exact_mod_cast Nat.succ_le_of_lt (hD.hd_pos i.1)
-        exact (le_mul_of_one_le_left i.1.x_pos.le he1).trans (hD.dx_le_c i.1))
+      (fun i => level_x_le_cfBudget h i.1)
       ((Units.oneSub (R := HalfLine →L[ℂ] HalfLine) X hnormX).isUnit) hX_action
     exact h1.2
   have hR_action : ∀ (p : DoubledHalfLine) (i : Direct.Tag),
@@ -1260,10 +1240,12 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
     intro p ⟨⟨q, k⟩, b⟩
     cases b
     · change zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ X) p)).fst ⟨q, k⟩ =
-        ((1 / q.y : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).fst ⟨q, k⟩
+        ((1 / Direct.freq q false : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).fst ⟨q, k⟩
+      simp only [Direct.freq, Bool.false_eq_true, ↓reduceIte]
       rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_fst, hQ_chart]
     · change zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine (HilbertPolya.PrimeJacobi.swapOp (bandedQ X) p)).snd ⟨q, k⟩ =
-        ((1 / -q.y : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd ⟨q, k⟩
+        ((1 / Direct.freq q true : ℝ) : ℂ) * zetaBandHalfChart h (HilbertPolya.PrimeJacobi.sumDiffUnitary HalfLine p).snd ⟨q, k⟩
+      simp only [Direct.freq, ↓reduceIte]
       rw [HilbertPolya.PrimeJacobi.sumDiffUnitary_swapOp_snd]
       have hn := congrArg
         (fun z : lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 => z ⟨q, k⟩)
@@ -1296,7 +1278,7 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
           then HilbertPolya.zeroOrder (1 / 2 + z * Complex.I) else 0 := by
     intro z
     by_cases hz : HilbertPolya.IsNontrivialZero (1 / 2 + z * Complex.I)
-    · rw [if_pos hz]
+    · simp only [hz, ↓reduceIte]
       obtain ⟨q, b, rfl⟩ := (Direct.identify h z).mp hz
       let : Fintype {i : Direct.Tag // Direct.scaledWeight (Direct.freq q b : ℂ) i = 1} :=
         Fintype.ofEquiv _ (Direct.signed_fibre q b)
@@ -1305,7 +1287,7 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
           (Direct.scaledWeight (Direct.freq q b : ℂ)) (hscaled _) 1,
         Fintype.card_congr (Direct.signed_fibre q b).symm, Fintype.card_fin]
       exact (Direct.order_sign q b).2.symm
-    · rw [if_neg hz]
+    · simp only [hz, ↓reduceIte]
       let : IsEmpty {i : Direct.Tag // Direct.scaledWeight z i = 1} :=
         ⟨fun v => hz ((Direct.identify h z).mpr
           ⟨v.1.1.1, v.1.2, (Direct.scaled_iff z v.1).mp v.2⟩)⟩
