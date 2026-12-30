@@ -742,9 +742,8 @@ theorem brickworkConj_diag_entry_01 (d : ℕ → ℂ) (M : ℝ) (hM : 0 ≤ M) (
     · subst hm0; simp [he0]
     · by_cases hm1 : m = 1
       · subst hm1; simp [he0]
-      · have hmn1 : m + 1 ≠ 0 := by omega
-        have hmm1 : m - 1 ≠ 0 := by omega
-        split_ifs <;> simp [hm0, hm1, hmn1, hmm1, he0]
+      · have hmm1 : m - 1 ≠ 0 := by omega
+        split_ifs <;> simp [hm0, hmm1, he0]
   have he1_0 : evenLayer.symm (stdBasis 1) 0 = 0 := by
     rw [evenLayer_symm_apply]; simp [stdBasis, lp.single_apply]
   have he1_1 : evenLayer.symm (stdBasis 1) 1 = cRotS := by
@@ -752,19 +751,19 @@ theorem brickworkConj_diag_entry_01 (d : ℕ → ℂ) (M : ℝ) (hM : 0 ≤ M) (
   have hu1_0 : brickworkU.symm (stdBasis 1) 0 = (1 / 2 : ℂ) := by
     change oddLayer.symm (evenLayer.symm (stdBasis 1)) 0 = _
     rw [oddLayer_symm_apply]
-    simp only [Nat.zero_mod, ↓reduceIte, Nat.zero_add, he1_0, he1_1, zero_add]
+    simp only [Nat.zero_mod, ↓reduceIte, he1_0, he1_1, zero_add]
     exact cRotS_mul_self
   have hu1_1 : brickworkU.symm (stdBasis 1) 1 = (1 / 2 : ℂ) := by
     change oddLayer.symm (evenLayer.symm (stdBasis 1)) 1 = _
     rw [oddLayer_symm_apply]
-    simp only [Nat.one_mod, one_ne_zero, ↓reduceIte, Nat.sub_self, he1_0, he1_1, neg_zero, zero_add]
+    simp only [Nat.one_mod, one_ne_zero, ↓reduceIte, he1_0, he1_1, neg_zero, zero_add]
     exact cRotS_mul_self
   rw [tsum_eq_sum (s := ({0, 1} : Finset ℕ))]
   · rw [Finset.sum_pair (by decide : (0 : ℕ) ≠ 1)]
     rw [diagOp_apply, diagOp_apply, hu0 0, hu0 1, hu1_0, hu1_1]
     simp only [↓reduceIte, one_ne_zero, RCLike.inner_apply, map_neg]
     have hconj : (starRingEnd ℂ) cRotS = cRotS := by
-      dsimp only [cRotS]; exact Complex.conj_ofReal _
+      dsimp only [cRotS]; rw [map_inv₀, Complex.conj_ofReal]
     rw [hconj]
     ring
   · intro m hm
@@ -922,7 +921,7 @@ theorem brickworkRvmSeed_nondiagonal :
   have hc_ne : cRotS / 2 ≠ 0 := by
     apply div_ne_zero _ (by norm_num)
     dsimp only [cRotS]
-    exact Complex.ofReal_ne_zero.mpr (inv_ne_zero (Real.sqrt_pos.mpr (by norm_num)).ne')
+    exact inv_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne')
   have hlt : rvmDiagSeq 0 < rvmDiagSeq 1 := rvmDiagSeq_strictMono (by norm_num : (0 : ℕ) < 1)
   have hpos0 : 0 < rvmDiagSeq 0 := rvmDiagSeq_pos 0
   have hlt_inv : (1 + (rvmDiagSeq 1) ^ 2)⁻¹ < (1 + (rvmDiagSeq 0) ^ 2)⁻¹ :=
@@ -940,9 +939,9 @@ theorem brickworkConj_even_cut_commutes (k : ℕ) :
     brickworkConj (coordProj (2 * k + 2)) * brickworkRvmSeed =
       brickworkRvmSeed * brickworkConj (coordProj (2 * k + 2)) := by
   apply ContinuousLinearMap.ext; intro x
-  change brickworkU (coordProj (2 * k + 2) (brickworkU.symm (brickworkU (rvmBaseSeed (brickworkU.symm x))))) =
-    brickworkU (rvmBaseSeed (brickworkU.symm (brickworkU (coordProj (2 * k + 2) (brickworkU.symm x)))))
-  rw [brickworkU.symm_apply_apply, brickworkU.symm_apply_apply]
+  rw [ContinuousLinearMap.mul_apply, ContinuousLinearMap.mul_apply, brickworkRvmSeed,
+    brickworkConj_apply, brickworkConj_apply, brickworkConj_apply, brickworkConj_apply,
+    brickworkU.symm_apply_apply, brickworkU.symm_apply_apply]
   congr 1
   ext n
   change (if n < 2 * k + 2 then (((1 + (rvmDiagSeq n) ^ 2)⁻¹ : ℝ) : ℂ) * (brickworkU.symm x) n else 0) =

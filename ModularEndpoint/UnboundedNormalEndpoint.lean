@@ -1213,7 +1213,7 @@ theorem nonempty_nontrivial_unboundedModularEndpointModel :
   have hfind : Nat.find hk_ex = n := emb.injective (Nat.find_spec hk_ex)
   have hzeros_k : zeros k = (1 / 2 : ℂ) + (((n + 1 : ℕ) : ℝ) : ℂ) * Complex.I := by
     dsimp only [zeros]
-    rw [dif_pos hk_ex, hfind]
+    simp only [hk_ex, ↓reduceDIte, hfind]
   let ek : ZeroSpace ι := lp.single 2 k (1 : ℂ)
   let x0 : K := U.symm ek
   have hx0_dom : x0 ∈ M.normalEndpointN.domain := by
@@ -1235,14 +1235,17 @@ theorem nonempty_nontrivial_unboundedModularEndpointModel :
   · have hnorm_eq : ‖M.normalEndpointN ⟨x0, hx0_dom⟩‖ = ‖scatteringEig (zeros k)‖ := by
       change ‖U.symm (endpointN zeros ⟨U x0, hx0_dom⟩)‖ = ‖scatteringEig (zeros k)‖
       rw [U.symm.norm_map]
-      have hvec : endpointN zeros ⟨U x0, hx0_dom⟩ = lp.single 2 k (scatteringEig (zeros k)) := by
+      have hvec : endpointN zeros ⟨U x0, hx0_dom⟩ =
+          lp.single (E := fun _ : ι => ℂ) 2 k (scatteringEig (zeros k)) := by
         ext j
-        change scatteringEig (zeros j) * (U x0) j = (lp.single 2 k (scatteringEig (zeros k))) j
+        change scatteringEig (zeros j) * (U x0) j =
+          (lp.single (E := fun _ : ι => ℂ) 2 k (scatteringEig (zeros k))) j
         rw [show U x0 = ek from U.apply_symm_apply ek]
         by_cases hj : j = k
         · subst hj; simp [ek, lp.single_apply]
         · simp [ek, lp.single_apply, hj]
-      rw [hvec, lp.norm_single]
+      rw [hvec]
+      simp [lp.norm_single]
     rw [hnorm_eq, hzeros_k]
     have hsc : scatteringEig ((1 / 2 : ℂ) + (((n + 1 : ℕ) : ℝ) : ℂ) * Complex.I) =
         ((-((n + 1 : ℕ) : ℝ) : ℝ) : ℂ) := by
