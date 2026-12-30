@@ -398,7 +398,7 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
         have h2 := (div_lt_iff₀ ht).mp h1
         linarith
       have hnot : t ∉ Set.Ioc (0 : ℝ) (1 / ((m : ℝ) + 1)) := fun h => by linarith [h.2]
-      rw [Set.indicator_of_notMem hnot]
+      rw [← h0, Set.indicator_of_notMem hnot]
   obtain ⟨M, hM⟩ := (Metric.tendsto_atTop.mp hsmall_lim) ((ε / 2) ^ 2) (by positivity)
   set δ : ℝ := 1 / ((M : ℝ) + 1)
   have hδ_pos : 0 < δ := by positivity

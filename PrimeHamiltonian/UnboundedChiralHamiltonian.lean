@@ -237,7 +237,7 @@ theorem generic_opSqrt_unique {E : Type} [NormedAddCommGroup E] [InnerProductSpa
     [CompleteSpace E] {Z S : E →L[ℂ] E} (hS_sq : S * S = Z) (hS_pos : S.IsPositive) :
     HilbertPolya.PrimeJacobi.opSqrt Z = S := by
   unfold HilbertPolya.PrimeJacobi.opSqrt
-  exact (CFC.sqrt_unique hS_sq (ContinuousLinearMap.nonneg_iff_isPositive.mpr hS_pos)).symm
+  exact CFC.sqrt_unique hS_sq (ContinuousLinearMap.nonneg_iff_isPositive.mpr hS_pos)
 
 /-- Nonnegativity of `X (1 - X)⁻¹` for a self-adjoint positive strict contraction `X`. -/
 theorem bandedRatio_nonneg {X : HalfLine →L[ℂ] HalfLine}
