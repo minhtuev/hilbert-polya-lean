@@ -1,7 +1,5 @@
 import PrimeHamiltonian.UnboundedChiralHamiltonian
-import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Tactic
 
 /-!

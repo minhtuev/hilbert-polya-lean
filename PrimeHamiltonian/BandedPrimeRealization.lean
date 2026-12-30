@@ -2,8 +2,6 @@ import PrimeHamiltonian.DynamicalConfinement
 import PrimeHamiltonian.SpectralEquivalences
 import HilbertPolya.DirectSpectrum.SignedTheorem
 import HilbertPolya.DirectSpectrum.Samples
-import Mathlib.Data.Countable.Defs
-import Mathlib.Logic.Equiv.Nat
 import Mathlib.Tactic
 
 /-!

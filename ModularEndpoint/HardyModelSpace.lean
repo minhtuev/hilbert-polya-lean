@@ -1,9 +1,8 @@
 import ModularEndpoint.ScatteringInnerProperties
 import ModularEndpoint.EssentialWall
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Tactic
 
 /-!

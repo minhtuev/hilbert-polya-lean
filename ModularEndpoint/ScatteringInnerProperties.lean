@@ -1,10 +1,8 @@
 import ModularEndpoint.ZetaScatteringInner
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.Boas
+import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import Mathlib.NumberTheory.LSeries.RiemannZeta
-import Mathlib.NumberTheory.ZetaValues
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
-import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Tactic
 
 /-!
@@ -187,26 +185,51 @@ theorem riemannZeta_real_bounds {R : ℝ} (hR : 1 < R) :
   · intro hR2
     rw [Complex.ofReal_re]
     have hsum2 : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1) ^ (2 : ℝ)) := by
-      have h0 := hasSum_zeta_two.summable
-      refine (h0.comp_injective fun _ _ h => Nat.succ.inj h).congr fun n => ?_
-      simp [Real.rpow_two]
+      have h0 : Summable (fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ (2 : ℝ)) :=
+        Real.summable_one_div_nat_rpow.mpr (by norm_num)
+      exact (h0.comp_injective fun _ _ h => Nat.succ.inj h).congr fun n => by simp
     have hle_sum : (∑' n : ℕ, (1 : ℝ) / ((n : ℝ) + 1) ^ R) ≤
         ∑' n : ℕ, (1 : ℝ) / ((n : ℝ) + 1) ^ (2 : ℝ) := by
       refine hsum_r.tsum_le_tsum (fun n => ?_) hsum2
       have hge1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) n]
       exact one_div_le_one_div_of_le (by positivity) (Real.rpow_le_rpow_of_exponent_le hge1 hR2)
-    have hval2 : (∑' n : ℕ, (1 : ℝ) / ((n : ℝ) + 1) ^ (2 : ℝ)) = Real.pi ^ 2 / 6 := by
-      have h0 := hasSum_zeta_two.summable
-      have hsplit := h0.tsum_eq_zero_add
-      rw [hasSum_zeta_two.tsum_eq] at hsplit
-      simp only [Nat.cast_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-        div_zero, zero_add] at hsplit
-      rw [hsplit]
-      refine tsum_congr fun n => ?_
-      simp [Real.rpow_two]
-    have hpi : Real.pi ^ 2 / 6 ≤ 2 := by
-      have hp := Real.pi_lt_d2
-      nlinarith [Real.pi_pos]
+    have hval2_le : (∑' n : ℕ, (1 : ℝ) / ((n : ℝ) + 1) ^ (2 : ℝ)) ≤ 2 := by
+      rw [hsum2.tsum_eq_zero_add]
+      have h0 : (1 : ℝ) / ((0 : ℝ) + 1) ^ (2 : ℝ) = 1 := by simp
+      rw [h0]
+      suffices htail : (∑' n : ℕ, (1 : ℝ) / ((↑(n + 1) : ℝ) + 1) ^ (2 : ℝ)) ≤ 1 by linarith
+      have hsum_t : Summable (fun n : ℕ => (1 : ℝ) / ((↑(n + 1) : ℝ) + 1) ^ (2 : ℝ)) :=
+        (summable_nat_add_iff 1).mpr hsum2
+      refine le_of_tendsto hsum_t.hasSum.tendsto_sum_nat (Eventually.of_forall fun N => ?_)
+      have htele : ∀ N : ℕ, ∑ n ∈ Finset.range N, ((1 : ℝ) / ((n : ℝ) + 1) - 1 / ((n : ℝ) + 2)) =
+          1 - 1 / ((N : ℝ) + 1) := by
+        intro M
+        induction M with
+        | zero => simp
+        | succ m ih =>
+          rw [Finset.sum_range_succ, ih]
+          push_cast
+          ring
+      have hpt : ∀ n : ℕ, (1 : ℝ) / ((↑(n + 1) : ℝ) + 1) ^ (2 : ℝ) ≤
+          (1 : ℝ) / ((n : ℝ) + 1) - 1 / ((n : ℝ) + 2) := by
+        intro n
+        have h1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+        have h2 : (0 : ℝ) < (n : ℝ) + 2 := by positivity
+        have hcast : ((↑(n + 1) : ℝ) + 1) ^ (2 : ℝ) = ((n : ℝ) + 2) ^ 2 := by
+          rw [Real.rpow_two]; push_cast; ring
+        rw [hcast]
+        have hdiff : (1 : ℝ) / ((n : ℝ) + 1) - 1 / ((n : ℝ) + 2) =
+            1 / (((n : ℝ) + 1) * ((n : ℝ) + 2)) := by
+          field_simp [h1.ne', h2.ne']
+          ring
+        rw [hdiff]
+        exact one_div_le_one_div_of_le (by positivity) (by nlinarith)
+      calc
+        ∑ n ∈ Finset.range N, (1 : ℝ) / ((↑(n + 1) : ℝ) + 1) ^ (2 : ℝ)
+            ≤ ∑ n ∈ Finset.range N, ((1 : ℝ) / ((n : ℝ) + 1) - 1 / ((n : ℝ) + 2)) :=
+              Finset.sum_le_sum fun n _ => hpt n
+        _ = 1 - 1 / ((N : ℝ) + 1) := htele N
+        _ ≤ 1 := by linarith [show (0 : ℝ) < 1 / ((N : ℝ) + 1) by positivity]
     linarith
 
 /-- Exact real-ray formula for `modularTheta (R : ℂ)` when `R > 1`. -/

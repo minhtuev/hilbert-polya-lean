@@ -1,7 +1,7 @@
 import PrimeHamiltonian.ConcreteBandedOperator
 import HilbertPolya.DirectSpectrum.Shifts
 import HilbertPolya.DirectSpectrum.SignedTheorem
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Tactic
 
 /-!
