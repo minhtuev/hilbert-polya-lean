@@ -313,8 +313,8 @@
     },
     {
       "paper": "PrimeHamiltonian",
-      "item": "Theorem 1.1 & Proposition 5.2: Unbounded chiral Hamiltonian self-adjointness, compact resolvent, all-time Schrödinger confinement, infinite brickwork, and conditional banded zeta realization",
-      "status": "conditional",
+      "item": "Theorem 1.1 & Proposition 5.2: Unbounded chiral Hamiltonian self-adjointness, compact resolvent, all-time Schrödinger confinement, infinite brickwork, and conditional Level-indexed banded zeta realization",
+      "status": "partial-kernel",
       "lean_modules": [
         "PrimeHamiltonian.UnboundedChiralHamiltonian",
         "PrimeHamiltonian.DynamicalConfinement",
@@ -333,11 +333,14 @@
         "PrimeHamiltonian.BandedPrimeRealization.brickworkU_support_radius_le_two",
         "PrimeHamiltonian.BandedPrimeRealization.brickworkConj_diag_all_power_confinement",
         "PrimeHamiltonian.BandedPrimeRealization.brickworkConj_even_cut_leakage",
+        "PrimeHamiltonian.BandedPrimeRealization.brickworkConj_diag_entry_01",
+        "PrimeHamiltonian.BandedPrimeRealization.brickworkRvmSeed_nondiagonal",
+        "PrimeHamiltonian.BandedPrimeRealization.brickworkConj_even_cut_commutes",
         "PrimeHamiltonian.BandedPrimeRealization.brickworkRvmStageSequence",
         "PrimeHamiltonian.BandedPrimeRealization.conditional_chain_from_window",
         "PrimeHamiltonian.BandedPrimeRealization.banded_zeta_realization_of_estimate"
       ],
-      "scope_note": "For any injective compact positive strict contraction X with polynomial radius-four confinement, proves unbounded self-adjointness of H = R^(-1), exact Paired H K, compact shifted resolvents, chiral +-z symmetry, radius-four confinement for K_0 and Q, and exact all-time unitary Schrödinger evolution exp(-i t H) confined to radius 4. Constructs the infinite pi/4-rotation brickwork unitary U = U_e U_o (cut leakage >= 1/4 at every even cut 2k+2), a non-diagonal InjectiveCompactBandedStageSequence witness, the direct PrimeRampWindow conditional chain, and a conditional non-diagonal banded zeta-zero realization under PrimeSumEstimate. Intrinsic prime-only Tarski-QE stage selection (Section 4) remains paper-only."
+      "scope_note": "For any injective compact positive strict contraction X with polynomial radius-four confinement, proves unbounded self-adjointness of H = R^(-1), exact Paired H K, compact shifted resolvents, chiral +-z symmetry, radius-four confinement for K_0 and Q, and exact all-time unitary Schrödinger evolution exp(-i t H) confined to radius 4. Constructs the infinite pi/4-rotation brickwork unitary U = U_e U_o, proves a genuinely non-diagonal InjectiveCompactBandedStageSequence witness (brickworkRvmSeed_nondiagonal, commuting spectral projections with cut leakage >= 1/4 at every even cut 2k+2), and proves the direct PrimeRampWindow conditional chain. Under PrimeSumEstimate, banded_zeta_realization_of_estimate gives a bandwidth-<=4 all-time confined chiral Hamiltonian with exact compact and signed zeta-zero spectrum, but zetaBandSeed h is constructed directly from HilbertPolya.DirectSpectrum.Level (zeta zeros) via levelIndexEquiv h conjugated by brickworkU (NOT prime-built and NOT #hp_natural). Intrinsic prime-only Tarski-QE finite-stage selection (Section 4) remains paper-only."
     },
     {
       "paper": "PrimeHamiltonian",
@@ -486,8 +489,10 @@
         "ModularEndpoint.HardyModelSpace.pureShift_compressedShiftAdj_hasNullVectors",
         "ModularEndpoint.HardyModelSpace.pureShift_compressedShiftAdj_ne_zero",
         "ModularEndpoint.UnboundedNormalEndpoint.unboundedDiagOp_adjoint",
+        "ModularEndpoint.UnboundedNormalEndpoint.unboundedDiagOp_isNormal",
         "ModularEndpoint.UnboundedNormalEndpoint.endpointH_isSelfAdjoint",
         "ModularEndpoint.UnboundedNormalEndpoint.endpointN_domain_eq_endpointH_domain",
+        "ModularEndpoint.UnboundedNormalEndpoint.endpointN_eq_H_add_I_smul_C",
         "ModularEndpoint.UnboundedNormalEndpoint.endpointN_isSelfAdjoint_iff",
         "ModularEndpoint.UnboundedNormalEndpoint.endpointResolvent_two_sided",
         "ModularEndpoint.UnboundedNormalEndpoint.endpointResolvent_strong_kernel_exclusion",
@@ -495,7 +500,7 @@
         "ModularEndpoint.UnboundedNormalEndpoint.unbounded_modular_endpoint_theorem",
         "ModularEndpoint.UnboundedNormalEndpoint.nonempty_nontrivial_unboundedModularEndpointModel"
       ],
-      "scope_note": "Proves modularTheta (-q) * modularTheta q = 1, explicit O(R^(-1/2)) real-ray decay modularTheta R -> 0, and unitary boundary multiplication M_Theta on L^2(R). Constructs HardySpace = L^2(0, infty), shift semigroups, reproducing kernels k_a, concrete model space M_J = (range J)^perp, and proves HasNullVectorsOnFiniteCodim for compressedShiftAdj from weakly-null projected kernels (specialized to modularTheta and concretely witnessed by a nonzero pure-shift compression). Constructs the unbounded self-adjoint H and normal endpoint N = H + i C with true two-sided resolvents on {z | 1 <= |Im z|}, strong kernel exclusion, IsSelfAdjoint N <-> C = 0 <-> Re rho_k = 1/2, sharpened e^(-u/2) wall under C = 0, and a nontrivial witness with initialOnK != 0. Automorphic Eisenstein unfolding, Uetake equivalence, and derivation of eigUnitary from the concrete dyadic polar-transport path remain paper arguments."
+      "scope_note": "Proves modularTheta (-q) * modularTheta q = 1, explicit O(R^(-1/2)) real-ray decay modularTheta R -> 0, and unitary boundary multiplication M_Theta on L^2(R). Constructs HardySpace = L^2(0, infty), shift semigroups, reproducing kernels k_a, concrete model space M_J = (range J)^perp, and proves HasNullVectorsOnFiniteCodim for compressedShiftAdj from weakly-null projected kernels; modularTheta_compressedShiftAdj_hasNullVectors takes a shift-commuting inner isometry J with symbol modularTheta as a hypothesis (since interior contractivity and Paley-Wiener H^2 ~= L^2(0,infty) remain paper-only), while pureShift_compressedShiftAdj_ne_zero provides a 100% concrete nonzero model-space witness. Constructs the unbounded self-adjoint H and normal endpoint N = H + i C (with N^dagger.domain = N.domain and ||N^dagger x|| = ||N x||), true two-sided resolvents on {z | 1 <= |Im z|}, sequential strong kernel exclusion along t_n = n + 2 -> +infty, IsSelfAdjoint N <-> C = 0 <-> Re rho_k = 1/2, sharpened e^(-u/2) wall under C = 0, and a genuinely unbounded concrete Hardy-model witness with initialOnK != 0 (UnboundedModularEndpointModel supplies initialOnK and strip labels zeros abstractly). Automorphic Eisenstein unfolding, Uetake equivalence, interior contractivity of modularTheta, and derivation of eigUnitary from the concrete dyadic polar-transport path remain paper arguments."
     },
     {
       "paper": "ModularEndpoint",

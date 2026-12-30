@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # Actual Unbounded Normal Endpoint Operator `N = H + i C` & True Two-Sided Resolvents (`ModularEndpoint`, Thm. 1.1, Cor. 1.2 & Prop. 6.2)
 
-This module upgrades Construction III (`ModularEndpoint`, Hexagon `2612.07064v1`) from bounded
+This module upgrades Construction III (`ModularEndpoint`, Hexagon `2612.07064v2`) from bounded
 pseudo-resolvents (`CoupledModularEndpointModel`) to the **actual unbounded normal operator**
 `N = H + i C` with exact maximal domain, true two-sided resolvents, strong kernel exclusion,
 exact RH self-adjointness criterion, sharpened `e^{-u/2}` wall under `C = 0`, and a non-trivial
@@ -23,7 +23,7 @@ concrete Hardy-model witness:
      `‖(unboundedDiagOp w).adjoint x‖ = ‖unboundedDiagOp w x‖` for every `x` in the domain.
 2. **Unbounded Normal Endpoint `N = H + i C` (`endpointH`, `endpointN`):**
    For any family of critical-strip zeros `ρ : ι → ℂ` (`0 ≤ (ρ k).re ≤ 1`):
-   - `endpointH ρ` (`w k = (ρ k).im`) is **self-adjoint** (`IsSelfAdjoint`);
+   - `endpointH ρ` (`w k = -(ρ k).im`, matching `Re(scatteringEig (ρ k)) = -(ρ k).im`) is **self-adjoint** (`IsSelfAdjoint`);
    - `endpointN ρ` (`w k = scatteringEig (ρ k)`) has **exact domain equality**
      `endpointN.domain = endpointH.domain`, satisfies `endpointN x = endpointH x + I • defectOp x`,
      is **normal** (`N† = H - i C` on the same domain with `‖N† x‖ = ‖N x‖`), and obeys the
@@ -34,7 +34,7 @@ concrete Hardy-model witness:
      `R(z) (N - z I) x = x` for every `x ∈ Dom N` (closing the pseudo-resolvent / empty-`resDomain`
      loophole!);
    - **Exact Strong Kernel Exclusion (`Prop. 6.2 Step 4`):**
-     For every `x : ZeroSpace ι`, `(-i t) • R(i t) x → x` as `t → +∞`;
+     For every `x : ZeroSpace ι`, `(-i t_n) • R(i t_n) x → x` along `t_n = n + 2 → +∞`;
    - **Sharpened `e^{-u/2}` Essential-Norm Wall under RH (`C = 0`):**
      When `defectOp ρ hstrip = 0`, `e^{-u/2} ≤ ‖S - (endpointSemigroup u + F)‖` for every `F` in
      the closure of finite-rank operators.
@@ -427,7 +427,7 @@ private lemma hasSum_ite_finset {ι : Type*} [DecidableEq ι] (F : Finset ι) (f
     · by_cases hks : k ∈ s <;> simp [hka, hks]
 
 /-- **Exact Strong Kernel Exclusion (`ModularEndpoint`, Prop. 6.2 Step 4):**
-For EVERY `x : ZeroSpace ι`, `(-i t) • R_N(i t) x → x` in norm as `t → +∞`. -/
+For EVERY `x : ZeroSpace ι`, `(-i t_n) • R_N(i t_n) x → x` in norm along `t_n = n + 2 → +∞`. -/
 theorem endpointResolvent_strong_kernel_exclusion (ρ : ι → ℂ)
     (hstrip : ∀ k : ι, 0 ≤ (ρ k).re ∧ (ρ k).re ≤ 1) (x : ZeroSpace ι) :
     Tendsto (fun n : ℕ =>
@@ -778,6 +778,12 @@ An **unbounded normal modular endpoint model** (`ModularEndpoint`, Thm. 1.1, Cor
 Strengthens `CoupledModularEndpointModel` by fixing the non-empty resolvent exterior
 `resExterior = {z : ℂ | 1 ≤ |z.im|}` and equipping `K` with the actual unbounded self-adjoint
 real part `H_K`, bounded defect `C_K`, and unbounded normal endpoint `N_K = H_K + i C_K`.
+
+Scope note (matching `ZetaScatteringInner.CoupledModularEndpointModel`): `initialOnK` is supplied
+abstractly (not constructed from `dyadicRes 0`), `zeros` are arbitrary complex labels in the strip
+`0 ≤ Re ≤ 1` (not constrained to `riemannZeta`), and `res_limit_diag` supplies the diagonalization
+limit directly (`res_ident` and `res_comm` record the finite-stage resolvent/commutator hypotheses
+of the dyadic construction, while `res_step` yields the geometric convergence rate).
 -/
 structure UnboundedModularEndpointModel
     (K : Type*) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
@@ -917,6 +923,44 @@ private lemma pullBackPMap_add_decomp_of_decomp
   congr 1
   exact hdecomp ⟨U x.1, hx1⟩
 
+private lemma pullBackPMap_isNormal
+    {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    {ι : Type*} (U : K ≃ₗᵢ[ℂ] ZeroSpace ι)
+    {T : ZeroSpace ι →ₗ.[ℂ] ZeroSpace ι} (hd : Dense (T.domain : Set (ZeroSpace ι)))
+    (hdom : T.adjoint.domain = T.domain)
+    (hnorm : ∀ y : T.domain, ∃ hy : y.1 ∈ T.adjoint.domain, ‖T.adjoint ⟨y.1, hy⟩‖ = ‖T y‖) :
+    (pullBackPMap U T).adjoint.domain = (pullBackPMap U T).domain ∧
+      ∀ x : (pullBackPMap U T).domain,
+        ∃ hx : x.1 ∈ (pullBackPMap U T).adjoint.domain,
+          ‖(pullBackPMap U T).adjoint ⟨x.1, hx⟩‖ = ‖pullBackPMap U T x‖ := by
+  have hadj : (pullBackPMap U T).adjoint = pullBackPMap U T.adjoint := pullBackPMap_adjoint U hd
+  have hdomK : (pullBackPMap U T).adjoint.domain = (pullBackPMap U T).domain := by
+    rw [hadj]
+    change T.adjoint.domain.comap U.toLinearMap = T.domain.comap U.toLinearMap
+    rw [hdom]
+  refine ⟨hdomK, fun x => ?_⟩
+  have hx1 : U x.1 ∈ T.domain := x.2
+  obtain ⟨hy_adj, hny⟩ := hnorm ⟨U x.1, hx1⟩
+  have hx_adj : x.1 ∈ (pullBackPMap U T).adjoint.domain := hdomK.symm ▸ x.2
+  refine ⟨hx_adj, ?_⟩
+  have hval : (pullBackPMap U T).adjoint ⟨x.1, hx_adj⟩ = U.symm (T.adjoint ⟨U x.1, hy_adj⟩) := by
+    have hgr := congrArg LinearPMap.graph hadj
+    have hmem : (x.1, (pullBackPMap U T).adjoint ⟨x.1, hx_adj⟩) ∈ (pullBackPMap U T.adjoint).graph := by
+      rw [← hgr, LinearPMap.mem_graph_iff]
+      exact ⟨⟨x.1, hx_adj⟩, rfl, rfl⟩
+    rw [LinearPMap.mem_graph_iff] at hmem
+    rcases hmem with ⟨z, hz1, hz2⟩
+    have hz1' : (z : K) = x.1 := hz1
+    have hz2' : pullBackPMap U T.adjoint z = (pullBackPMap U T).adjoint ⟨x.1, hx_adj⟩ := hz2
+    rw [← hz2', pullBackPMap_apply]
+    congr 1
+    apply congrArg T.adjoint
+    apply Subtype.ext
+    change U z.1 = U x.1
+    rw [hz1']
+  rw [hval, pullBackPMap_apply, U.symm.norm_map, U.symm.norm_map]
+  exact hny
+
 private lemma unbounded_model_operator_part
     {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
     {ι : Type*} (M : UnboundedModularEndpointModel K ι) :
@@ -926,6 +970,10 @@ private lemma unbounded_model_operator_part
       (∀ x : M.normalEndpointN.domain,
         ∃ hx : x.1 ∈ M.realPartH.domain,
           M.normalEndpointN x = M.realPartH ⟨x.1, hx⟩ + Complex.I • M.defectOpOnK x.1) ∧
+      M.normalEndpointN.adjoint.domain = M.normalEndpointN.domain ∧
+      (∀ x : M.normalEndpointN.domain,
+        ∃ hx : x.1 ∈ M.normalEndpointN.adjoint.domain,
+          ‖M.normalEndpointN.adjoint ⟨x.1, hx⟩‖ = ‖M.normalEndpointN x‖) ∧
       (IsSelfAdjoint M.normalEndpointN ↔ M.defectOpOnK = 0) ∧
       (M.defectOpOnK = 0 ↔ ∀ k : ι, (M.zeros k).re = 1 / 2) := by
   have hdom_eq : M.normalEndpointN.domain = M.realPartH.domain := by
@@ -940,11 +988,14 @@ private lemma unbounded_model_operator_part
     (pullBackPMap_isSelfAdjoint_iff M.eigUnitary hdN).trans
       ((endpointN_isSelfAdjoint_iff M.zeros M.zeros_strip).1.trans
         (pullBackOp_eq_zero_iff M.eigUnitary _).symm)
+  have hN_norm := unboundedDiagOp_isNormal (fun k => scatteringEig (M.zeros k))
+  have hN_normK := pullBackPMap_isNormal M.eigUnitary hdN hN_norm.1
+    (fun y => ⟨hN_norm.1.symm ▸ y.2, hN_norm.2 y⟩)
   exact ⟨hH_sa, pullBackPMap_dense M.eigUnitary hdN, hdom_eq,
     pullBackPMap_add_decomp_of_decomp M.eigUnitary (endpointN M.zeros) (endpointH M.zeros)
       (defectOp M.zeros M.zeros_strip) (endpointN_domain_eq_endpointH_domain M.zeros M.zeros_strip)
       (endpointN_eq_H_add_I_smul_C M.zeros M.zeros_strip),
-    hN_sa_iff,
+    hN_normK.1, hN_normK.2, hN_sa_iff,
     (pullBackOp_eq_zero_iff M.eigUnitary _).trans
       (defectOp_eq_zero_iff_critical_line M.zeros M.zeros_strip)⟩
 
@@ -983,9 +1034,10 @@ Proves simultaneously on `K`:
 1. Dyadic resolvent convergence on the non-empty exterior `resExterior = {z | 1 ≤ |z.im|}` to a
    normal limiting resolvent `R_inf z` obeying the first resolvent identity and exact two-sided
    true resolvent laws `(N_K - z I) R_inf z = I` and `R_inf z (N_K - z I) = I` on `Dom N_K`;
-2. Strong kernel exclusion `(-i t) R_inf(i t) x → x` for every `x : K`;
+2. Strong kernel exclusion `(-i t_n) R_inf(i t_n) x → x` along `t_n = n + 2 → +∞` for every `x : K`;
 3. `H_K` is densely defined and self-adjoint; `N_K` has `Dom N_K = Dom H_K`, `N_K x = H_K x + i C_K x`,
-   `N_K†.domain = N_K.domain`, and **`IsSelfAdjoint N_K ↔ C_K = 0 ↔ ∀ k, (M.zeros k).re = 1 / 2`**;
+   full unbounded normality `N_K†.domain = N_K.domain` with `‖N_K† x‖ = ‖N_K x‖`, and
+   **`IsSelfAdjoint N_K ↔ C_K = 0 ↔ ∀ k, (M.zeros k).re = 1 / 2`**;
 4. Essential-norm wall `e^{-u} ≤ ‖initialOnK u - (endpointOnK u + F)‖` and non-similarity on `K`;
 5. Whenever `C_K = 0` (equivalently `IsSelfAdjoint N_K`), the essential-norm wall sharpens to
    **`e^{-u/2} ≤ ‖initialOnK u - (endpointOnK u + F)‖`** and `e^{u/2} • endpointOnK u` is an isometry!
@@ -1013,6 +1065,10 @@ theorem unbounded_modular_endpoint_theorem
       (∀ x : M.normalEndpointN.domain,
         ∃ hx : x.1 ∈ M.realPartH.domain,
           M.normalEndpointN x = M.realPartH ⟨x.1, hx⟩ + Complex.I • M.defectOpOnK x.1) ∧
+      M.normalEndpointN.adjoint.domain = M.normalEndpointN.domain ∧
+      (∀ x : M.normalEndpointN.domain,
+        ∃ hx : x.1 ∈ M.normalEndpointN.adjoint.domain,
+          ‖M.normalEndpointN.adjoint ⟨x.1, hx⟩‖ = ‖M.normalEndpointN x‖) ∧
       (IsSelfAdjoint M.normalEndpointN ↔ M.defectOpOnK = 0) ∧
       (M.defectOpOnK = 0 ↔ ∀ k : ι, (M.zeros k).re = 1 / 2)) ∧
     (∀ (u : ℝ) (hu : 0 < u),
@@ -1034,14 +1090,18 @@ theorem unbounded_modular_endpoint_theorem
      (M.initial_null_on_K u hu),
    fun hC0 u hu => unbounded_model_sharpened_wall_part M hC0 u hu⟩
 
-/-- **Non-Trivial Concrete Witness with `initialOnK ≠ 0` on `ModelSpace (rightShift 2)`:**
-Demonstrates non-vacuity of `UnboundedModularEndpointModel` on a concrete Lax–Phillips Hardy model
-space using the concrete nonzero compressed shift adjoint `compressedShiftAdj` (for `u = 1 < 2`)
-and its reproducing-kernel null sequence (`pureShift_compressedShiftAdj_hasNullVectors`)! -/
+/-- **Non-Trivial Concrete Unbounded Witness with `initialOnK ≠ 0` on `ModelSpace (rightShift 2)`:**
+Demonstrates non-vacuity of `UnboundedModularEndpointModel` on the infinite-dimensional Lax–Phillips
+Hardy model space `ModelSpace (rightShift 2)` using:
+- the concrete nonzero compressed shift adjoint `compressedShiftAdj` (for `u = 1 < 2`) and its
+  reproducing-kernel null sequence (`pureShift_compressedShiftAdj_hasNullVectors`), AND
+- an unbounded critical-line zero sequence (`Im(zeros (emb n)) = n + 1 → +∞`), proving `M.normalEndpointN`
+  is genuinely **unbounded** (`∀ C : ℝ, ∃ x ∈ Dom N_K, ‖x‖ = 1 ∧ C ≤ ‖N_K x‖`). -/
 theorem nonempty_nontrivial_unboundedModularEndpointModel :
     ∃ (K : Type) (_ : NormedAddCommGroup K) (_ : InnerProductSpace ℂ K) (_ : CompleteSpace K)
       (ι : Type) (M : UnboundedModularEndpointModel K ι),
-      M.initialOnK 1 zero_lt_one ≠ 0 := by
+      M.initialOnK 1 zero_lt_one ≠ 0 ∧
+      (∀ C : ℝ, ∃ x : M.normalEndpointN.domain, ‖x.1‖ = 1 ∧ C ≤ ‖M.normalEndpointN x‖) := by
   classical
   let J := rightShift 2 (by norm_num)
   let K := ModelSpace J
@@ -1049,11 +1109,38 @@ theorem nonempty_nontrivial_unboundedModularEndpointModel :
   obtain ⟨w, ⟨b⟩⟩ := exists_hilbertBasis ℂ K
   let ι : Type := w
   let U : K ≃ₗᵢ[ℂ] ZeroSpace ι := b.repr
-  let zeros : ι → ℂ := fun _ => (1 / 2 : ℂ) + Complex.I
-  have hstrip : ∀ k : ι, 0 ≤ (zeros k).re ∧ (zeros k).re ≤ 1 := by
-    intro k; simp [zeros]; norm_num
   have hcomm_J : ∀ (u : ℝ) (hu : 0 ≤ u), J * rightShift u hu = rightShift u hu * J :=
     fun u hu => rightShift_comm 2 u (by norm_num) hu
+  -- Prove `Infinite ι` directly from `pureShift_compressedShiftAdj_hasNullVectors`:
+  have hι_inf : Infinite ι := by
+    by_contra hnot
+    let : Finite ι := not_infinite_iff_finite.mp hnot
+    let : Fintype ι := Fintype.ofFinite ι
+    let L : K →ₗ[ℂ] (ι → ℂ) :=
+      { toFun := fun x i => U x i
+        map_add' := fun x y => by funext i; change U (x + y) i = U x i + U y i; rw [map_add]; rfl
+        map_smul' := fun c x => by funext i; change U (c • x) i = c * U x i; rw [map_smul]; rfl }
+    have hL_inj : Function.Injective L := fun x y hxy =>
+      U.injective (by ext i; exact congrFun hxy i)
+    let : FiniteDimensional ℂ K := FiniteDimensional.of_injective L hL_inj
+    have hfin_id : IsFiniteRankCLM (ContinuousLinearMap.id ℂ K) := by
+      unfold IsFiniteRankCLM
+      infer_instance
+    obtain ⟨x, hx0, hx1, _⟩ :=
+      pureShift_compressedShiftAdj_hasNullVectors 2 (by norm_num) 1 zero_lt_one
+        (ContinuousLinearMap.id ℂ K) hfin_id 1 zero_lt_one
+    have hx_zero : x = 0 := hx0
+    rw [hx_zero, norm_zero] at hx1
+    norm_num at hx1
+  let emb : ℕ ↪ ι := @Infinite.natEmbedding ι hι_inf
+  let zeros : ι → ℂ := fun k =>
+    if hk : ∃ n : ℕ, emb n = k then
+      (1 / 2 : ℂ) + ((((Nat.find hk : ℕ) + 1 : ℕ) : ℝ) : ℂ) * Complex.I
+    else (1 / 2 : ℂ) + Complex.I
+  have hstrip : ∀ k : ι, 0 ≤ (zeros k).re ∧ (zeros k).re ≤ 1 := by
+    intro k
+    dsimp only [zeros]
+    split_ifs <;> simp <;> norm_num
   let resOp : ℂ → (K →L[ℂ] K) := fun z =>
     if hz : z ∈ resExterior then pullBackOp U (endpointResolvent zeros hstrip z hz) else 0
   have hstar_diag : ∀ (d : ι → ℂ) (M : ℝ) (hM : 0 ≤ M) (hd : ∀ k, ‖d k‖ ≤ M),
@@ -1117,8 +1204,53 @@ theorem nonempty_nontrivial_unboundedModularEndpointModel :
         exact tendsto_const_nhds
       initialOnK := fun u hu => compressedShiftAdj J hcomm_J u hu.le
       initial_null_on_K := fun u hu => pureShift_compressedShiftAdj_hasNullVectors 2 (by norm_num) u hu }
-  refine ⟨K, inferInstance, inferInstance, inferInstance, ι, M, ?_⟩
-  exact pureShift_compressedShiftAdj_ne_zero (c := 2) (u := 1) zero_lt_one (by norm_num)
+  refine ⟨K, inferInstance, inferInstance, inferInstance, ι, M,
+    pureShift_compressedShiftAdj_ne_zero (c := 2) (u := 1) zero_lt_one (by norm_num), ?_⟩
+  intro C
+  obtain ⟨n, hn⟩ := exists_nat_gt (max C 0)
+  let k : ι := emb n
+  have hk_ex : ∃ m : ℕ, emb m = k := ⟨n, rfl⟩
+  have hfind : Nat.find hk_ex = n := emb.injective (Nat.find_spec hk_ex)
+  have hzeros_k : zeros k = (1 / 2 : ℂ) + (((n + 1 : ℕ) : ℝ) : ℂ) * Complex.I := by
+    dsimp only [zeros]
+    rw [dif_pos hk_ex, hfind]
+  let ek : ZeroSpace ι := lp.single 2 k (1 : ℂ)
+  let x0 : K := U.symm ek
+  have hx0_dom : x0 ∈ M.normalEndpointN.domain := by
+    change U x0 ∈ (endpointN zeros).domain
+    rw [show U x0 = ek from U.apply_symm_apply ek]
+    change Memℓp (fun j => scatteringEig (zeros j) * ek j) 2
+    have hfun : (fun j => scatteringEig (zeros j) * ek j) =
+        ((lp.single 2 k (scatteringEig (zeros k)) : ZeroSpace ι) : ι → ℂ) := by
+      funext j
+      by_cases hj : j = k
+      · subst hj; simp [ek, lp.single_apply]
+      · simp [ek, lp.single_apply, hj]
+    rw [hfun]
+    exact lp.memℓp _
+  refine ⟨⟨x0, hx0_dom⟩, ?_, ?_⟩
+  · change ‖U.symm ek‖ = 1
+    rw [U.symm.norm_map]
+    simp [ek, lp.norm_single]
+  · have hnorm_eq : ‖M.normalEndpointN ⟨x0, hx0_dom⟩‖ = ‖scatteringEig (zeros k)‖ := by
+      change ‖U.symm (endpointN zeros ⟨U x0, hx0_dom⟩)‖ = ‖scatteringEig (zeros k)‖
+      rw [U.symm.norm_map]
+      have hvec : endpointN zeros ⟨U x0, hx0_dom⟩ = lp.single 2 k (scatteringEig (zeros k)) := by
+        ext j
+        change scatteringEig (zeros j) * (U x0) j = (lp.single 2 k (scatteringEig (zeros k))) j
+        rw [show U x0 = ek from U.apply_symm_apply ek]
+        by_cases hj : j = k
+        · subst hj; simp [ek, lp.single_apply]
+        · simp [ek, lp.single_apply, hj]
+      rw [hvec, lp.norm_single]
+    rw [hnorm_eq, hzeros_k]
+    have hsc : scatteringEig ((1 / 2 : ℂ) + (((n + 1 : ℕ) : ℝ) : ℂ) * Complex.I) =
+        ((-((n + 1 : ℕ) : ℝ) : ℝ) : ℂ) := by
+      apply Complex.ext <;> simp [scatteringEig_re, scatteringEig_im]
+    rw [hsc, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_pos (by positivity)]
+    have hC_le : C ≤ (n : ℝ) := le_trans (le_max_left C 0) hn.le
+    push_cast
+    linarith
 
 end PulledBackUnboundedModel
 

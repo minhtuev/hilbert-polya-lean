@@ -25,8 +25,9 @@ to close three key Construction II formalization milestones:
 2. **Non-Diagonal `InjectiveCompactBandedStageSequence` Witness (`brickworkRvmStageSequence`):**
    Conjugates `failSafeSeed rvmDiagSeq` by `brickworkU` to exhibit a genuinely **non-diagonal**,
    bandwidth-`≤ 4`, compact, injective, all-time dynamically confined inhabitant of
-   `InjectiveCompactBandedStageSequence` (with nonzero off-diagonal matrix entries and cut leakage
-   `≥ 1/4 ≥ 1/8` across every even cut).
+   `InjectiveCompactBandedStageSequence` (with explicitly proved nonzero off-diagonal matrix entry
+   `⟪e_0, brickworkRvmSeed e_1⟫ ≠ 0` via `brickworkRvmSeed_nondiagonal`, commuting spectral cuts
+   `brickworkConj_even_cut_commutes`, and cut leakage `≥ 1/4 ≥ 1/8` via `brickworkConj_even_cut_leakage`).
 3. **Window-Based Conditional Chain (`conditional_chain_from_window`):**
    Connects `HilbertPolya.PrimeRampWindow` directly (without strengthening to an eventual global
    bound) to `RiemannHypothesis` and the `C_c²(ℝ)` Weil explicit formula & positivity.
@@ -705,6 +706,73 @@ theorem brickworkConj_even_cut_leakage (k : ℕ) :
     rw [hlhs, hentry, hrhs] at hact
     norm_num at hact
 
+/-- **Exact Off-Diagonal Matrix Entry `(0, 1)` of `brickworkConj (diagOp d)`:**
+`⟪e_0, (U D U*) e_1⟫ = (cRotS / 2) * (d 0 - d 1)`. Hence conjugating ANY diagonal operator with
+`d 0 ≠ d 1` by `brickworkU` is genuinely non-diagonal! -/
+theorem brickworkConj_diag_entry_01 (d : ℕ → ℂ) (M : ℝ) (hM : 0 ≤ M) (hd : ∀ n, ‖d n‖ ≤ M) :
+    ⟪stdBasis 0, brickworkConj (diagOp d M hM hd) (stdBasis 1)⟫_ℂ =
+      (cRotS / 2) * (d 0 - d 1) := by
+  rw [brickworkConj_apply]
+  have hinner : ⟪stdBasis 0, brickworkU (diagOp d M hM hd (brickworkU.symm (stdBasis 1)))⟫_ℂ =
+      ⟪brickworkU.symm (stdBasis 0), diagOp d M hM hd (brickworkU.symm (stdBasis 1))⟫_ℂ := by
+    rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply]
+  rw [hinner, lp.inner_eq_tsum (𝕜 := ℂ)]
+  have he0 : ∀ r : ℕ, evenLayer.symm (stdBasis 0) r = if r = 0 then (1 : ℂ) else 0 := by
+    intro r
+    rw [evenLayer_symm_apply]
+    by_cases hr0 : r = 0
+    · subst hr0; simp [stdBasis, lp.single_apply]
+    · have hr1 : r + 1 ≠ 0 := by omega
+      by_cases hrm : r % 2 = 1
+      · simp only [hr0, hrm, ↓reduceIte, stdBasis]
+        rw [lp.single_apply_ne (E := fun _ : ℕ => ℂ) 2 0 (1 : ℂ) hr0,
+          lp.single_apply_ne (E := fun _ : ℕ => ℂ) 2 0 (1 : ℂ) hr1]
+        ring
+      · have hrm1 : r - 1 ≠ 0 := by omega
+        simp only [hr0, hrm, ↓reduceIte, stdBasis]
+        rw [lp.single_apply_ne (E := fun _ : ℕ => ℂ) 2 0 (1 : ℂ) hrm1,
+          lp.single_apply_ne (E := fun _ : ℕ => ℂ) 2 0 (1 : ℂ) hr0]
+        ring
+  have hu0 : ∀ m : ℕ, brickworkU.symm (stdBasis 0) m =
+      if m = 0 then cRotS else if m = 1 then -cRotS else 0 := by
+    intro m
+    change oddLayer.symm (evenLayer.symm (stdBasis 0)) m = _
+    rw [oddLayer_symm_apply]
+    by_cases hm0 : m = 0
+    · subst hm0; simp [he0]
+    · by_cases hm1 : m = 1
+      · subst hm1; simp [he0]
+      · have hmn1 : m + 1 ≠ 0 := by omega
+        have hmm1 : m - 1 ≠ 0 := by omega
+        split_ifs <;> simp [hm0, hm1, hmn1, hmm1, he0]
+  have he1_0 : evenLayer.symm (stdBasis 1) 0 = 0 := by
+    rw [evenLayer_symm_apply]; simp [stdBasis, lp.single_apply]
+  have he1_1 : evenLayer.symm (stdBasis 1) 1 = cRotS := by
+    rw [evenLayer_symm_apply]; simp [stdBasis, lp.single_apply]
+  have hu1_0 : brickworkU.symm (stdBasis 1) 0 = (1 / 2 : ℂ) := by
+    change oddLayer.symm (evenLayer.symm (stdBasis 1)) 0 = _
+    rw [oddLayer_symm_apply]
+    simp only [Nat.zero_mod, ↓reduceIte, Nat.zero_add, he1_0, he1_1, zero_add]
+    exact cRotS_mul_self
+  have hu1_1 : brickworkU.symm (stdBasis 1) 1 = (1 / 2 : ℂ) := by
+    change oddLayer.symm (evenLayer.symm (stdBasis 1)) 1 = _
+    rw [oddLayer_symm_apply]
+    simp only [Nat.one_mod, one_ne_zero, ↓reduceIte, Nat.sub_self, he1_0, he1_1, neg_zero, zero_add]
+    exact cRotS_mul_self
+  rw [tsum_eq_sum (s := ({0, 1} : Finset ℕ))]
+  · rw [Finset.sum_pair (by decide : (0 : ℕ) ≠ 1)]
+    rw [diagOp_apply, diagOp_apply, hu0 0, hu0 1, hu1_0, hu1_1]
+    simp only [↓reduceIte, one_ne_zero, RCLike.inner_apply, map_neg]
+    have hconj : (starRingEnd ℂ) cRotS = cRotS := by
+      dsimp only [cRotS]; exact Complex.conj_ofReal _
+    rw [hconj]
+    ring
+  · intro m hm
+    have hm0 : m ≠ 0 := fun h => hm (by simp [h])
+    have hm1 : m ≠ 1 := fun h => hm (by simp [h])
+    rw [hu0 m]
+    simp [hm0, hm1]
+
 end InfiniteBrickworkUnitary
 
 section NonDiagonalWitness
@@ -844,6 +912,42 @@ noncomputable def brickworkRvmStageSequence : InjectiveCompactBandedStageSequenc
       exact failSafeSeed_rvm_col_tendsto.comp hsub
     stage_col_le := fun _ j => brickworkRvmSeed_col_le j
     assembled_inj := brickworkRvmBandedSeq_assembled_inj }
+
+/-- **Genuine Non-Diagonality of `brickworkRvmSeed`:**
+`⟪e_0, brickworkRvmSeed e_1⟫_ℂ ≠ 0` (since `rvmDiagSeq 0 < rvmDiagSeq 1`). -/
+theorem brickworkRvmSeed_nondiagonal :
+    ⟪stdBasis 0, brickworkRvmSeed (stdBasis 1)⟫_ℂ ≠ 0 := by
+  unfold brickworkRvmSeed rvmBaseSeed failSafeSeed
+  rw [brickworkConj_diag_entry_01]
+  have hc_ne : cRotS / 2 ≠ 0 := by
+    apply div_ne_zero _ (by norm_num)
+    dsimp only [cRotS]
+    exact Complex.ofReal_ne_zero.mpr (inv_ne_zero (Real.sqrt_pos.mpr (by norm_num)).ne')
+  have hlt : rvmDiagSeq 0 < rvmDiagSeq 1 := rvmDiagSeq_strictMono (by norm_num : (0 : ℕ) < 1)
+  have hpos0 : 0 < rvmDiagSeq 0 := rvmDiagSeq_pos 0
+  have hlt_inv : (1 + (rvmDiagSeq 1) ^ 2)⁻¹ < (1 + (rvmDiagSeq 0) ^ 2)⁻¹ :=
+    inv_strictAnti₀ (by positivity) (by nlinarith)
+  have hsub_ne : (((1 + (rvmDiagSeq 0) ^ 2)⁻¹ : ℝ) : ℂ) -
+      (((1 + (rvmDiagSeq 1) ^ 2)⁻¹ : ℝ) : ℂ) ≠ 0 := by
+    rw [← Complex.ofReal_sub]
+    exact Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr hlt_inv.ne')
+  exact mul_ne_zero hc_ne hsub_ne
+
+/-- **Spectral-Projection Commutation for Even Brickwork Cuts:**
+For every `k : ℕ`, the cut-leakage projection `brickworkConj (coordProj (2k + 2))` commutes with
+`brickworkRvmSeed` (identifying it as a genuine spectral projection of `brickworkRvmSeed`). -/
+theorem brickworkConj_even_cut_commutes (k : ℕ) :
+    brickworkConj (coordProj (2 * k + 2)) * brickworkRvmSeed =
+      brickworkRvmSeed * brickworkConj (coordProj (2 * k + 2)) := by
+  apply ContinuousLinearMap.ext; intro x
+  change brickworkU (coordProj (2 * k + 2) (brickworkU.symm (brickworkU (rvmBaseSeed (brickworkU.symm x))))) =
+    brickworkU (rvmBaseSeed (brickworkU.symm (brickworkU (coordProj (2 * k + 2) (brickworkU.symm x)))))
+  rw [brickworkU.symm_apply_apply, brickworkU.symm_apply_apply]
+  congr 1
+  ext n
+  change (if n < 2 * k + 2 then (((1 + (rvmDiagSeq n) ^ 2)⁻¹ : ℝ) : ℂ) * (brickworkU.symm x) n else 0) =
+    (((1 + (rvmDiagSeq n) ^ 2)⁻¹ : ℝ) : ℂ) * (if n < 2 * k + 2 then (brickworkU.symm x) n else 0)
+  split_ifs <;> ring
 
 end NonDiagonalWitness
 
@@ -1329,18 +1433,22 @@ private lemma banded_realization_of_chart (h : HilbertPolya.PrimeEstimate.PrimeS
 
 /--
 **Conditional Banded Non-Diagonal Zeta-Zero Realization (`PrimeHamiltonian`, Theorem 1.1 synthesis):**
-Under `h : HilbertPolya.PrimeEstimate.PrimeSumEstimate`, the concrete non-diagonal brickwork-rotated
-seed `X := zetaBandSeed h` on `HalfLine = ℓ²(ℕ, ℂ)` gives a chiral Hamiltonian
-`H := bandedHamiltonian X` and compact partner `K := bandedK X` on `DoubledHalfLine` satisfying:
+Under `h : HilbertPolya.PrimeEstimate.PrimeSumEstimate`, the concrete brickwork-rotated seed
+`X := zetaBandSeed h` on `HalfLine = ℓ²(ℕ, ℂ)` (constructed from `HilbertPolya.DirectSpectrum.Level`
+via `levelIndexEquiv h` and conjugated by `brickworkU`; NOT prime-built and NOT `#hp_natural`) gives
+a chiral Hamiltonian `H := bandedHamiltonian X` and compact partner `K := bandedK X` on
+`DoubledHalfLine` satisfying:
 1. Compactness, self-adjointness, positivity, injectivity, and strict contraction `‖X‖ < 1`;
 2. **All-power radius-four confinement** (`⟪e_i, X^k e_j⟫ = 0` for `|i - j| > 4`) AND
-   **all-time unitary Schrödinger evolution confinement** (`schrodingerOrbit ... j t` solves
-   `d/dt ψ = -i H ψ` with `‖ψ(t)‖ = 1` and zero leakage outside `|i - j| ≤ 4` for ALL `t ∈ ℝ`);
+   **all-time unitary Schrödinger evolution confinement** (for every `j : ℕ`, `ψ(t)` solves
+   `d/dt ψ = -i H ψ` with `ψ(0) = (e_j, 0)`, `‖ψ(t)‖ = 1`, and zero leakage outside `|i - j| ≤ 4`
+   for ALL `t ∈ ℝ`);
 3. **Exact chiral anticommutation** `Γ R + R Γ = 0` and **exact resolvent pair** `Paired H K`;
 4. **Exact compact zeta-zero spectrum with multiplicities:** `IsHilbertPolyaCompact K`;
 5. **Exact signed unbounded zeta-zero spectrum with exact geometric multiplicities:**
-   `IsHilbertPolyaUnboundedStrip H` (plus compact shifted resolvents off the spectrum and exact
-   non-diagonal brickwork cut leakage `≥ 1/4 ≥ 1/8` at every even cut `2k + 2`).
+   `IsHilbertPolyaUnboundedStrip H` and compact shifted resolvents off the point spectrum.
+(See also the companion unconditional brickwork theorems `brickworkConj_even_cut_leakage`,
+`brickworkConj_even_cut_commutes`, and `brickworkRvmSeed_nondiagonal`.)
 -/
 theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
     let X := zetaBandSeed h
@@ -1354,6 +1462,14 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       ‖X‖ < 1 ∧
       (∀ k i j : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
         ⟪stdBasis i, (X ^ k) (stdBasis j)⟫_ℂ = 0) ∧
+      (∀ j : ℕ, ∃ ψ : ℝ → DoubledHalfLine,
+        ψ 0 = WithLp.toLp 2 (stdBasis j, 0) ∧
+        (∀ t : ℝ, ∃ ht : ψ t ∈ H.domain,
+          HasDerivAt ψ ((-Complex.I) • H ⟨ψ t, ht⟩) t) ∧
+        (∀ t : ℝ, ‖ψ t‖ = 1) ∧
+        (∀ t : ℝ, ∀ i : ℕ, 4 < Int.natAbs ((i : ℤ) - (j : ℤ)) →
+          ⟪WithLp.toLp 2 (stdBasis i, 0), ψ t⟫_ℂ = 0 ∧
+          ⟪WithLp.toLp 2 (0, stdBasis i), ψ t⟫_ℂ = 0)) ∧
       chiralGamma * R + R * chiralGamma = 0 ∧
       Direct.Paired H K ∧
       HilbertPolya.IsHilbertPolyaCompact K ∧
@@ -1369,13 +1485,19 @@ theorem banded_zeta_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
     banded_realization_of_chart h (zetaBandHalfChart h) (zetaBandDoubledChart h)
       (zetaBandDoubledChart_apply_false h) (zetaBandDoubledChart_apply_true h)
       (zetaBandSeed h) hnormX (zetaBandHalfChart_seed_action h)
-  exact ⟨hcX, hsaX, hposX, hinjX, hnormX, hconfX, hanti, hpair, hcomp, hunb, hshift⟩
+  refine ⟨hcX, hsaX, hposX, hinjX, hnormX, hconfX, ?_, hanti, hpair, hcomp, hunb, hshift⟩
+  intro j
+  exact ⟨schrodingerOrbit hcX hsaX hposX hinjX hnormX hconfX j,
+    schrodingerOrbit_all_time_confinement hcX hsaX hposX hinjX hnormX hconfX j⟩
 
 end ConditionalBandedZetaRealization
 
 #print axioms brickworkU_support_radius_le_two
 #print axioms brickworkConj_diag_all_power_confinement
 #print axioms brickworkConj_even_cut_leakage
+#print axioms brickworkConj_diag_entry_01
+#print axioms brickworkRvmSeed_nondiagonal
+#print axioms brickworkConj_even_cut_commutes
 #print axioms brickworkRvmStageSequence
 #print axioms conditional_chain_from_window
 #print axioms banded_zeta_realization_of_estimate

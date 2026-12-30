@@ -3,7 +3,10 @@
   "solution_module": "ModularEndpoint.UnboundedNormalEndpoint",
   "theorem_names": [
     "ModularEndpoint.UnboundedNormalEndpoint.unboundedDiagOp_adjoint",
+    "ModularEndpoint.UnboundedNormalEndpoint.unboundedDiagOp_isNormal",
     "ModularEndpoint.UnboundedNormalEndpoint.endpointH_isSelfAdjoint",
+    "ModularEndpoint.UnboundedNormalEndpoint.endpointN_domain_eq_endpointH_domain",
+    "ModularEndpoint.UnboundedNormalEndpoint.endpointN_eq_H_add_I_smul_C",
     "ModularEndpoint.UnboundedNormalEndpoint.endpointN_isSelfAdjoint_iff",
     "ModularEndpoint.UnboundedNormalEndpoint.endpointResolvent_two_sided",
     "ModularEndpoint.UnboundedNormalEndpoint.endpointResolvent_strong_kernel_exclusion",
@@ -12,6 +15,7 @@
     "ModularEndpoint.UnboundedNormalEndpoint.nonempty_nontrivial_unboundedModularEndpointModel",
     "ModularEndpoint.HardyModelSpace.hasNullVectorsOnFiniteCodim_of_weaklyNull_unit_seq",
     "ModularEndpoint.HardyModelSpace.normalizedKernel_tendsto_weak_zero",
+    "ModularEndpoint.HardyModelSpace.compressedShift_adjoint_eq",
     "ModularEndpoint.HardyModelSpace.compressedShiftAdj_hasNullVectorsOnFiniteCodim",
     "ModularEndpoint.HardyModelSpace.modularTheta_compressedShiftAdj_hasNullVectors",
     "ModularEndpoint.HardyModelSpace.pureShift_compressedShiftAdj_hasNullVectors",
