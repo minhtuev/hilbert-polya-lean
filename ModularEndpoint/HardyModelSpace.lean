@@ -502,7 +502,7 @@ theorem normalizedKernel_tendsto_weak_zero (f : HardySpace) :
     exact ((integrableOn_exp_mul_Ioi (by linarith : -(2 * a) < 0) 0).congr_fun
       (fun t _ => by ring_nf) measurableSet_Ioi).const_mul (2 * a)
   have hprod_int : Integrable (fun t => ‖(f : ℝ → ℂ) t‖ * kfn t) halfLineMeasure := by
-    have h1 := L2.integrable_inner f (normalizedKernel a ha)
+    have h1 := L2.integrable_inner (𝕜 := ℂ) f (normalizedKernel a ha)
     refine h1.norm.congr ?_
     filter_upwards [normalizedKernel_ae a ha] with t ht
     rw [ht, RCLike.inner_apply, norm_mul, Complex.norm_conj,

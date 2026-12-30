@@ -76,10 +76,11 @@ lemma windowSubspace_finrank_le_nine (j : ℕ) :
   unfold windowSubspace
   have h1 : Module.finrank ℂ (Submodule.span ℂ ((windowFinset j : Set ℕ).image stdBasis)) ≤
       ((windowFinset j).image stdBasis).card := by
-    have heq : ((windowFinset j : Set ℕ).image stdBasis) = (((windowFinset j).image stdBasis : Finset HalfLine) : Set HalfLine) := by
-      simp
+    let S : Finset HalfLine := (windowFinset j).image stdBasis
+    have heq : ((windowFinset j : Set ℕ).image stdBasis) = (S : Set HalfLine) := by
+      simp [S]
     rw [heq]
-    exact finrank_span_le_card _
+    simpa [Fintype.card_coe] using finrank_span_le_card (R := ℂ) (S : Set HalfLine)
   have h2 : ((windowFinset j).image stdBasis).card ≤ (windowFinset j).card := Finset.card_image_le
   have h3 : (windowFinset j).card ≤ 9 := by
     simp only [windowFinset, Nat.card_Icc]
@@ -289,7 +290,9 @@ theorem ringInverse_one_sub_mapsTo {E : Type*} [NormedAddCommGroup E] [NormedSpa
     induction N with
     | zero => simp
     | succ n ih =>
-      rw [Finset.sum_range_succ, Finset.sum_range_succ, ContinuousLinearMap.coe_add, Pi.add_apply, ih]
+      rw [Finset.sum_range_succ, Finset.sum_range_succ]
+      change (∑ x ∈ Finset.range n, Y ^ x) v + (Y ^ n) v = _
+      rw [ih]
   rw [hsum_v]
   exact Submodule.sum_mem K fun n _ => hKY_pow n v hv
 
@@ -414,15 +417,17 @@ theorem opSqrt_mapsTo_of_reducing {E : Type} [NormedAddCommGroup E] [InnerProduc
       have := congrArg star h0
       simpa [inner_conj_symm] using this
     have hinner : ⟪S x, x⟫_ℂ = ⟪Q1 (P1 x), P1 x⟫_ℂ + ⟪Q2 (P2 x), P2 x⟫_ℂ := by
-      rw [hSx]
-      conv_lhs => arg 2; rw [hx_split]
-      rw [inner_add_left, inner_add_right, inner_add_right, horth1, horth2, add_zero, zero_add]
+      have hstep : ⟪S x, x⟫_ℂ =
+          ⟪(Q1 (P1 x) : E) + (Q2 (P2 x) : E), (P1 x : E) + (P2 x : E)⟫_ℂ := by
+        rw [hSx]
+        exact congrArg (fun y => ⟪(Q1 (P1 x) : E) + (Q2 (P2 x) : E), y⟫_ℂ) hx_split
+      rw [hstep, inner_add_left, inner_add_right, inner_add_right, horth1, horth2, add_zero, zero_add]
       rfl
     have hp1 := (ContinuousLinearMap.isPositive_iff_complex Q1).mp hQ1_pos (P1 x)
     have hp2 := (ContinuousLinearMap.isPositive_iff_complex Q2).mp hQ2_pos (P2 x)
     rw [hinner]
     refine ⟨?_, ?_⟩
-    · rw [map_add, map_add, hp1.1, hp2.1]
+    · rw [map_add, Complex.ofReal_add, hp1.1, hp2.1]
     · rw [map_add]
       linarith [hp1.2, hp2.2]
   have hS_sq : S * S = Z := by
@@ -662,7 +667,7 @@ private lemma opExpVec_hasDerivAt {V : Type*} [NormedAddCommGroup V] [NormedSpac
         | succ r ih =>
           have hmul := ih.mul hlin
           convert hmul using 1
-          · funext s; rw [pow_succ]
+          · funext s; rw [pow_succ]; rfl
           · push_cast; ring
       have hpow := hpow_gen k
       have hdiv : HasDerivAt (fun s : ℝ => (-Complex.I * (s : ℂ)) ^ (k + 1) / (Nat.factorial (k + 1) : ℂ))
@@ -676,7 +681,8 @@ private lemma opExpVec_hasDerivAt {V : Type*} [NormedAddCommGroup V] [NormedSpac
       have hsmul := hdiv.smul_const ((A ^ (k + 1)) v)
       convert hsmul using 1
       dsimp only [g', g]
-      rw [pow_succ', ContinuousLinearMap.mul_apply_eq_comp, ContinuousLinearMap.comp_apply, map_smul, smul_smul]
+      have hpow_app : (A ^ (k + 1)) v = A ((A ^ k) v) := by rw [pow_succ']; rfl
+      rw [hpow_app, map_smul, smul_smul]
   have hnorm_g : ∀ k : ℕ, ∀ t ∈ Set.Ioo (t₀ - 1) (t₀ + 1),
       ‖g k t‖ ≤ ‖v‖ * (R ^ k / (Nat.factorial k : ℝ)) := by
     intro k t ht
@@ -734,13 +740,13 @@ private lemma opExpVec_norm_eq {V : Type*} [NormedAddCommGroup V] [InnerProductS
     have hd := opExpVec_hasDerivAt A v s
     have hinner_d := hd.inner ℂ hd
     have hre_d : HasDerivAt (fun r : ℝ => (⟪opExpVec A v r, opExpVec A v r⟫_ℂ).re)
-        ((⟪(-Complex.I) • A (opExpVec A v s), opExpVec A v s⟫_ℂ +
-          ⟪opExpVec A v s, (-Complex.I) • A (opExpVec A v s)⟫_ℂ).re) s :=
+        ((⟪opExpVec A v s, (-Complex.I) • A (opExpVec A v s)⟫_ℂ +
+          ⟪(-Complex.I) • A (opExpVec A v s), opExpVec A v s⟫_ℂ).re) s :=
       Complex.reCLM.hasFDerivAt.comp_hasDerivAt s hinner_d
-    have hzero_val : (⟪(-Complex.I) • A (opExpVec A v s), opExpVec A v s⟫_ℂ +
-        ⟪opExpVec A v s, (-Complex.I) • A (opExpVec A v s)⟫_ℂ).re = 0 := by
+    have hzero_val : (⟪opExpVec A v s, (-Complex.I) • A (opExpVec A v s)⟫_ℂ +
+        ⟪(-Complex.I) • A (opExpVec A v s), opExpVec A v s⟫_ℂ).re = 0 := by
       rw [inner_smul_left, inner_smul_right, hAsym (opExpVec A v s) (opExpVec A v s)]
-      simp [Complex.conj_I, Complex.add_re]
+      simp [Complex.conj_I]
     rw [hzero_val] at hre_d
     refine hre_d.congr_of_eventuallyEq (Eventually.of_forall fun r => ?_)
     exact (inner_self_eq_norm_sq (𝕜 := ℂ) (opExpVec A v r)).symm
@@ -852,7 +858,8 @@ theorem schrodingerOrbit_all_time_confinement {X : HalfLine →L[ℂ] HalfLine}
   · intro t
     obtain ⟨ht, hHt⟩ := hH_on_embed (φ t)
     refine ⟨ht, ?_⟩
-    have hd := (embedDoubledCyclic X j).hasFDerivAt.comp_hasDerivAt t (hφ_deriv t)
+    have hd := ((embedDoubledCyclic X j).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t (hφ_deriv t)
+    change HasDerivAt ψ (embedDoubledCyclic X j ((-Complex.I) • Hj (φ t))) t at hd
     rw [map_smul] at hd
     rw [hHt]
     exact hd
