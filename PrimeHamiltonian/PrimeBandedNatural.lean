@@ -81,6 +81,7 @@ section CompactSpectralEnumeration
 
 variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
+omit [CompleteSpace E] in
 /-- Core Hilbert-space compactness obstruction: a compact operator `T : E →L[ℂ] E` cannot map an
 infinite sequence of unit vectors to pairwise orthogonal vectors of norm uniformly bounded below
 by `ε > 0`. -/
@@ -171,7 +172,6 @@ theorem posEigVal_above_finite {T : E →L[ℂ] E} (hc : IsCompactOperator T) (h
     exact hge
   exact not_exists_orth_image_bounded_below hc hε v hv_norm hv_orth hv_lb
 
-omit [CompleteSpace E] in
 /-- Every positive eigenspace of a compact operator `T : E →L[ℂ] E` is finite-dimensional. -/
 theorem eigenspace_finiteDimensional {T : E →L[ℂ] E} (hc : IsCompactOperator T)
     {r : ℝ} (hr : 0 < r) :
@@ -265,7 +265,10 @@ theorem eigenspace_finiteDimensional {T : E →L[ℂ] E} (hc : IsCompactOperator
       have hcast : (⟨i.val, Nat.lt_succ_of_lt (lt_of_lt_of_le i.isLt hmk)⟩ : Fin (k + 1)) =
           (⟨i.val, lt_of_lt_of_le i.isLt hmk⟩ : Fin k).castSucc := rfl
       rw [hcast]
-      exact (Fin.snoc_castSucc (α := fun _ => E) (build k).1 _ ⟨i.val, lt_of_lt_of_le i.isLt hmk⟩).trans (ih i)
+      change Fin.snoc (α := fun _ => E) (build k).1 _ (⟨i.val, lt_of_lt_of_le i.isLt hmk⟩ : Fin k).castSucc =
+        (build m).1 i
+      rw [Fin.snoc_castSucc]
+      exact ih i
   let v : ℕ → E := fun n => (build (n + 1)).1 (Fin.last n)
   have hv_mem : ∀ n, v n ∈ V := fun n => (build (n + 1)).2.1 (Fin.last n)
   have hv_norm : ∀ n, ‖v n‖ = 1 := fun n => (build (n + 1)).2.2.1 (Fin.last n)
@@ -701,6 +704,7 @@ theorem primeBandedSeed_sa : IsSelfAdjoint primeBandedSeed := by
       rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (primeSortedEig_pos n)]
       exact primeSortedEig_le_zero n)).isSymmetric (brickworkU.symm x) (brickworkU.symm y)
   change ⟪(primeDiagOp : HalfLine →ₗ[ℂ] HalfLine) (brickworkU.symm x), brickworkU.symm y⟫_ℂ = _
+  unfold primeDiagOp
   rw [hsym]
   change ⟪brickworkU.symm x, primeDiagOp (brickworkU.symm y)⟫_ℂ = _
   rw [← brickworkU.inner_map_map, brickworkU.apply_symm_apply]
@@ -1032,6 +1036,7 @@ noncomputable def primeBandedStageSequence : BandedStageSequence where
         exact (primeStageDiag_le n m).trans (primeSortedEig_le_zero m))).isSymmetric
       (brickworkU.symm x) (brickworkU.symm y)
     change ⟪(primeStageDiagOp n : HalfLine →ₗ[ℂ] HalfLine) (brickworkU.symm x), brickworkU.symm y⟫_ℂ = _
+    unfold primeStageDiagOp
     rw [hsym]
     change ⟪brickworkU.symm x, primeStageDiagOp n (brickworkU.symm y)⟫_ℂ = _
     rw [← brickworkU.inner_map_map, brickworkU.apply_symm_apply]

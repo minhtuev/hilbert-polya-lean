@@ -158,11 +158,11 @@ theorem eigMult_primeGradedX_eq_level_d (h : HilbertPolya.PrimeEstimate.PrimeSum
 noncomputable def posEigIndexEquivLevel (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
     PosEigIndex primeGradedX ≃ (Σ q : Level, Fin q.d) :=
   Equiv.sigmaCongr (posEigValEquivLevel h) fun r =>
-    Equiv.cast (by
+    finCongr (by
       have hr : r = (posEigValEquivLevel h).symm (posEigValEquivLevel h r) :=
         ((posEigValEquivLevel h).symm_apply_apply r).symm
       conv_lhs => rw [hr]
-      rw [eigMult_primeGradedX_eq_level_d h])
+      exact eigMult_primeGradedX_eq_level_d h (posEigValEquivLevel h r))
 
 lemma posEigIndexEquivLevel_x (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
     (idx : PosEigIndex primeGradedX) :
