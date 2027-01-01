@@ -179,7 +179,7 @@ theorem primeGradedX_posEigIndex_infinite (h : HilbertPolya.PrimeEstimate.PrimeS
   have : Infinite (Σ q : Level, Fin q.d) :=
     Infinite.of_injective (fun q : Level => (⟨q, ⟨0, q.d_pos⟩⟩ : Σ q : Level, Fin q.d))
       (fun a b hab => by simpa using congrArg Sigma.fst hab)
-  exact Equiv.infinite_iff (posEigIndexEquivLevel h) |>.mpr inferInstance
+  exact Infinite.of_injective (posEigIndexEquivLevel h).symm (posEigIndexEquivLevel h).symm.injective
 
 /-- Canonical decreasing bijection `ℕ ≃ (Σ q : Level, Fin q.d)` induced by `primeSortedEig` under
 `PrimeSumEstimate`. -/

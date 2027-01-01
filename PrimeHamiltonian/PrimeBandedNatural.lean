@@ -107,11 +107,13 @@ private theorem not_exists_orth_image_bounded_below {T : E →L[ℂ] E} (hc : Is
   have ho : ⟪T (v (φ N)), T (v (φ (N + 1)))⟫_ℂ = 0 := horth (φ N) (φ (N + 1)) hne
   have hpyth : ‖T (v (φ N)) - T (v (φ (N + 1)))‖ ^ 2 =
       ‖T (v (φ N))‖ ^ 2 + ‖T (v (φ (N + 1)))‖ ^ 2 := by
-    have hre := norm_sub_sq_real (T (v (φ N))) (T (v (φ (N + 1))))
-    have hinner_re : @inner ℝ E _ (T (v (φ N))) (T (v (φ (N + 1)))) = 0 := by
-      change (⟪T (v (φ N)), T (v (φ (N + 1)))⟫_ℂ).re = 0
-      rw [ho, Complex.zero_re]
-    rw [hinner_re] at hre
+    have h1 := inner_self_eq_norm_sq (𝕜 := ℂ) (T (v (φ N)) - T (v (φ (N + 1))))
+    have h2 := inner_self_eq_norm_sq (𝕜 := ℂ) (T (v (φ N)))
+    have h3 := inner_self_eq_norm_sq (𝕜 := ℂ) (T (v (φ (N + 1))))
+    have ho' : ⟪T (v (φ (N + 1))), T (v (φ N))⟫_ℂ = 0 := by
+      rw [← inner_conj_symm, ho, map_zero]
+    rw [inner_sub_left, inner_sub_right, inner_sub_right, ho, ho', sub_zero, zero_sub,
+      sub_neg_eq_add, Complex.add_re] at h1
     linarith
   have hlb1 : ε ^ 2 ≤ ‖T (v (φ N))‖ ^ 2 := by nlinarith [hlb (φ N), hε]
   have hlb2 : ε ^ 2 ≤ ‖T (v (φ (N + 1)))‖ ^ 2 := by nlinarith [hlb (φ (N + 1)), hε]
@@ -576,10 +578,11 @@ theorem primeSortedEig_lt_one (n : ℕ) : primeSortedEig n < 1 := by
 
 theorem primeSortedEig_antitone : Antitone primeSortedEig := by
   intro m n hmn
-  unfold primeSortedEig
-  split_ifs with h
-  · exact eigRankEquiv_antitone primeGradedX_compact primeGradedX_sa h hmn
-  · have hm_pos : 0 < rvmDiagSeq m := rvmDiagSeq_pos m
+  by_cases h : Infinite (PosEigIndex primeGradedX)
+  · simp only [primeSortedEig, h, ↓reduceDIte]
+    exact eigRankEquiv_antitone primeGradedX_compact primeGradedX_sa h hmn
+  · simp only [primeSortedEig, h, ↓reduceDIte]
+    have hm_pos : 0 < rvmDiagSeq m := rvmDiagSeq_pos m
     have hle : rvmDiagSeq m ≤ rvmDiagSeq n := rvmDiagSeq_strictMono.monotone hmn
     exact inv_anti₀ (by positivity) (by nlinarith)
 
@@ -587,27 +590,18 @@ theorem primeSortedEig_le_zero (n : ℕ) : primeSortedEig n ≤ primeSortedEig 0
   primeSortedEig_antitone (Nat.zero_le n)
 
 theorem primeSortedEig_tendsto_zero : Tendsto primeSortedEig atTop (𝓝 0) := by
-  unfold primeSortedEig
-  split_ifs with h
-  · exact eigRankEquiv_tendsto_zero primeGradedX_compact primeGradedX_sa h
-  · have hsub : ∀ n : ℕ, 0 ≤ (1 + (rvmDiagSeq n) ^ 2)⁻¹ := fun _ => by positivity
-    refine squeeze_zero hsub (fun n => le_rfl) ?_
-    have hbound : ∀ n : ℕ, 2 ≤ n → (1 + (rvmDiagSeq n) ^ 2)⁻¹ ≤
-        (1 + (2 * Real.pi * ((n + 1 : ℕ) : ℝ) / Real.log ((n + 1 : ℕ) : ℝ)) ^ 2)⁻¹ := by
-      intro n hn
-      have hge := rvmDiagSeq_ge_two_pi_div_log hn
-      have hlog_pos : 0 < Real.log ((n + 1 : ℕ) : ℝ) := by
-        apply Real.log_pos
-        have : (2 : ℝ) < ((n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 < n + 1)
-        linarith
-      have hpos : 0 < 2 * Real.pi * ((n + 1 : ℕ) : ℝ) / Real.log ((n + 1 : ℕ) : ℝ) := by positivity
-      exact inv_anti₀ (by positivity) (by nlinarith)
+  by_cases h : Infinite (PosEigIndex primeGradedX)
+  · have heq : primeSortedEig = fun n =>
+        ((eigRankEquiv primeGradedX_compact primeGradedX_sa h).symm n).1.1 := by
+      funext n; simp only [primeSortedEig, h, ↓reduceDIte]
+    rw [heq]
+    exact eigRankEquiv_tendsto_zero primeGradedX_compact primeGradedX_sa h
+  · have heq : primeSortedEig = fun n => (1 + (rvmDiagSeq n) ^ 2)⁻¹ := by
+      funext n; simp only [primeSortedEig, h, ↓reduceDIte]
+    rw [heq]
     have hrvm_atTop : Tendsto rvmDiagSeq atTop atTop := by
       rw [tendsto_atTop_atTop]
       intro b
-      have hlog_le : ∀ x : ℝ, 0 < x → Real.log x ≤ x - 1 := fun x hx => by
-        linarith [Real.log_le_sub_one_of_pos hx]
-      -- Even simpler: `rvmDiagSeq n ≥ 2π * √(n+1)` for `n ≥ 2` since `log y ≤ √y` for `y > 0`!
       obtain ⟨N, hN⟩ := exists_nat_gt (max (|b| / Real.pi) 2 ^ 2)
       refine ⟨N + 2, fun n hn => ?_⟩
       have hn2 : 2 ≤ n := by omega

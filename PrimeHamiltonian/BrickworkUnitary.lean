@@ -695,9 +695,9 @@ theorem brickworkConj_diag_comm_cut (d : ℕ → ℂ) (M : ℝ) (hM : 0 ≤ M)
     brickworkConj (coordProj m) * brickworkConj (diagOp d M hM hd) =
       brickworkConj (diagOp d M hM hd) * brickworkConj (coordProj m) := by
   apply ContinuousLinearMap.ext; intro x
-  rw [ContinuousLinearMap.mul_apply_eq_comp, ContinuousLinearMap.mul_apply_eq_comp,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-    brickworkConj_apply, brickworkConj_apply, brickworkConj_apply, brickworkConj_apply,
+  change brickworkConj (coordProj m) (brickworkConj (diagOp d M hM hd) x) =
+    brickworkConj (diagOp d M hM hd) (brickworkConj (coordProj m) x)
+  rw [brickworkConj_apply, brickworkConj_apply, brickworkConj_apply, brickworkConj_apply,
     brickworkU.symm_apply_apply, brickworkU.symm_apply_apply]
   congr 1
   ext n
@@ -789,9 +789,7 @@ theorem brickworkConj_diag_entry_odd_even (d : ℕ → ℂ) (M : ℝ) (hM : 0 �
     rw [evenLayer_symm_apply]
     by_cases hr0 : r = 0
     · subst hr0
-      have hne1 : (0 : ℕ) ≠ 2 * k + 1 := by omega
-      have hne2 : (0 : ℕ) ≠ 2 * k + 2 := by omega
-      simp [hne1, hne2, stdBasis, lp.single_apply]
+      simp [stdBasis, lp.single_apply]
     · by_cases hr1 : r = 2 * k + 1
       · subst hr1
         have hodd : (2 * k + 1) % 2 = 1 := by omega
@@ -824,14 +822,11 @@ theorem brickworkConj_diag_entry_odd_even (d : ℕ → ℂ) (M : ℝ) (hM : 0 �
     rw [evenLayer_symm_apply]
     by_cases hr0 : r = 0
     · subst hr0
-      have hne1 : (0 : ℕ) ≠ 2 * k + 1 := by omega
-      have hne2 : (0 : ℕ) ≠ 2 * k + 2 := by omega
-      simp [hne1, hne2, stdBasis, lp.single_apply]
+      simp [stdBasis, lp.single_apply]
     · by_cases hr1 : r = 2 * k + 1
       · subst hr1
         have hodd : (2 * k + 1) % 2 = 1 := by omega
-        have hadd : 2 * k + 1 + 1 = 2 * k + 2 := by omega
-        simp only [hr0, hodd, hadd, ↓reduceIte, stdBasis, lp.single_apply_self]
+        simp only [hr0, hodd, ↓reduceIte, stdBasis, lp.single_apply_self]
         rw [lp.single_apply_ne (E := fun _ : ℕ => ℂ) 2 (2 * k + 2) (1 : ℂ) (by omega)]
         ring
       · by_cases hr2 : r = 2 * k + 2
@@ -883,10 +878,9 @@ theorem brickworkConj_diag_entry_odd_even (d : ℕ → ℂ) (M : ℝ) (hM : 0 �
         · subst h2
           have hm : (2 * k + 2) % 2 = 0 := by omega
           simp only [hm, h0, h1, ↓reduceIte, he1]
-          have hne1 : 2 * k + 2 ≠ 2 * k + 1 := by omega
           have hne2 : 2 * k + 2 + 1 ≠ 2 * k + 1 := by omega
           have hne3 : 2 * k + 2 + 1 ≠ 2 * k + 2 := by omega
-          simp only [hne1, hne2, hne3, ↓reduceIte, add_zero, mul_neg]
+          simp only [hne2, hne3, ↓reduceIte, add_zero, mul_neg]
           rw [cRotS_mul_self]
         · by_cases h3 : m = 2 * k + 3
           · subst h3
@@ -894,9 +888,7 @@ theorem brickworkConj_diag_entry_odd_even (d : ℕ → ℂ) (M : ℝ) (hM : 0 �
             have hsub : 2 * k + 3 - 1 = 2 * k + 2 := by omega
             simp only [hm, h0, h1, h2, hsub, ↓reduceIte, he1]
             have hne1 : 2 * k + 2 ≠ 2 * k + 1 := by omega
-            have hne2 : 2 * k + 3 ≠ 2 * k + 1 := by omega
-            have hne3 : 2 * k + 3 ≠ 2 * k + 2 := by omega
-            simp only [hne1, hne2, hne3, ↓reduceIte, neg_neg, add_zero]
+            simp only [hne1, ↓reduceIte, neg_neg, add_zero]
             exact cRotS_mul_self
           · simp only [h0, h1, h2, h3, ↓reduceIte]
             by_cases hm : m % 2 = 0
@@ -940,10 +932,9 @@ theorem brickworkConj_diag_entry_odd_even (d : ℕ → ℂ) (M : ℝ) (hM : 0 �
         · subst h2
           have hm : (2 * k + 2) % 2 = 0 := by omega
           simp only [hm, h0, h1, ↓reduceIte, he2]
-          have hne1 : 2 * k + 2 ≠ 2 * k + 1 := by omega
           have hne2 : 2 * k + 2 + 1 ≠ 2 * k + 1 := by omega
           have hne3 : 2 * k + 2 + 1 ≠ 2 * k + 2 := by omega
-          simp only [hne1, hne2, hne3, ↓reduceIte, add_zero]
+          simp only [hne2, hne3, ↓reduceIte, add_zero]
           exact cRotS_mul_self
         · by_cases h3 : m = 2 * k + 3
           · subst h3
@@ -951,9 +942,7 @@ theorem brickworkConj_diag_entry_odd_even (d : ℕ → ℂ) (M : ℝ) (hM : 0 �
             have hsub : 2 * k + 3 - 1 = 2 * k + 2 := by omega
             simp only [hm, h0, h1, h2, hsub, ↓reduceIte, he2]
             have hne1 : 2 * k + 2 ≠ 2 * k + 1 := by omega
-            have hne2 : 2 * k + 3 ≠ 2 * k + 1 := by omega
-            have hne3 : 2 * k + 3 ≠ 2 * k + 2 := by omega
-            simp only [hne1, hne2, hne3, ↓reduceIte, add_zero, mul_neg]
+            simp only [hne1, ↓reduceIte, add_zero, mul_neg]
             rw [cRotS_mul_self]
           · simp only [h0, h1, h2, h3, ↓reduceIte]
             by_cases hm : m % 2 = 0
@@ -969,8 +958,8 @@ theorem brickworkConj_diag_entry_odd_even (d : ℕ → ℂ) (M : ℝ) (hM : 0 �
               simp only [hm, ↓reduceIte, he2, ha, hb, hc, hd', neg_zero, add_zero, mul_zero]
   let S : Finset ℕ := {2 * k, 2 * k + 1, 2 * k + 2, 2 * k + 3}
   rw [tsum_eq_sum (s := S)]
-  · have hS0 : (2 * k) ∉ ({2 * k + 1, 2 * k + 2, 2 * k + 3} : Finset ℕ) := by simp; omega
-    have hS1 : (2 * k + 1) ∉ ({2 * k + 2, 2 * k + 3} : Finset ℕ) := by simp; omega
+  · have hS0 : (2 * k) ∉ ({2 * k + 1, 2 * k + 2, 2 * k + 3} : Finset ℕ) := by simp
+    have hS1 : (2 * k + 1) ∉ ({2 * k + 2, 2 * k + 3} : Finset ℕ) := by simp
     have hS2 : (2 * k + 2) ≠ (2 * k + 3) := by omega
     simp only [S, Finset.sum_insert hS0, Finset.sum_insert hS1, Finset.sum_pair hS2]
     rw [diagOp_apply, diagOp_apply, diagOp_apply, diagOp_apply,
