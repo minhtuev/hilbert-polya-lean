@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency offline verification suite for hilbert-polya-lean (96-module layout).
+"""Zero-dependency offline verification suite for hilbert-polya-lean (99-module layout).
 
 Requires Python 3.11 or later. Checks the frozen source and evidence inventory,
 comment-stripped syntax, local import graph and per-library roots, qualified
@@ -106,7 +106,7 @@ EXPECTED_MODULES: set[str] = {
     "ModularEndpoint.ScatteringInnerProperties",
     "ModularEndpoint.HardyModelSpace",
     "ModularEndpoint.UnboundedNormalEndpoint",
-    # PrimeHamiltonian (17 modules, Mathlib + HilbertPolya bridge)
+    # PrimeHamiltonian (20 modules, Mathlib + HilbertPolya bridge)
     "PrimeHamiltonian.RotationStencil",
     "PrimeHamiltonian.PowersStormer",
     "PrimeHamiltonian.NewtonPeeling",
@@ -121,9 +121,12 @@ EXPECTED_MODULES: set[str] = {
     "PrimeHamiltonian.BandedAssembly",
     "PrimeHamiltonian.SpectralEquivalences",
     "PrimeHamiltonian.ConcreteBandedOperator",
+    "PrimeHamiltonian.BrickworkUnitary",
+    "PrimeHamiltonian.PrimeBandedNatural",
     "PrimeHamiltonian.UnboundedChiralHamiltonian",
     "PrimeHamiltonian.DynamicalConfinement",
     "PrimeHamiltonian.BandedPrimeRealization",
+    "PrimeHamiltonian.PrimeBandedSpectrum",
 }
 
 
@@ -187,14 +190,14 @@ def strip_lean_comments(text: str) -> str:
 # of the specified tag. These checks detect drift. They cannot authenticate
 # the historical build environment or check the mathematical scope of proofs.
 SOURCE_COMMIT = "741e7e68b8fe5253da3b7e536ba73edc261a37e2"
-SOURCE_PIN = "71a31a9a01fae5b9f987e9edfe907baa8e56c33fc9a8736ad6e65c00655afa36"
-EVIDENCE_PIN = "c6ccecb818a93f2bdde89b704699e15694393d8dadcd32838cfe25826b153e89"
-REFERENCE_PIN = "6298f89faa8991da461d28a232720a7b68b68269bc836154250158bec09b2628"
+SOURCE_PIN = "93fd96fdb47b2626d3f623f8a6a6ee6b4209e162ef08dd283cf83832a6dce190"
+EVIDENCE_PIN = "339b45429b4b42039496fc28dad04dc33b11d81414719490935589bed7568cbc"
+REFERENCE_PIN = "24e051856f06b3380edae0b653971085697c7cb48c2ff8513d4b06a322f0f8d7"
 MATHLIB_REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 UPSTREAM_REV = "c592e91eb8f41bfd149227c09460fae0c17bf3c5"
 TOOLCHAIN = "leanprover/lean4:v4.36.0"
 ALLOWED_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
-COMPARATORS = {"modular": 37, "banded_assembly": 31, "banded_equiv": 8, "jacobi": 4}
+COMPARATORS = {"modular": 37, "banded_assembly": 42, "banded_equiv": 8, "jacobi": 4}
 # The seven listed inputs were not distributed. Both the file names and the
 # recorded hashes are pinned, including the two manifests in EVIDENCE_PIN.
 OMITTED = {
@@ -266,13 +269,13 @@ def check_comparators(graph: dict[str, set[str]], members: dict[str, set[str]]) 
             require(t not in names, f"Duplicate comparator theorem: {t}")
             names.add(t)
         union.update(reached)
-    require(len(names) == 80 and len(union) >= 74, f"Comparator lists or local module imports changed: {len(names)} roots, {len(union)} modules")
+    require(len(names) == 91 and len(union) >= 77, f"Comparator lists or local module imports changed: {len(names)} roots, {len(union)} modules")
     print(f"      Comparator inventory only: {len(names)} roots, 4 configurations, {len(union)} local modules in the import union.")
 
 
 def check_paper_map(pmap: dict, members: dict[str, set[str]]) -> None:
     expected = {
-        "schema_version": 1, "version": "3.2.0", "source_commit": SOURCE_COMMIT,
+        "schema_version": 1, "version": "3.3.0", "source_commit": SOURCE_COMMIT,
         "repository": "https://github.com/minhtuev/hilbert-polya-lean",
         "lean_toolchain": TOOLCHAIN, "mathlib_rev": MATHLIB_REV,
         "upstream_rh_rev": UPSTREAM_REV, "concept_doi": "10.5281/zenodo.25677018",
@@ -286,7 +289,7 @@ def check_paper_map(pmap: dict, members: dict[str, set[str]]) -> None:
     ids = {"PrimeJacobi": "2612.07052v1", "PrimeHamiltonian": "2612.07477v1", "ModularEndpoint": "2612.07064v2"}
     require({k: v["hexagon_id"] for k, v in pmap["papers"].items()} == ids, "Unexpected paper IDs")
     entries = pmap["entries"]
-    require(len(entries) == 25, "Unexpected number of paper map entries")
+    require(len(entries) == 26, "Unexpected number of paper map entries")
     for i, row in enumerate(entries):
         title = f"paper map entry {i}"
         require(row["paper"] in ids and row["status"] in statuses, f"Bad paper or status in {title}")
@@ -383,7 +386,7 @@ def check_sources() -> dict[str, Path]:
             require(not hits, f"Internal identifier/ticket leak in {p.relative_to(ROOT)}: {sorted(set(hits))[:8]}")
 
     print(
-        f"[1/6] PASS: All {len(found)} Lean modules (1 Challenge + 52 HilbertPolya + 5 Audit + 7 Applied + 14 ModularEndpoint + 17 PrimeHamiltonian) verified with no extra source modules or matched internal identifiers outside the specification."
+        f"[1/6] PASS: All {len(found)} Lean modules (1 Challenge + 52 HilbertPolya + 5 Audit + 7 Applied + 14 ModularEndpoint + 20 PrimeHamiltonian) verified with no extra source modules or matched internal identifiers outside the specification."
     )
     return found
 
@@ -489,11 +492,14 @@ def check_closures_and_lakefile(source_map: dict[str, Path]) -> None:
         "PrimeHamiltonian.BandedAssembly",
         "PrimeHamiltonian.SpectralEquivalences",
         "PrimeHamiltonian.ConcreteBandedOperator",
+        "PrimeHamiltonian.BrickworkUnitary",
+        "PrimeHamiltonian.PrimeBandedNatural",
         "PrimeHamiltonian.UnboundedChiralHamiltonian",
         "PrimeHamiltonian.DynamicalConfinement",
         "PrimeHamiltonian.BandedPrimeRealization",
+        "PrimeHamiltonian.PrimeBandedSpectrum",
     ])
-    require(not ext_dev and len(ext_loc) >= 31, f"Extension closure mismatch: {len(ext_loc)} local, {len(ext_dev)} dev")
+    require(not ext_dev and len(ext_loc) >= 34, f"Extension closure mismatch: {len(ext_loc)} local, {len(ext_dev)} dev")
     all_loc, all_dev = closure([
         "Audit.CompactAudit",
         "Audit.SignedAudit",
@@ -528,11 +534,14 @@ def check_closures_and_lakefile(source_map: dict[str, Path]) -> None:
         "PrimeHamiltonian.BandedAssembly",
         "PrimeHamiltonian.SpectralEquivalences",
         "PrimeHamiltonian.ConcreteBandedOperator",
+        "PrimeHamiltonian.BrickworkUnitary",
+        "PrimeHamiltonian.PrimeBandedNatural",
         "PrimeHamiltonian.UnboundedChiralHamiltonian",
         "PrimeHamiltonian.DynamicalConfinement",
         "PrimeHamiltonian.BandedPrimeRealization",
+        "PrimeHamiltonian.PrimeBandedSpectrum",
     ])
-    require(len(all_loc) == 96 and len(all_dev) == 26, f"Combined closure mismatch: {len(all_loc)} local, {len(all_dev)} dev")
+    require(len(all_loc) == 99 and len(all_dev) == 26, f"Combined closure mismatch: {len(all_loc)} local, {len(all_dev)} dev")
 
     import tomllib
 
@@ -545,7 +554,7 @@ def check_closures_and_lakefile(source_map: dict[str, Path]) -> None:
             ("lean-toolchain", "lakefile.toml", "lake-manifest.json")]) == SOURCE_PIN,
             "Lean source/configuration differs from the reviewed tag")
     print(
-        f"[2/6] PASS: Import DAG acyclic and layer-clean (58 PrimeJacobi Mathlib-only + 31 extension Mathlib-only, 96 combined + 26 upstream Development.*); tomllib verified all 96 lakefile.toml roots."
+        f"[2/6] PASS: Import DAG acyclic and layer-clean (58 PrimeJacobi Mathlib-only + 34 extension Mathlib-only, 99 combined + 26 upstream Development.*); tomllib verified all 99 lakefile.toml roots."
     )
 
 
@@ -730,7 +739,7 @@ def check_metadata_and_privacy() -> None:
         require((ROOT / req).is_file(), f"Missing required repository file: {req}")
 
     cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    for line in ("cff-version: 1.2.0", "version: 3.2.0", 'doi: "10.5281/zenodo.25677018"',
+    for line in ("cff-version: 1.2.0", "version: 3.3.0", 'doi: "10.5281/zenodo.25677018"',
                  f'    commit: "{UPSTREAM_REV}"', f'    commit: "{MATHLIB_REV}"'):
         require(line in cff.splitlines(), f"Missing CFF record {line}")
     require(cff.count("    authors:") == 5, "CFF references need authors")

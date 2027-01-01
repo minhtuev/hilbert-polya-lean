@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "https://github.com/minhtuev/hilbert-polya-lean",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "upstream_rh_rev": "c592e91eb8f41bfd149227c09460fae0c17bf3c5",
@@ -340,7 +340,39 @@
         "PrimeHamiltonian.BandedPrimeRealization.conditional_chain_from_window",
         "PrimeHamiltonian.BandedPrimeRealization.banded_zeta_realization_of_estimate"
       ],
-      "scope_note": "For any injective compact positive strict contraction X with polynomial radius-four confinement, proves unbounded self-adjointness of H = R^(-1), exact Paired H K, compact shifted resolvents, chiral +-z symmetry, radius-four confinement for K_0 and Q, and exact all-time unitary Schrödinger evolution exp(-i t H) confined to radius 4. Constructs the infinite pi/4-rotation brickwork unitary U = U_e U_o, proves a genuinely non-diagonal InjectiveCompactBandedStageSequence witness (brickworkRvmSeed_nondiagonal, commuting spectral projections with cut leakage >= 1/4 at every even cut 2k+2), and proves the direct PrimeRampWindow conditional chain. Under PrimeSumEstimate, banded_zeta_realization_of_estimate gives a bandwidth-<=4 all-time confined chiral Hamiltonian with exact compact and signed zeta-zero spectrum, but zetaBandSeed h is constructed directly from HilbertPolya.DirectSpectrum.Level (zeta zeros) via levelIndexEquiv h conjugated by brickworkU (NOT prime-built and NOT #hp_natural). Intrinsic prime-only Tarski-QE finite-stage selection (Section 4) remains paper-only."
+      "scope_note": "For any injective compact positive strict contraction X with polynomial radius-four confinement, proves unbounded self-adjointness of H = R^(-1), exact Paired H K, compact shifted resolvents, chiral +-z symmetry, radius-four confinement for K_0 and Q, and exact all-time unitary Schrödinger evolution exp(-i t H) confined to radius 4. Constructs the infinite pi/4-rotation brickwork unitary U = U_e U_o (factored into BrickworkUnitary), proves a genuinely non-diagonal InjectiveCompactBandedStageSequence witness (brickworkRvmSeed_nondiagonal, commuting spectral projections with cut leakage >= 1/4 at every even cut 2k+2), and proves the direct PrimeRampWindow conditional chain. Under PrimeSumEstimate, banded_zeta_realization_of_estimate constructs zetaBandSeed h directly from Level (NOT prime-built and NOT #hp_natural); see the #hp_natural prime-built upgrade immediately below."
+    },
+    {
+      "paper": "PrimeHamiltonian",
+      "item": "Theorem 1.1 & Sections 4–5, 8: Intrinsic #hp_natural prime-built banded chiral Hamiltonian, genuinely non-constant growing-block stage sequence, and conditional spectral identification",
+      "status": "conditional",
+      "lean_modules": [
+        "PrimeHamiltonian.BrickworkUnitary",
+        "PrimeHamiltonian.PrimeBandedNatural",
+        "PrimeHamiltonian.PrimeBandedSpectrum"
+      ],
+      "lean_declarations": [
+        "PrimeHamiltonian.BrickworkUnitary.brickworkU",
+        "PrimeHamiltonian.BrickworkUnitary.brickworkConj_diag_entry_odd_even",
+        "PrimeHamiltonian.PrimeBandedNatural.eigRankEquiv_antitone",
+        "PrimeHamiltonian.PrimeBandedNatural.primeSortedEig",
+        "PrimeHamiltonian.PrimeBandedNatural.primeBandedSeed",
+        "PrimeHamiltonian.PrimeBandedNatural.primeBandedK",
+        "PrimeHamiltonian.PrimeBandedNatural.primeBandedBoundedInv",
+        "PrimeHamiltonian.PrimeBandedNatural.primeBandedHamiltonian",
+        "PrimeHamiltonian.PrimeBandedNatural.primeBandedSeed_infinitely_nondiagonal",
+        "PrimeHamiltonian.PrimeBandedNatural.primeBandedSeed_even_cut_properties",
+        "PrimeHamiltonian.PrimeBandedNatural.primeInductiveStage",
+        "PrimeHamiltonian.PrimeBandedNatural.primeInductiveStage_nonconstant",
+        "PrimeHamiltonian.PrimeBandedNatural.assembledSeed_primeBandedStageSequence",
+        "PrimeHamiltonian.PrimeBandedSpectrum.primeBandedInjectiveCompactSequence_limit_and_nonconstant",
+        "PrimeHamiltonian.PrimeBandedSpectrum.eigMult_primeGradedX_eq_level_d",
+        "PrimeHamiltonian.PrimeBandedSpectrum.primeGradedX_posEigIndex_infinite",
+        "PrimeHamiltonian.PrimeBandedSpectrum.primeSortedEig_eq_level_x",
+        "PrimeHamiltonian.PrimeBandedSpectrum.primeBanded_realization_of_estimate",
+        "PrimeHamiltonian.PrimeBandedSpectrum.primeBanded_realization_of_window"
+      ],
+      "scope_note": "Brings Construction II to #hp_natural prime-built parity with Construction I: primeSortedEig, primeBandedSeed, primeBandedK, primeBandedBoundedInv, primeBandedHamiltonian, and the genuinely non-constant growing-block inductive stage sequence primeInductiveStage are defined in zero-free modules with zero riemannZeta/Level/RiemannHypothesis dependencies (all passing #hp_natural). Unconditionally proves compactness, self-adjointness, positivity, injectivity, ||X|| < 1, all-power radius-four confinement, infinitely many nonzero off-diagonal entries without simplicity-of-zeros assumptions, commuting spectral cuts with leakage >= 1/4 >= 1/8, and non-constant stage assembly primeInductiveStage n -> primeBandedSeed. Under PrimeSumEstimate (or directly from PrimeRampWindow), proves Infinite (PosEigIndex primeGradedX) (so the RvM fallback is never triggered), IsHilbertPolyaCompact primeBandedK, IsHilbertPolyaUnboundedStrip primeBandedHamiltonian, compact shifted resolvents, chiral anticommutation, and all-time unitary Schrödinger evolution confinement. Honest scope disclosure: primeSortedEig extracts its prime-side eigenvalues intrinsically from Construction I's #hp_natural graded operator primeGradedX rather than the standalone Section 4 Tarski-QE / multi-scale L_{b,k} rational-enclosure algorithm of Hexagon 2612.07477v1, which remains a paper argument."
     },
     {
       "paper": "PrimeHamiltonian",

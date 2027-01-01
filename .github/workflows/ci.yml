@@ -21,7 +21,7 @@ jobs:
         run: python3 -B scripts/verify_export.py
 
   lean-conditional-build:
-    name: Lean 4.36.0 Conditional Build (89 Mathlib-only modules)
+    name: Lean 4.36.0 Conditional Build (92 Mathlib-only modules)
     runs-on: ubuntu-latest
     needs: offline-audit
     steps:
@@ -156,6 +156,30 @@ jobs:
               r"'ModularEndpoint\.UnboundedNormalEndpoint\.endpointSemigroup_sharpened_wall_of_defect_zero' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'ModularEndpoint\.UnboundedNormalEndpoint\.unbounded_modular_endpoint_theorem' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
               r"'ModularEndpoint\.UnboundedNormalEndpoint\.nonempty_nontrivial_unboundedModularEndpointModel' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              # v3.3.0 Construction II #hp_natural prime-built parity
+              r"PrimeHamiltonian\.BrickworkUnitary\.brickworkU: no forbidden dependencies \(\d+ constants checked\)",
+              r"PrimeHamiltonian\.PrimeBandedNatural\.primeSortedEig: no forbidden dependencies \(\d+ constants checked\)",
+              r"PrimeHamiltonian\.PrimeBandedNatural\.primeBandedSeed: no forbidden dependencies \(\d+ constants checked\)",
+              r"PrimeHamiltonian\.PrimeBandedNatural\.primeBandedK: no forbidden dependencies \(\d+ constants checked\)",
+              r"PrimeHamiltonian\.PrimeBandedNatural\.primeBandedBoundedInv: no forbidden dependencies \(\d+ constants checked\)",
+              r"PrimeHamiltonian\.PrimeBandedNatural\.primeBandedHamiltonian: no forbidden dependencies \(\d+ constants checked\)",
+              r"PrimeHamiltonian\.PrimeBandedNatural\.primeInductiveStage: no forbidden dependencies \(\d+ constants checked\)",
+              r"PrimeHamiltonian\.PrimeBandedNatural\.primeBandedStageSequence: no forbidden dependencies \(\d+ constants checked\)",
+              r"'PrimeHamiltonian\.BrickworkUnitary\.brickworkConj_diag_entry_odd_even' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedNatural\.posEigVal_above_finite' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedNatural\.eigenspace_finiteDimensional' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedNatural\.eigRankEquiv_antitone' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedNatural\.primeBandedSeed_compact' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedNatural\.primeBandedSeed_infinitely_nondiagonal' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedNatural\.primeBandedSeed_even_cut_properties' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedNatural\.primeInductiveStage_nonconstant' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedNatural\.assembledSeed_primeBandedStageSequence' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedSpectrum\.primeBandedInjectiveCompactSequence_limit_and_nonconstant' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedSpectrum\.eigMult_primeGradedX_eq_level_d' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedSpectrum\.primeGradedX_posEigIndex_infinite' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedSpectrum\.primeSortedEig_eq_level_x' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedSpectrum\.primeBanded_realization_of_estimate' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
+              r"'PrimeHamiltonian\.PrimeBandedSpectrum\.primeBanded_realization_of_window' depends on axioms: \[propext,\s*Classical\.choice,\s*Quot\.sound\]",
           ]
           missing = [p for p in patterns if not re.search(p, log)]
           if missing:

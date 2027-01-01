@@ -145,7 +145,10 @@ roots = [
   "PrimeHamiltonian.BandedAssembly",
   "PrimeHamiltonian.SpectralEquivalences",
   "PrimeHamiltonian.ConcreteBandedOperator",
+  "PrimeHamiltonian.BrickworkUnitary",
+  "PrimeHamiltonian.PrimeBandedNatural",
   "PrimeHamiltonian.UnboundedChiralHamiltonian",
   "PrimeHamiltonian.DynamicalConfinement",
   "PrimeHamiltonian.BandedPrimeRealization",
+  "PrimeHamiltonian.PrimeBandedSpectrum",
 ]
