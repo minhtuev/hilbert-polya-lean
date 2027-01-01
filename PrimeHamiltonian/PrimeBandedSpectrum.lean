@@ -61,7 +61,6 @@ open PrimeHamiltonian.DynamicalConfinement
 open PrimeHamiltonian.BandedPrimeRealization
 open PrimeHamiltonian.PrimeBandedNatural
 open ModularEndpoint.SpectralEndpoint
-open HilbertPolya.PrimeJacobi
 open HilbertPolya.DirectSpectrum
 open HilbertPolya.DirectSpectrum.Raw
 

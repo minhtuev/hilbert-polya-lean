@@ -72,7 +72,6 @@ open PrimeHamiltonian.BandedAssembly
 open PrimeHamiltonian.ConcreteBandedOperator
 open PrimeHamiltonian.BrickworkUnitary
 open ModularEndpoint.SpectralEndpoint
-open HilbertPolya.PrimeJacobi
 open HilbertPolya.DirectSpectrum
 open HilbertPolya.DirectSpectrum.Raw
 
@@ -113,12 +112,13 @@ private theorem not_exists_orth_image_bounded_below {T : E →L[ℂ] E} (hc : Is
     have ho' : ⟪T (v (φ (N + 1))), T (v (φ N))⟫_ℂ = 0 := by
       rw [← inner_conj_symm, ho, map_zero]
     rw [inner_sub_left, inner_sub_right, inner_sub_right, ho, ho', sub_zero, zero_sub,
-      sub_neg_eq_add, Complex.add_re] at h1
+      sub_neg_eq_add, map_add] at h1
     linarith
   have hlb1 : ε ^ 2 ≤ ‖T (v (φ N))‖ ^ 2 := by nlinarith [hlb (φ N), hε]
   have hlb2 : ε ^ 2 ≤ ‖T (v (φ (N + 1)))‖ ^ 2 := by nlinarith [hlb (φ (N + 1)), hε]
   have hlt_sq : ‖T (v (φ N)) - T (v (φ (N + 1)))‖ ^ 2 < ε ^ 2 := by
     nlinarith [norm_nonneg (T (v (φ N)) - T (v (φ (N + 1)))), hdist, hε]
+  have hεsq : 0 < ε ^ 2 := sq_pos_of_pos hε
   linarith
 
 /-- For any compact self-adjoint operator `T` and any `ε > 0`, there are only finitely many
@@ -154,13 +154,15 @@ theorem posEigVal_above_finite {T : E →L[ℂ] E} (hc : IsCompactOperator T) (h
     have hne_val : ((emb i).1 : ℂ) ≠ ((emb j).1 : ℂ) := by
       intro hEq
       exact hij (emb.injective (Subtype.ext (Complex.ofReal_injective hEq)))
-    have hsym := hsa.isSymmetric (v i) (v j)
-    change ⟪T (v i), v j⟫_ℂ = ⟪v i, T (v j)⟫_ℂ at hsym
-    rw [hv_eig i, hv_eig j, inner_smul_left, inner_smul_right, Complex.conj_ofReal] at hsym
+    have hsym : ⟪((emb i).1 : ℂ) • v i, v j⟫_ℂ = ⟪v i, ((emb j).1 : ℂ) • v j⟫_ℂ := by
+      rw [← hv_eig i, ← hv_eig j]
+      exact hsa.isSymmetric (v i) (v j)
+    rw [inner_smul_left (v i) (v j) ((emb i).1 : ℂ),
+      inner_smul_right (v i) (v j) ((emb j).1 : ℂ), Complex.conj_ofReal] at hsym
     have hdiff : (((emb i).1 : ℂ) - ((emb j).1 : ℂ)) * ⟪v i, v j⟫_ℂ = 0 := by
       linear_combination hsym
     have h0 : ⟪v i, v j⟫_ℂ = 0 := (mul_eq_zero.mp hdiff).resolve_left (sub_ne_zero.mpr hne_val)
-    rw [hv_eig i, hv_eig j, inner_smul_left, inner_smul_right, h0, mul_zero, mul_zero]
+    rw [hv_eig i, hv_eig j, inner_smul_left (v i) _ _, inner_smul_right _ (v j) _, h0, mul_zero, mul_zero]
   have hv_lb : ∀ n, ε ≤ ‖T (v n)‖ := by
     intro n
     rw [hv_eig n, norm_smul, hv_norm n, mul_one, Complex.norm_real, Real.norm_eq_abs]
@@ -169,6 +171,7 @@ theorem posEigVal_above_finite {T : E →L[ℂ] E} (hc : IsCompactOperator T) (h
     exact hge
   exact not_exists_orth_image_bounded_below hc hε v hv_norm hv_orth hv_lb
 
+omit [CompleteSpace E] in
 /-- Every positive eigenspace of a compact operator `T : E →L[ℂ] E` is finite-dimensional. -/
 theorem eigenspace_finiteDimensional {T : E →L[ℂ] E} (hc : IsCompactOperator T)
     {r : ℝ} (hr : 0 < r) :
@@ -192,7 +195,7 @@ theorem eigenspace_finiteDimensional {T : E →L[ℂ] E} (hc : IsCompactOperator
     have hnotle : ¬ (V ≤ S) := by
       intro hVS
       exact hnotfin (Submodule.finiteDimensional_of_le hVS)
-    rw [SetLike.not_le_iff_exists] at hnotle
+    rw [IsConcreteLE.not_le_iff_exists] at hnotle
     obtain ⟨x, hxV, hxnotS⟩ := hnotle
     let w : E := x - (S.orthogonalProjectionOnto x : E)
     have hwV : w ∈ V := Submodule.sub_mem V hxV (hS_le (S.orthogonalProjectionOnto x).2)
@@ -219,35 +222,39 @@ theorem eigenspace_finiteDimensional {T : E →L[ℂ] E} (hc : IsCompactOperator
         inv_mul_cancel₀ hpos.ne']
     · dsimp only [u]
       rw [inner_smul_right, hw_orth i, mul_zero]
-  let rec build : (n : ℕ) → { f : Fin n → E //
+  let P : ℕ → Type := fun n =>
+    { f : Fin n → E //
       (∀ i, f i ∈ V) ∧ (∀ i, ‖f i‖ = 1) ∧ (∀ i j : Fin n, i.val < j.val → ⟪f i, f j⟫_ℂ = 0) }
-    | 0 => ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0⟩
-    | n + 1 =>
-      let prev := build n
-      let hEx := hstep n prev.1 prev.2.1
-      let u := Classical.choose hEx
-      let hu := Classical.choose_spec hEx
-      ⟨Fin.snoc prev.1 u,
-        fun i => by
-          refine Fin.lastCases ?_ (fun j => ?_) i
-          · simpa [Fin.snoc_last] using hu.1
-          · simpa [Fin.snoc_castSucc] using prev.2.1 j,
-        fun i => by
-          refine Fin.lastCases ?_ (fun j => ?_) i
-          · simpa [Fin.snoc_last] using hu.2.1
-          · simpa [Fin.snoc_castSucc] using prev.2.2.1 j,
-        fun i j hij => by
-          refine Fin.lastCases ?_ (fun j' => ?_) j
-          · refine Fin.lastCases ?_ (fun i' => ?_) i
-            · simp at hij
-            · simp only [Fin.snoc_castSucc, Fin.snoc_last]
-              exact hu.2.2 i'
-          · refine Fin.lastCases ?_ (fun i' => ?_) i
-            · have hi' : (Fin.last n).val = n := rfl
-              have hj' : (j'.castSucc).val = j'.val := rfl
-              omega
-            · simp only [Fin.snoc_castSucc]
-              exact prev.2.2.2 i' j' hij⟩
+  let build : (n : ℕ) → P n :=
+    Nat.rec
+      ⟨Fin.elim0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0⟩
+      (fun n prev =>
+        let hEx := hstep n prev.1 prev.2.1
+        let u := Classical.choose hEx
+        let hu := Classical.choose_spec hEx
+        ⟨Fin.snoc (α := fun _ => E) prev.1 u,
+          fun i => Fin.lastCases (by simpa [Fin.snoc_last] using hu.1)
+            (fun j => by simpa [Fin.snoc_castSucc] using prev.2.1 j) i,
+          fun i => Fin.lastCases (by simpa [Fin.snoc_last] using hu.2.1)
+            (fun j => by simpa [Fin.snoc_castSucc] using prev.2.2.1 j) i,
+          fun i j => Fin.lastCases
+            (motive := fun j => i.val < j.val →
+              ⟪Fin.snoc (α := fun _ => E) prev.1 u i, Fin.snoc (α := fun _ => E) prev.1 u j⟫_ℂ = 0)
+            (Fin.lastCases
+              (motive := fun i => i.val < (Fin.last n).val →
+                ⟪Fin.snoc (α := fun _ => E) prev.1 u i, Fin.snoc (α := fun _ => E) prev.1 u (Fin.last n)⟫_ℂ = 0)
+              (fun hij => by simp at hij)
+              (fun i' _ => by simp only [Fin.snoc_castSucc, Fin.snoc_last]; exact hu.2.2 i') i)
+            (fun j' => Fin.lastCases
+              (motive := fun i => i.val < j'.castSucc.val →
+                ⟪Fin.snoc (α := fun _ => E) prev.1 u i, Fin.snoc (α := fun _ => E) prev.1 u j'.castSucc⟫_ℂ = 0)
+              (fun hij => by
+                have hlt := j'.isLt
+                simp only [Fin.val_last, Fin.val_castSucc] at hij
+                omega)
+              (fun i' hij => by
+                simp only [Fin.snoc_castSucc]
+                exact prev.2.2.2 i' j' hij) i) j⟩)
   have hbuild_agree : ∀ (m n : ℕ) (hmn : m ≤ n) (i : Fin m),
       (build n).1 ⟨i.val, lt_of_lt_of_le i.isLt hmn⟩ = (build m).1 i := by
     intro m n hmn
@@ -255,11 +262,10 @@ theorem eigenspace_finiteDimensional {T : E →L[ℂ] E} (hc : IsCompactOperator
     | refl => intro i; rfl
     | @step k hmk ih =>
       intro i
-      change Fin.snoc (build k).1 _ ⟨i.val, _⟩ = (build m).1 i
       have hcast : (⟨i.val, Nat.lt_succ_of_lt (lt_of_lt_of_le i.isLt hmk)⟩ : Fin (k + 1)) =
           (⟨i.val, lt_of_lt_of_le i.isLt hmk⟩ : Fin k).castSucc := rfl
-      rw [hcast, Fin.snoc_castSucc]
-      exact ih i
+      rw [hcast]
+      exact (Fin.snoc_castSucc (α := fun _ => E) (build k).1 _ ⟨i.val, lt_of_lt_of_le i.isLt hmk⟩).trans (ih i)
   let v : ℕ → E := fun n => (build (n + 1)).1 (Fin.last n)
   have hv_mem : ∀ n, v n ∈ V := fun n => (build (n + 1)).2.1 (Fin.last n)
   have hv_norm : ∀ n, ‖v n‖ = 1 := fun n => (build (n + 1)).2.2.1 (Fin.last n)
@@ -360,7 +366,7 @@ lemma eigRank_injective {T : E →L[ℂ] E} (hc : IsCompactOperator T) (hsa : Is
     dsimp only at h1
     subst h1
     have hval : k₁.val = k₂.val := by
-      unfold eigRank at hpq
+      dsimp only [eigRank] at hpq
       omega
     exact Sigma.ext rfl (heq_of_eq (Fin.ext hval))
   · exact absurd hpq (ne_of_lt (eigRank_lt_of_gt hc hsa hgt))
@@ -403,6 +409,7 @@ lemma eigRank_surjective {T : E →L[ℂ] E} (hc : IsCompactOperator T) (hsa : I
       rw [Finset.eq_empty_iff_forall_notMem]
       intro t ht
       rw [Set.Finite.mem_toFinset] at ht
+      change s_max.1 < t.1 at ht
       have htS : t ∈ S := (hS_mem t).mpr (le_trans ((hS_mem s_max).mp hs_max_mem) (le_of_lt ht))
       linarith [hs_max_ge t htS]
     rw [hemp, Finset.sum_empty]
@@ -527,28 +534,30 @@ section PrimeBandedIntrinsic
 
 /-- Underlying Hilbert space of the `#hp_natural`-clean Construction I graded operator. -/
 abbrev PrimeGradedSpace : Type :=
-  HilbertPolya.DirectSpectrum.Raw.Space primeJacobiMoment
+  HilbertPolya.DirectSpectrum.Raw.Space HilbertPolya.PrimeJacobi.primeJacobiMoment
 
 /-- The `#hp_natural`-clean prime-built graded operator `X_PJ` from Construction I (`PrimeJacobi`),
 constructed solely from finite von Mangoldt prime sums, `Complex.digamma`, continued-fraction
 pivots, commutator averaging, and square-root-free closed grade spaces. -/
 noncomputable def primeGradedX : PrimeGradedSpace →L[ℂ] PrimeGradedSpace :=
-  gradedX (primeJacobiJ primeJacobiMoment) (primeJacobiB primeJacobiMoment)
+  HilbertPolya.PrimeJacobi.gradedX
+    (HilbertPolya.PrimeJacobi.primeJacobiJ HilbertPolya.PrimeJacobi.primeJacobiMoment)
+    (HilbertPolya.PrimeJacobi.primeJacobiB HilbertPolya.PrimeJacobi.primeJacobiMoment)
 
 lemma primeGradedX_compact : IsCompactOperator primeGradedX :=
-  (graded_properties primeJacobiMoment).1
+  (graded_properties HilbertPolya.PrimeJacobi.primeJacobiMoment).1
 
 lemma primeGradedX_pos : primeGradedX.IsPositive :=
-  (graded_properties primeJacobiMoment).2.1
+  (graded_properties HilbertPolya.PrimeJacobi.primeJacobiMoment).2.1
 
 lemma primeGradedX_sa : IsSelfAdjoint primeGradedX :=
   primeGradedX_pos.isSelfAdjoint
 
 lemma primeGradedX_inj : Function.Injective primeGradedX :=
-  (graded_properties primeJacobiMoment).2.2.1
+  (graded_properties HilbertPolya.PrimeJacobi.primeJacobiMoment).2.2.1
 
 lemma primeGradedX_norm_lt_one : ‖primeGradedX‖ < 1 :=
-  (graded_properties primeJacobiMoment).2.2.2
+  (graded_properties HilbertPolya.PrimeJacobi.primeJacobiMoment).2.2.2
 
 /-- **Canonical Decreasing Prime Eigenvalue Sequence (`#hp_natural`-clean):**
 Extracts the positive eigenvalues of `primeGradedX` in nonincreasing order with exact geometric
@@ -616,8 +625,14 @@ theorem primeSortedEig_tendsto_zero : Tendsto primeSortedEig atTop (𝓝 0) := b
         linarith
       have hdiv_ge : Real.pi * Real.sqrt y ≤ 2 * Real.pi * y / Real.log y := by
         rw [le_div_iff₀ hlog_pos]
+        have hmul : Real.pi * Real.sqrt y * Real.log y ≤ Real.pi * Real.sqrt y * (2 * Real.sqrt y) :=
+          mul_le_mul_of_nonneg_left hlog_le_sqrt (by positivity)
         have hsq : Real.sqrt y * Real.sqrt y = y := Real.mul_self_sqrt (by linarith)
-        nlinarith [Real.pi_pos]
+        have hrhs : Real.pi * Real.sqrt y * (2 * Real.sqrt y) = 2 * Real.pi * y := by
+          calc Real.pi * Real.sqrt y * (2 * Real.sqrt y)
+              = 2 * Real.pi * (Real.sqrt y * Real.sqrt y) := by ring
+            _ = 2 * Real.pi * y := by rw [hsq]
+        linarith
       have hy_ge : max (|b| / Real.pi) 2 ^ 2 < y := by
         have hN_le : (N : ℝ) ≤ y := by dsimp only [y]; exact_mod_cast (by omega : N ≤ n + 1)
         linarith
@@ -838,8 +853,8 @@ noncomputable def primeStageCut : ℕ → ℕ
 
 lemma primeStageCut_strictMono : StrictMono primeStageCut :=
   strictMono_nat_of_lt_succ fun n => by
-    unfold primeStageCut
-    omega
+    rw [primeStageCut]
+    exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_left _ _)
 
 lemma primeStageCut_eig_le (n : ℕ) :
     primeSortedEig (primeStageCut n) ≤ (1 / 2 : ℝ) ^ (n + 1) := by
@@ -888,9 +903,10 @@ theorem primeInductiveStage_nonconstant (n : ℕ) :
   simp only [primeInductiveStage, brickworkConj_apply, brickworkU.symm_apply_apply,
     primeStageDiagOp, diagOp_apply, stdBasis, lp.single_apply_self, mul_one] at hact
   have h1 : primeStageDiag (n + 1) m = primeSortedEig m := by
-    unfold primeStageDiag; simp [hlt]
+    unfold primeStageDiag; simp only [hlt, ↓reduceIte]
   have h2 : primeStageDiag n m = 0 := by
-    unfold primeStageDiag; simp [m]
+    have hnot : ¬ (m < primeStageCut n) := lt_irrefl _
+    unfold primeStageDiag; simp only [hnot, ↓reduceIte]
   rw [h1, h2] at hact
   exact (primeSortedEig_pos m).ne' (Complex.ofReal_injective hact)
 
@@ -908,12 +924,12 @@ theorem primeInductiveStage_step (n : ℕ) :
       by_cases h1 : m < primeStageCut n
       · have h2 : m < primeStageCut (n + 1) :=
           lt_trans h1 (primeStageCut_strictMono (Nat.lt_succ_self n))
-        simp [h1, h2]; positivity
+        simp only [h1, h2, ↓reduceIte, sub_self, abs_zero]; positivity
       · by_cases h2 : m < primeStageCut (n + 1)
         · simp only [h1, h2, ↓reduceIte, sub_zero, abs_of_pos (primeSortedEig_pos m)]
           have hge : primeStageCut n ≤ m := Nat.le_of_not_lt h1
           exact (primeSortedEig_antitone hge).trans (primeStageCut_eig_le n)
-        · simp [h1, h2]; positivity
+        · simp only [h1, h2, ↓reduceIte, sub_self, abs_zero]; positivity
     exact mul_le_mul_of_nonneg_right
       (pow_le_pow_left₀ (abs_nonneg _) hdiff_le 2) (sq_nonneg _)
   have hsq : ‖(primeStageDiagOp (n + 1) - primeStageDiagOp n) x‖ ^ 2 ≤
@@ -937,7 +953,7 @@ theorem primeInductiveStage_tendsto :
       have hdiff_le : |primeSortedEig m - primeStageDiag n m| ≤ (1 / 2 : ℝ) ^ (n + 1) := by
         unfold primeStageDiag
         by_cases h1 : m < primeStageCut n
-        · simp [h1]; positivity
+        · simp only [h1, ↓reduceIte, sub_self, abs_zero]; positivity
         · simp only [h1, ↓reduceIte, sub_zero, abs_of_pos (primeSortedEig_pos m)]
           exact (primeSortedEig_antitone (Nat.le_of_not_lt h1)).trans (primeStageCut_eig_le n)
       exact mul_le_mul_of_nonneg_right
