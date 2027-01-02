@@ -190,14 +190,14 @@ def strip_lean_comments(text: str) -> str:
 # of the specified tag. These checks detect drift. They cannot authenticate
 # the historical build environment or check the mathematical scope of proofs.
 SOURCE_COMMIT = "741e7e68b8fe5253da3b7e536ba73edc261a37e2"
-SOURCE_PIN = "16e064df2ff402d3cf80289071d3c2d8df0820efc2eb3e3347ec1313c2e72fb0"
-EVIDENCE_PIN = "339b45429b4b42039496fc28dad04dc33b11d81414719490935589bed7568cbc"
-REFERENCE_PIN = "24e051856f06b3380edae0b653971085697c7cb48c2ff8513d4b06a322f0f8d7"
+SOURCE_PIN = "ba1d594dd466fe8c94d069cfde178cbda06b0082b19426b6ebbbfe28bdbe0c2a"
+EVIDENCE_PIN = "b09e545d3bdee174abf16a86f7e24016059fe92dc2d56f08a7faa3ecea858df1"
+REFERENCE_PIN = "7d8ea8ab31a6916f44b54dbf605654bbe286db0727160cbc63b3858e94813360"
 MATHLIB_REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 UPSTREAM_REV = "c592e91eb8f41bfd149227c09460fae0c17bf3c5"
 TOOLCHAIN = "leanprover/lean4:v4.36.0"
 ALLOWED_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
-COMPARATORS = {"modular": 37, "banded_assembly": 42, "banded_equiv": 8, "jacobi": 4}
+COMPARATORS = {"modular": 37, "banded_assembly": 45, "banded_equiv": 8, "jacobi": 4}
 # The seven listed inputs were not distributed. Both the file names and the
 # recorded hashes are pinned, including the two manifests in EVIDENCE_PIN.
 OMITTED = {
@@ -269,7 +269,7 @@ def check_comparators(graph: dict[str, set[str]], members: dict[str, set[str]]) 
             require(t not in names, f"Duplicate comparator theorem: {t}")
             names.add(t)
         union.update(reached)
-    require(len(names) == 91 and len(union) >= 77, f"Comparator lists or local module imports changed: {len(names)} roots, {len(union)} modules")
+    require(len(names) == 94 and len(union) >= 77, f"Comparator lists or local module imports changed: {len(names)} roots, {len(union)} modules")
     print(f"      Comparator inventory only: {len(names)} roots, 4 configurations, {len(union)} local modules in the import union.")
 
 

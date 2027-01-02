@@ -20,8 +20,10 @@ This module constructs the infinite-dimensional two-layer `π/4`-rotation brickw
      `⟪e_{2k+1}, (U D U*) e_{2k+2}⟫ = (1 / 4) * (d (2k) + d (2k + 1) - d (2k + 2) - d (2k + 3))`
      (`brickworkConj_diag_entry_odd_even`), which yields infinitely many nonzero off-diagonal
      entries for any positive antitone sequence `d n → 0` without assuming simplicity of eigenvalues;
-   - **commuting spectral cuts with cut leakage `≥ 1/4 ≥ 1/8`** at every even cut `m = 2k + 2`
-     (`brickworkConj_even_cut_leakage`, `brickworkConj_diag_comm_even_cut`);
+   - **commuting orthogonal eigenbasis projections with cross-cut leakage `≥ 1/4 ≥ 1/8`** at every
+     even cut `m = 2k + 2` (`brickworkConj_even_cut_leakage`, `brickworkConj_diag_comm_cut`),
+     coinciding with the unique Borel spectral projection `1_{[d(m-1), ∞)}(U D U*)` whenever
+     `d` is nonincreasing with a spectral gap `d(m - 1) > d(m)`;
    - **exact unitary reindexing** `lpReindex` along any bijection `e : ℕ ≃ I`.
 -/
 
@@ -598,7 +600,7 @@ theorem brickworkConj_diag_all_power_confinement (d : ℕ → ℂ) (M : ℝ) (hM
 
 /-- **Exact Non-Diagonal Cut Leakage `≥ 1/4 ≥ 1/8` Across EVERY Even Cut `m = 2k + 2`:**
 At every even cut `m = 2k + 2` (`k : ℕ`), `oddLayer` commutes with `coordProj m`, so the
-conjugated spectral projection `E_m := brickworkConj (coordProj m)` obeys
+conjugated orthogonal projection `E_m := brickworkConj (coordProj m)` obeys
 `⟪stdBasis (2k + 2), E_{2k + 2} (stdBasis (2k + 1))⟫_ℂ = 1 / 2`, giving squared cut leakage
 `‖⟪e_{2k+2}, E_{2k+2} e_{2k+1}⟫‖² = 1 / 4 ≥ 1 / 8` and proving `E_{2k+2}` does NOT commute
 with `coordProj (2k + 2)`. -/
@@ -687,9 +689,11 @@ theorem brickworkConj_even_cut_leakage (k : ℕ) :
     rw [hlhs, hentry, hrhs] at hact
     norm_num at hact
 
-/-- **Generic Spectral-Projection Commutation for Any Brickwork-Conjugated Diagonal Operator:**
-For EVERY bounded diagonal operator `D = diagOp d M hM hd` and every cut `m : ℕ`, the spectral
-projection `brickworkConj (coordProj m)` commutes with `brickworkConj D`. -/
+/-- **Generic Eigenbasis-Projection Commutation for Any Brickwork-Conjugated Diagonal Operator:**
+For EVERY bounded diagonal operator `D = diagOp d M hM hd` and every cut `m : ℕ`, the finite-rank
+orthogonal eigenbasis (reducing) projection `brickworkConj (coordProj m)` commutes with
+`brickworkConj D` (and coincides with the unique Borel spectral projection whenever `d` is
+nonincreasing with a spectral gap `d(m - 1) > d(m)`). -/
 theorem brickworkConj_diag_comm_cut (d : ℕ → ℂ) (M : ℝ) (hM : 0 ≤ M)
     (hd : ∀ n, ‖d n‖ ≤ M) (m : ℕ) :
     brickworkConj (coordProj m) * brickworkConj (diagOp d M hM hd) =

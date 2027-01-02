@@ -8,11 +8,11 @@ import Mathlib.Tactic
 /-!
 # Infinite `π/4`-Rotation Brickwork, Non-Diagonal Witness & Conditional Banded Zeta Realization (`PrimeHamiltonian`, Thm. 1.1 & §§4–5, 8)
 
-This module constructs the infinite-dimensional two-layer `π/4`-rotation brickwork unitary
-`brickworkU = U_e U_o : HalfLine ≃ₗᵢ[ℂ] HalfLine` (`PrimeHamiltonian`, §4.2 & §7.4) and uses it
-to close three key Construction II formalization milestones:
+This module imports the zero-free infinite-dimensional two-layer `π/4`-rotation brickwork unitary
+`brickworkU = U_e U_o : HalfLine ≃ₗᵢ[ℂ] HalfLine` from `PrimeHamiltonian.BrickworkUnitary`
+(`PrimeHamiltonian`, §4.2 & §7.4) and uses it to establish four Construction II milestones:
 
-1. **Concrete Infinite Brickwork Unitary `brickworkU : HalfLine ≃ₗᵢ[ℂ] HalfLine`:**
+1. **Infinite Brickwork Unitary Re-Exports (`brickworkU_support_radius_le_two`, etc.):**
    - `oddLayer` (`U_o`) applies disjoint `π/4` Givens rotations on `{2k, 2k+1}`;
    - `evenLayer` (`U_e`) fixes site `0` and applies disjoint `π/4` Givens rotations on `{2k+1, 2k+2}`;
    - `brickworkU := oddLayer.trans evenLayer` (`U = U_e U_o`) is proved to be a unitary
@@ -41,9 +41,11 @@ to close three key Construction II formalization milestones:
    (exact signed zeta-zero ordinates `±y` with exact geometric multiplicities `ord_{1/2+iy} ζ`)!
 
 Note on scope: `banded_zeta_realization_of_estimate` is a *conditional spectral realization*
-constructed from `HilbertPolya.DirectSpectrum.Level` under `PrimeSumEstimate`; the intrinsic
-prime-only Tarski-QE finite-stage selection of `PrimeHamiltonian` §4 remains a paper argument in
-Hexagon `2612.07477v1`.
+constructed from `HilbertPolya.DirectSpectrum.Level` under `PrimeSumEstimate` (NOT `#hp_natural`);
+for the **`#hp_natural`-clean, prime-built** Construction II banded operators and their conditional
+spectral identification, see `PrimeHamiltonian.PrimeBandedNatural` and
+`PrimeHamiltonian.PrimeBandedSpectrum`. The standalone §4 Tarski-QE finite-stage selection of
+`PrimeHamiltonian` remains a paper argument in Hexagon `2612.07477v1`.
 -/
 
 set_option autoImplicit false

@@ -39,18 +39,25 @@ parity** with Construction I (`PrimeJacobi`):
    - **infinitely many nonzero off-diagonal entries** (`∀ N, ∃ k ≥ N, ⟪e_{2k+1}, X e_{2k+2}⟫ ≠ 0`),
      proved unconditionally from `Antitone primeSortedEig` and `primeSortedEig n → 0` with **no**
      simplicity-of-zeros assumption;
-   - **infinitely many commuting spectral cuts** `E_{2k+2} = U P_{2k+2} U*` with exact cross-cut
-     leakage `‖⟪e_{2k+2}, E_{2k+2} e_{2k+1}⟫‖² = 1/4 ≥ 1/8`;
+   - **infinitely many commuting finite-rank orthogonal eigenbasis (reducing) projections**
+     `E_{2k+2} = U P_{2k+2} U*` with exact cross-cut entry `1/2` and squared leakage
+     `‖⟪e_{2k+2}, E_{2k+2} e_{2k+1}⟫‖² = 1/4 ≥ 1/8` (coinciding with the unique Borel spectral
+     projection `1_{[λ_{2k+1}, ∞)}(X)` at every even cut with a spectral gap
+     `primeSortedEig (2k+1) > primeSortedEig (2k+2)`, while genuine simplicity-free non-diagonality
+     is established directly by `primeBandedSeed_infinitely_nondiagonal`);
    - **exact chiral anticommutation** `Γ R + R Γ = 0` and **exact cleared-denominator resolvent
      factorization** `K (I + 1/4 R²) = R²`.
-4. **Genuinely Non-Constant Growing-Block Inductive Stage Sequence (`primeInductiveStage`,
+4. **Genuinely Non-Constant, Nonzero Growing-Block Inductive Stage Sequence (`primeInductiveStage`,
    `primeBandedStageSequence`):**
-   Constructs a strictly growing cutoff sequence `primeStageCut : ℕ → ℕ` (with `StrictMono` and
-   `primeSortedEig (primeStageCut n) ≤ (1 / 2) ^ (n + 1)`) and finite-block brickwork stages
-   `primeInductiveStage n` that are **genuinely non-constant** (`∀ n, stage (n + 1) ≠ stage n`),
-   have summable increments `‖stage (n + 1) - stage n‖ ≤ (1 / 2) ^ (n + 1)`, preserve all-power
-   radius-four confinement at every stage, and converge in operator norm to `primeBandedSeed`
-   (`assembledSeed primeBandedStageSequence = primeBandedSeed`).
+   Constructs a strictly growing cutoff sequence `primeStageCut : ℕ → ℕ` (with `primeStageCut 0 ≥ 1`,
+   `StrictMono`, and `primeSortedEig (primeStageCut n) ≤ (1 / 2) ^ (n + 1)`) and finite-rank
+   spectral-truncation brickwork stages `primeInductiveStage n` that are **nonzero at every stage**
+   (`∀ n, stage n ≠ 0`), **genuinely non-constant** (`∀ n, stage (n + 1) ≠ stage n`), have summable
+   increments `‖stage (n + 1) - stage n‖ ≤ (1 / 2) ^ (n + 1)`, preserve all-power radius-four
+   confinement at every stage, and converge in operator norm to `primeBandedSeed`
+   (`assembledSeed primeBandedStageSequence = primeBandedSeed`). Note that `primeInductiveStage n`
+   is a finite-rank spectral truncation of the `#hp_natural`-clean limiting sequence
+   `primeSortedEig` (not finite-prime-sum matrix approximants as in Paper II §4).
 
 **Honest scope note:** `primeSortedEig` extracts the prime-side spectrum intrinsically via the
 `#hp_natural`-clean Construction I graded operator `primeGradedX` (rather than the standalone
@@ -708,6 +715,7 @@ theorem primeBandedSeed_sa : IsSelfAdjoint primeBandedSeed := by
   rw [hsym]
   change ⟪brickworkU.symm x, primeDiagOp (brickworkU.symm y)⟫_ℂ = _
   rw [← brickworkU.inner_map_map, brickworkU.apply_symm_apply]
+  rfl
 
 theorem primeBandedSeed_pos (u : HalfLine) : 0 ≤ (⟪u, primeBandedSeed u⟫_ℂ).re := by
   change 0 ≤ (⟪u, brickworkU (primeDiagOp (brickworkU.symm u))⟫_ℂ).re
@@ -810,10 +818,13 @@ theorem primeBandedSeed_infinitely_nondiagonal :
   rw [Real.dist_eq, sub_zero, abs_of_pos (primeSortedEig_pos _)] at hdist
   linarith [hconst M]
 
-/-- **Unconditional Commuting Spectral Cuts with Leakage `≥ 1/4 ≥ 1/8`:**
-At every even cut `m = 2k + 2`, `E_m := brickworkConj (coordProj m)` commutes with
-`primeBandedSeed`, has exact cross-cut entry `1/2`, squared leakage `≥ 1/4 ≥ 1/8`, and does NOT
-commute with `coordProj m`. -/
+/-- **Unconditional Commuting Orthogonal Eigenbasis Projections with Leakage `≥ 1/4 ≥ 1/8`:**
+At every even cut `m = 2k + 2`, the finite-rank orthogonal eigenbasis (reducing) projection
+`E_m := brickworkConj (coordProj m)` commutes with `primeBandedSeed`, has exact cross-cut entry
+`1/2`, squared leakage `≥ 1/4 ≥ 1/8`, and does NOT commute with `coordProj m` (coinciding with
+the unique Borel spectral projection `1_{[λ_{m-1}, ∞)}(X)` whenever `primeSortedEig (m - 1) >
+primeSortedEig m`; simplicity-free non-diagonality of `primeBandedSeed` is proved unconditionally
+by `primeBandedSeed_infinitely_nondiagonal`). -/
 theorem primeBandedSeed_even_cut_properties (k : ℕ) :
     let m : ℕ := 2 * k + 2
     let E : HalfLine →L[ℂ] HalfLine := brickworkConj (coordProj m)
@@ -849,10 +860,10 @@ private lemma exists_primeSortedEig_le_half_pow (n : ℕ) :
   rw [Real.dist_eq, sub_zero, abs_of_pos (primeSortedEig_pos M)] at h
   exact h.le
 
-/-- Strictly increasing stage block cutoffs `primeStageCut n` with
+/-- Strictly increasing stage block cutoffs `primeStageCut n` with `1 ≤ primeStageCut n` and
 `primeSortedEig (primeStageCut n) ≤ (1 / 2) ^ (n + 1)` (`#hp_natural`-clean). -/
 noncomputable def primeStageCut : ℕ → ℕ
-  | 0 => Nat.find (exists_primeSortedEig_le_half_pow 0)
+  | 0 => max 1 (Nat.find (exists_primeSortedEig_le_half_pow 0))
   | n + 1 => max (primeStageCut n + 1) (Nat.find (exists_primeSortedEig_le_half_pow (n + 1)))
 
 lemma primeStageCut_strictMono : StrictMono primeStageCut :=
@@ -860,10 +871,19 @@ lemma primeStageCut_strictMono : StrictMono primeStageCut :=
     rw [primeStageCut]
     exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_left _ _)
 
+lemma primeStageCut_pos (n : ℕ) : 0 < primeStageCut n := by
+  have h0 : 0 < primeStageCut 0 := by
+    rw [primeStageCut]
+    exact Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)
+  exact lt_of_lt_of_le h0 (primeStageCut_strictMono.monotone (Nat.zero_le n))
+
 lemma primeStageCut_eig_le (n : ℕ) :
     primeSortedEig (primeStageCut n) ≤ (1 / 2 : ℝ) ^ (n + 1) := by
   cases n with
-  | zero => exact Nat.find_spec (exists_primeSortedEig_le_half_pow 0)
+  | zero =>
+    have hle : Nat.find (exists_primeSortedEig_le_half_pow 0) ≤ primeStageCut 0 := by
+      rw [primeStageCut]; exact le_max_right _ _
+    exact (primeSortedEig_antitone hle).trans (Nat.find_spec (exists_primeSortedEig_le_half_pow 0))
   | succ n =>
     have hle : Nat.find (exists_primeSortedEig_le_half_pow (n + 1)) ≤ primeStageCut (n + 1) :=
       le_max_right _ _
@@ -896,6 +916,21 @@ every stage `n → n + 1`, obeys all-power radius-four confinement at every stag
 operator norm to `primeBandedSeed` with geometric increments `≤ (1 / 2) ^ (n + 1)`. -/
 noncomputable def primeInductiveStage (n : ℕ) : HalfLine →L[ℂ] HalfLine :=
   brickworkConj (primeStageDiagOp n)
+
+/-- Every stage `primeInductiveStage n` (including `n = 0`) is strictly nonzero (rank `≥ n + 1`). -/
+theorem primeInductiveStage_ne_zero (n : ℕ) :
+    primeInductiveStage n ≠ 0 := by
+  intro h0
+  have hact := congrArg (fun T : HalfLine →L[ℂ] HalfLine =>
+    brickworkU.symm (T (brickworkU (stdBasis 0))) 0) h0
+  simp only [primeInductiveStage, brickworkConj_apply, brickworkU.symm_apply_apply,
+    primeStageDiagOp, diagOp_apply, stdBasis, lp.single_apply_self, mul_one,
+    zero_apply, map_zero, lp.coeFn_zero, Pi.zero_apply] at hact
+  have hpos := primeStageCut_pos n
+  have hdiag : primeStageDiag n 0 = primeSortedEig 0 := by
+    unfold primeStageDiag; simp only [hpos, ↓reduceIte]
+  rw [hdiag] at hact
+  exact (primeSortedEig_pos 0).ne' (Complex.ofReal_injective hact)
 
 theorem primeInductiveStage_nonconstant (n : ℕ) :
     primeInductiveStage (n + 1) ≠ primeInductiveStage n := by
@@ -1040,6 +1075,7 @@ noncomputable def primeBandedStageSequence : BandedStageSequence where
     rw [hsym]
     change ⟪brickworkU.symm x, primeStageDiagOp n (brickworkU.symm y)⟫_ℂ = _
     rw [← brickworkU.inner_map_map, brickworkU.apply_symm_apply]
+    rfl
   stage_pos := fun n u => by
     change 0 ≤ (⟪u, brickworkU (primeStageDiagOp n (brickworkU.symm u))⟫_ℂ).re
     rw [← brickworkU.symm.inner_map_map, brickworkU.symm_apply_apply, lp.inner_eq_tsum (𝕜 := ℂ)]
@@ -1095,6 +1131,7 @@ end NonConstantInductiveStageSequence
 #print axioms primeBandedSeed_infinitely_nondiagonal
 #print axioms primeBandedSeed_even_cut_properties
 #print axioms primeBanded_chiral_and_factorization
+#print axioms primeInductiveStage_ne_zero
 #print axioms primeInductiveStage_nonconstant
 #print axioms primeInductiveStage_tendsto
 #print axioms assembledSeed_primeBandedStageSequence

@@ -35,10 +35,13 @@ stage sequence `primeInductiveStage`) to the exact zeta-zero spectrum under
      `IsHilbertPolyaUnboundedStrip primeBandedHamiltonian` and compact shifted resolvents off the
      point spectrum;
    - **genuine non-diagonality without assuming simplicity of zeta zeros:** infinitely many nonzero
-     off-diagonal entries `⟪e_{2k+1}, X e_{2k+2}⟫ ≠ 0` AND infinitely many commuting spectral cut
-     projections `E_{2k+2}` with cut leakage `≥ 1/4 ≥ 1/8`;
-   - **genuinely non-constant growing-block inductive assembly:** `primeBandedInjectiveCompactSequence`
-     is a non-constant (`∀ n, stage (n + 1) ≠ stage n`) inhabitant of
+     off-diagonal entries `⟪e_{2k+1}, X e_{2k+2}⟫ ≠ 0`, plus infinitely many commuting finite-rank
+     orthogonal eigenbasis projections `E_{2k+2} = U P_{2k+2} U*` with exact cross-cut entry `1/2`
+     and squared cut leakage `≥ 1/4 ≥ 1/8` (coinciding with the unique Borel spectral projection at
+     every even cut with a spectral gap `λ_{2k+1} > λ_{2k+2}`);
+   - **genuinely non-constant, nonzero growing-block inductive assembly:**
+     `primeBandedInjectiveCompactSequence` is a nonzero (`∀ n, stage n ≠ 0`), non-constant
+     (`∀ n, stage (n + 1) ≠ stage n`), `#hp_natural`-verified inhabitant of
      `InjectiveCompactBandedStageSequence` whose limit is `primeBandedSeed`.
 
 **Honest scope note:** The operator `primeBandedSeed` is `#hp_natural`-clean and constructed
@@ -314,8 +317,9 @@ stage sequence `primeInductiveStage`) satisfy:
    **all-time unitary Schrödinger evolution confinement** (for every `j : ℕ`, exact unitary orbit
    `ψ(t) = e^{-i t H}(e_j, 0)` with zero leakage outside `|i - j| ≤ 4` for ALL `t ∈ ℝ`);
 3. **Genuine non-diagonality without simplicity assumptions:** infinitely many nonzero off-diagonal
-   matrix entries `⟪e_{2k+1}, X e_{2k+2}⟫ ≠ 0` AND infinitely many commuting spectral cut
-   projections `E_{2k+2}` with squared cut leakage `≥ 1/4 ≥ 1/8`;
+   matrix entries `⟪e_{2k+1}, X e_{2k+2}⟫ ≠ 0`, plus infinitely many commuting finite-rank
+   orthogonal eigenbasis (reducing) projections `E_{2k+2}` with exact cross-cut entry `1/2` and
+   squared cut leakage `≥ 1/4 ≥ 1/8` (unique Borel spectral projection at every gapped even cut);
 4. **Exact chiral anticommutation** `Γ R + R Γ = 0` and **exact resolvent pair** `Direct.Paired H K`;
 5. **Exact compact zeta-zero spectrum with multiplicities:** `IsHilbertPolyaCompact K`;
 6. **Exact signed unbounded zeta-zero spectrum with exact geometric multiplicities:**
@@ -343,6 +347,7 @@ theorem primeBanded_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
         let m : ℕ := 2 * k + 2
         let E : HalfLine →L[ℂ] HalfLine := brickworkConj (coordProj m)
         E * primeBandedSeed = primeBandedSeed * E ∧
+          ⟪stdBasis m, E (stdBasis (m - 1))⟫_ℂ = (1 / 2 : ℂ) ∧
           (1 / 8 : ℝ) ≤ ‖⟪stdBasis m, E (stdBasis (m - 1))⟫_ℂ‖ ^ 2 ∧
           E * coordProj m ≠ coordProj m * E) ∧
       chiralGamma * primeBandedBoundedInv + primeBandedBoundedInv * chiralGamma = 0 ∧
@@ -360,9 +365,7 @@ theorem primeBanded_realization_of_estimate (h : HilbertPolya.PrimeEstimate.Prim
       primeBandedSeed hnormX (primeBandedHalfChart_seed_action h)
   refine ⟨hcX, hsaX, hposX, hinjX, hnormX, hconfX, ?_,
     primeBandedSeed_infinitely_nondiagonal,
-    fun k => by
-      have hk := primeBandedSeed_even_cut_properties k
-      exact ⟨hk.1, hk.2.2.1, hk.2.2.2⟩,
+    primeBandedSeed_even_cut_properties,
     hanti, hpair, hcomp, hunb, hshift⟩
   intro j
   exact ⟨schrodingerOrbit hcX hsaX hposX hinjX hnormX hconfX j,
@@ -394,6 +397,7 @@ theorem primeBanded_realization_of_window (hW : HilbertPolya.PrimeRampWindow) :
         let m : ℕ := 2 * k + 2
         let E : HalfLine →L[ℂ] HalfLine := brickworkConj (coordProj m)
         E * primeBandedSeed = primeBandedSeed * E ∧
+          ⟪stdBasis m, E (stdBasis (m - 1))⟫_ℂ = (1 / 2 : ℂ) ∧
           (1 / 8 : ℝ) ≤ ‖⟪stdBasis m, E (stdBasis (m - 1))⟫_ℂ‖ ^ 2 ∧
           E * coordProj m ≠ coordProj m * E) ∧
       chiralGamma * primeBandedBoundedInv + primeBandedBoundedInv * chiralGamma = 0 ∧
@@ -412,6 +416,7 @@ end ConditionalSpectralBridge
 #hp_natural primeBandedBoundedInv
 #hp_natural primeBandedHamiltonian
 #hp_natural primeInductiveStage
+#hp_natural primeBandedInjectiveCompactSequence
 #print axioms primeBandedInjectiveCompactSequence_limit_and_nonconstant
 #print axioms eigMult_primeGradedX_eq_level_d
 #print axioms primeGradedX_posEigIndex_infinite

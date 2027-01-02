@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   independent-kernels:
-    name: Comparator checks on 91 selected Tier 1 roots
+    name: Comparator checks on 94 selected Tier 1 roots
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
