@@ -104,14 +104,12 @@ private lemma primeGradedX_action (h : HilbertPolya.PrimeEstimate.PrimeSumEstima
 private lemma primeGradedX_hasEigenvalue_iff (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
     (r : ℝ) :
     Module.End.HasEigenvalue (primeGradedX : PrimeGradedSpace →ₗ[ℂ] PrimeGradedSpace) (r : ℂ) ↔
-      ∃ q : Level, q.x = r := by
-  rw [Coordinates.eigen (dataOfEstimate h).gradeUnitary primeGradedX
-    (fun idx : Σ q : Level, Fin q.d => ((idx.1.x : ℝ) : ℂ)) (primeGradedX_action h)]
-  constructor
-  · rintro ⟨idx, hidx⟩
-    exact ⟨idx.1, Complex.ofReal_injective hidx⟩
-  · rintro ⟨q, rfl⟩
-    exact ⟨⟨q, ⟨0, q.d_pos⟩⟩, rfl⟩
+      ∃ q : Level, q.x = r :=
+  (Coordinates.eigen (dataOfEstimate h).gradeUnitary primeGradedX
+    (fun idx : (dataOfEstimate h).LiftedIndex => ((idx.1.x : ℝ) : ℂ))
+    (primeGradedX_action h) (r : ℂ)).trans
+    ⟨fun ⟨idx, hidx⟩ => ⟨idx.1, Complex.ofReal_injective hidx⟩,
+     fun ⟨q, hq⟩ => ⟨⟨q, ⟨0, q.d_pos⟩⟩, congrArg Complex.ofReal hq⟩⟩
 
 /-- Explicit bijection `PosEigVal primeGradedX ≃ Level` under `PrimeSumEstimate`. -/
 noncomputable def posEigValEquivLevel (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
@@ -133,29 +131,35 @@ lemma posEigValEquivLevel_symm_val (h : HilbertPolya.PrimeEstimate.PrimeSumEstim
 lemma posEigValEquivLevel_x (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
     (r : PosEigVal primeGradedX) :
     (posEigValEquivLevel h r).x = r.1 := by
-  have h1 := (posEigValEquivLevel h).symm_apply_apply r
-  simpa [posEigValEquivLevel_symm_val] using congrArg Subtype.val h1
+  have h1 : ((posEigValEquivLevel h).symm (posEigValEquivLevel h r)).1 = r.1 :=
+    congrArg Subtype.val ((posEigValEquivLevel h).symm_apply_apply r)
+  exact (posEigValEquivLevel_symm_val h (posEigValEquivLevel h r)).symm.trans h1
 
 /-- Exact multiplicity identity `eigMult primeGradedX ((posEigValEquivLevel h).symm q) = q.d`. -/
 theorem eigMult_primeGradedX_eq_level_d (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
     (q : Level) :
     eigMult primeGradedX ((posEigValEquivLevel h).symm q) = q.d := by
-  let fibEquiv : Fin q.d ≃ { idx : Σ p : Level, Fin p.d // ((idx.1.x : ℝ) : ℂ) = (q.x : ℂ) } :=
+  let fibEquiv : Fin q.d ≃
+      { idx : (dataOfEstimate h).LiftedIndex // ((idx.1.x : ℝ) : ℂ) = (q.x : ℂ) } :=
     Equiv.ofBijective (fun k => ⟨⟨q, k⟩, rfl⟩)
       ⟨fun a b hab => by
-          have h1 := congrArg (fun z : { idx : Σ p : Level, Fin p.d // _ } => z.1.2.val) hab
+          have h1 := congrArg
+            (fun z : { idx : (dataOfEstimate h).LiftedIndex // _ } => z.1.2.val) hab
           exact Fin.ext h1,
        fun ⟨⟨p, k⟩, hpx⟩ => by
           have hp : p = q := Level.x_inj (Complex.ofReal_injective hpx)
           subst hp
           exact ⟨k, rfl⟩⟩
-  let : Fintype { idx : Σ p : Level, Fin p.d // ((idx.1.x : ℝ) : ℂ) = (q.x : ℂ) } :=
+  let : Fintype { idx : (dataOfEstimate h).LiftedIndex // ((idx.1.x : ℝ) : ℂ) = (q.x : ℂ) } :=
     Fintype.ofEquiv _ fibEquiv
+  have hdim : Module.finrank ℂ
+      (Module.End.eigenspace (primeGradedX : PrimeGradedSpace →ₗ[ℂ] PrimeGradedSpace) (q.x : ℂ)) =
+      Fintype.card { idx : (dataOfEstimate h).LiftedIndex // ((idx.1.x : ℝ) : ℂ) = (q.x : ℂ) } :=
+    @Coordinates.dimension _ _ _ _ (dataOfEstimate h).gradeUnitary primeGradedX
+      (fun idx : (dataOfEstimate h).LiftedIndex => ((idx.1.x : ℝ) : ℂ))
+      (primeGradedX_action h) (q.x : ℂ) inferInstance
   unfold eigMult
-  rw [posEigValEquivLevel_symm_val,
-    Coordinates.dimension (dataOfEstimate h).gradeUnitary primeGradedX
-      (fun idx : Σ p : Level, Fin p.d => ((idx.1.x : ℝ) : ℂ)) (primeGradedX_action h) (q.x : ℂ),
-    Fintype.card_congr fibEquiv.symm, Fintype.card_fin]
+  rw [posEigValEquivLevel_symm_val, hdim, Fintype.card_congr fibEquiv.symm, Fintype.card_fin]
 
 /-- Explicit multiplicity-preserving bijection `PosEigIndex primeGradedX ≃ (Σ q : Level, Fin q.d)`. -/
 noncomputable def posEigIndexEquivLevel (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
@@ -205,14 +209,15 @@ noncomputable def primeBandedHalfChart (h : HilbertPolya.PrimeEstimate.PrimeSumE
     HalfLine ≃ₗᵢ[ℂ] lp (fun _ : (Σ q : Level, Fin q.d) => ℂ) 2 :=
   brickworkU.symm.trans (lpReindex (primeCanonicalLevelEquiv h))
 
-private noncomputable def primeBandedDoubledFwd (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
-    (p : DoubledHalfLine) : lp (fun _ : Direct.Tag => ℂ) 2 :=
-  let u1 := primeBandedHalfChart h p.fst
-  let u2 := primeBandedHalfChart h p.snd
+private noncomputable def doubleChartFwd {I : Type}
+    (halfU : HalfLine ≃ₗᵢ[ℂ] lp (fun _ : I => ℂ) 2)
+    (p : DoubledHalfLine) : lp (fun _ : I × Bool => ℂ) 2 :=
+  let u1 := halfU p.fst
+  let u2 := halfU p.snd
   ⟨fun q => if q.2 then u2 q.1 else u1 q.1, by
     refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
-    have h1 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u1 idx‖ ^ 2) := lp_summable_sq u1
-    have h2 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u2 idx‖ ^ 2) := lp_summable_sq u2
+    have h1 : Summable (fun idx : I => ‖u1 idx‖ ^ 2) := lp_summable_sq u1
+    have h2 : Summable (fun idx : I => ‖u2 idx‖ ^ 2) := lp_summable_sq u2
     refine (summable_prod_of_nonneg (fun _ => sq_nonneg _)).mpr
       ⟨fun _ => (hasSum_fintype _).summable, ?_⟩
     refine (h1.add h2).congr fun idx => ?_
@@ -220,73 +225,79 @@ private noncomputable def primeBandedDoubledFwd (h : HilbertPolya.PrimeEstimate.
     change ‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2 = ‖u2 idx‖ ^ 2 + ‖u1 idx‖ ^ 2
     ring⟩
 
-private lemma primeBandedDoubledFwd_norm (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
-    (p : DoubledHalfLine) : ‖primeBandedDoubledFwd h p‖ = ‖p‖ := by
-  let u1 := primeBandedHalfChart h p.fst
-  let u2 := primeBandedHalfChart h p.snd
-  have heq_sq : ‖primeBandedDoubledFwd h p‖ ^ 2 = ‖p‖ ^ 2 := by
-    rw [lp_norm_sq_tsum (primeBandedDoubledFwd h p), WithLp.prod_norm_sq_eq_of_L2]
-    have hs : Summable (fun q : Direct.Tag => ‖primeBandedDoubledFwd h p q‖ ^ 2) :=
-      lp_summable_sq (primeBandedDoubledFwd h p)
+private lemma doubleChartFwd_norm {I : Type}
+    (halfU : HalfLine ≃ₗᵢ[ℂ] lp (fun _ : I => ℂ) 2)
+    (p : DoubledHalfLine) : ‖doubleChartFwd halfU p‖ = ‖p‖ := by
+  let u1 := halfU p.fst
+  let u2 := halfU p.snd
+  have heq_sq : ‖doubleChartFwd halfU p‖ ^ 2 = ‖p‖ ^ 2 := by
+    rw [lp_norm_sq_tsum (doubleChartFwd halfU p), WithLp.prod_norm_sq_eq_of_L2]
+    have hs : Summable (fun q : I × Bool => ‖doubleChartFwd halfU p q‖ ^ 2) :=
+      lp_summable_sq (doubleChartFwd halfU p)
     rw [hs.tsum_prod]
-    have h1 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u1 idx‖ ^ 2) := lp_summable_sq u1
-    have h2 : Summable (fun idx : (Σ q : Level, Fin q.d) => ‖u2 idx‖ ^ 2) := lp_summable_sq u2
-    have hrew : (∑' idx : (Σ q : Level, Fin q.d), ∑' b : Bool, ‖primeBandedDoubledFwd h p (idx, b)‖ ^ 2) =
-        ∑' idx : (Σ q : Level, Fin q.d), (‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2) := by
+    have h1 : Summable (fun idx : I => ‖u1 idx‖ ^ 2) := lp_summable_sq u1
+    have h2 : Summable (fun idx : I => ‖u2 idx‖ ^ 2) := lp_summable_sq u2
+    have hrew : (∑' idx : I, ∑' b : Bool, ‖doubleChartFwd halfU p (idx, b)‖ ^ 2) =
+        ∑' idx : I, (‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2) := by
       refine tsum_congr fun idx => ?_
       rw [tsum_fintype, Fintype.sum_bool]
       change ‖u2 idx‖ ^ 2 + ‖u1 idx‖ ^ 2 = ‖u1 idx‖ ^ 2 + ‖u2 idx‖ ^ 2
       ring
     rw [hrew, h1.tsum_add h2, ← lp_norm_sq_tsum u1, ← lp_norm_sq_tsum u2]
-    have hn1 : ‖u1‖ = ‖p.fst‖ := (primeBandedHalfChart h).norm_map p.fst
-    have hn2 : ‖u2‖ = ‖p.snd‖ := (primeBandedHalfChart h).norm_map p.snd
+    have hn1 : ‖u1‖ = ‖p.fst‖ := halfU.norm_map p.fst
+    have hn2 : ‖u2‖ = ‖p.snd‖ := halfU.norm_map p.snd
     rw [hn1, hn2]
-  nlinarith [norm_nonneg (primeBandedDoubledFwd h p), norm_nonneg p]
+  nlinarith [norm_nonneg (doubleChartFwd halfU p), norm_nonneg p]
 
-/-- Unitary doubled chart `DoubledHalfLine ≃ₗᵢ[ℂ] ℓ²(Direct.Tag)` diagonalizing `primeBandedK`. -/
-noncomputable def primeBandedDoubledChart (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
-    DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2 :=
+/-- Generic doubled unitary chart `DoubledHalfLine ≃ₗᵢ[ℂ] ℓ²(I × Bool)` factored over an opaque
+half-line chart `halfU` so `isDefEq` never unfolds concrete `LinearIsometryEquiv` terms. -/
+private noncomputable def doubleChartOfHalf {I : Type}
+    (halfU : HalfLine ≃ₗᵢ[ℂ] lp (fun _ : I => ℂ) 2) :
+    DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : I × Bool => ℂ) 2 :=
   LinearIsometryEquiv.mk
-    { toFun := primeBandedDoubledFwd h
+    { toFun := doubleChartFwd halfU
       invFun := fun f =>
         WithLp.toLp 2
-          ((primeBandedHalfChart h).symm ⟨fun a => f (a, false), by
+          (halfU.symm ⟨fun a => f (a, false), by
             refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
             exact (lp_summable_sq f).comp_injective fun a b hab => by simpa using congrArg Prod.fst hab⟩,
-           (primeBandedHalfChart h).symm ⟨fun a => f (a, true), by
+           halfU.symm ⟨fun a => f (a, true), by
             refine HilbertPolya.PrimeJacobi.memℓp_two_of_summable_sq ?_
             exact (lp_summable_sq f).comp_injective fun a b hab => by simpa using congrArg Prod.fst hab⟩)
       map_add' := fun p q => by
         ext ⟨a, b⟩
         cases b
-        · change (primeBandedHalfChart h (p.fst + q.fst)) a =
-            (primeBandedHalfChart h p.fst) a + (primeBandedHalfChart h q.fst) a
+        · change (halfU (p.fst + q.fst)) a = (halfU p.fst) a + (halfU q.fst) a
           rw [map_add]; rfl
-        · change (primeBandedHalfChart h (p.snd + q.snd)) a =
-            (primeBandedHalfChart h p.snd) a + (primeBandedHalfChart h q.snd) a
+        · change (halfU (p.snd + q.snd)) a = (halfU p.snd) a + (halfU q.snd) a
           rw [map_add]; rfl
       map_smul' := fun c p => by
         ext ⟨a, b⟩
         cases b
-        · change (primeBandedHalfChart h (c • p.fst)) a = c * (primeBandedHalfChart h p.fst) a
+        · change (halfU (c • p.fst)) a = c * (halfU p.fst) a
           rw [map_smul]; rfl
-        · change (primeBandedHalfChart h (c • p.snd)) a = c * (primeBandedHalfChart h p.snd) a
+        · change (halfU (c • p.snd)) a = c * (halfU p.snd) a
           rw [map_smul]; rfl
       left_inv := fun p => by
         apply WithLp.ofLp_injective 2
         apply Prod.ext
-        · change (primeBandedHalfChart h).symm (primeBandedHalfChart h p.fst) = p.fst
-          exact (primeBandedHalfChart h).symm_apply_apply p.fst
-        · change (primeBandedHalfChart h).symm (primeBandedHalfChart h p.snd) = p.snd
-          exact (primeBandedHalfChart h).symm_apply_apply p.snd
+        · change halfU.symm (halfU p.fst) = p.fst
+          exact halfU.symm_apply_apply p.fst
+        · change halfU.symm (halfU p.snd) = p.snd
+          exact halfU.symm_apply_apply p.snd
       right_inv := fun f => by
         ext ⟨a, b⟩
         cases b
-        · change (primeBandedHalfChart h ((primeBandedHalfChart h).symm _)) a = f (a, false)
-          rw [(primeBandedHalfChart h).apply_symm_apply]
-        · change (primeBandedHalfChart h ((primeBandedHalfChart h).symm _)) a = f (a, true)
-          rw [(primeBandedHalfChart h).apply_symm_apply] }
-    (primeBandedDoubledFwd_norm h)
+        · change (halfU (halfU.symm _)) a = f (a, false)
+          rw [halfU.apply_symm_apply]
+        · change (halfU (halfU.symm _)) a = f (a, true)
+          rw [halfU.apply_symm_apply] }
+    (doubleChartFwd_norm halfU)
+
+/-- Unitary doubled chart `DoubledHalfLine ≃ₗᵢ[ℂ] ℓ²(Direct.Tag)` diagonalizing `primeBandedK`. -/
+noncomputable def primeBandedDoubledChart (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate) :
+    DoubledHalfLine ≃ₗᵢ[ℂ] lp (fun _ : Direct.Tag => ℂ) 2 :=
+  doubleChartOfHalf (primeBandedHalfChart h)
 
 private lemma primeBandedDoubledChart_apply_false (h : HilbertPolya.PrimeEstimate.PrimeSumEstimate)
     (p : DoubledHalfLine) (a : Σ q : Level, Fin q.d) :
