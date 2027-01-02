@@ -561,7 +561,7 @@
       "scope_note": "The concrete PSL_2(Z)\\H Eisenstein series, unfolding isometry, Uetake identification, interior contractivity / singular-factor exclusion, and geometric derivation of eigUnitary from the dyadic polar-transport path remain paper arguments. The scattering quotient, real-ray decay, Hardy model space, reproducing-kernel null sequence, and unbounded normal endpoint N = H + i C have separate entries above."
     }
   ],
-  "source_commit": "741e7e68b8fe5253da3b7e536ba73edc261a37e2",
+  "source_commit": "5f0ea1c4390a131296b173ba8a6c8ff9fcd88e84",
   "concept_doi": "10.5281/zenodo.25677018",
   "verification_scope": "Named Lean declarations at the source commit. An applied status uses compiled upstream imports and retains the hypotheses of each declaration. A partial-kernel entry covers selected steps only."
 }

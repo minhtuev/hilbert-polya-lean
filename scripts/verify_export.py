@@ -189,7 +189,7 @@ def strip_lean_comments(text: str) -> str:
 # Bind this offline review to the source, archived manifests and configuration
 # of the specified tag. These checks detect drift. They cannot authenticate
 # the historical build environment or check the mathematical scope of proofs.
-SOURCE_COMMIT = "741e7e68b8fe5253da3b7e536ba73edc261a37e2"
+SOURCE_COMMIT = "5f0ea1c4390a131296b173ba8a6c8ff9fcd88e84"
 SOURCE_PIN = "7381e64aed77d66d22801cedbff8679f0b844b2b099667bc6d79bcaae653f546"
 EVIDENCE_PIN = "b09e545d3bdee174abf16a86f7e24016059fe92dc2d56f08a7faa3ecea858df1"
 REFERENCE_PIN = "7d8ea8ab31a6916f44b54dbf605654bbe286db0727160cbc63b3858e94813360"
@@ -578,7 +578,7 @@ def check_sorry_and_axioms(source_map: dict[str, Path]) -> None:
             f"Unexpected custom axiom in {p.relative_to(ROOT)}",
         )
     print(
-        "[3/6] PASS: Challenge.lean matches untouched v1.0.0 SHA-256 (sole documented sorry at L77); no sorry/admit or custom axiom declaration matched in the 95 remaining source files."
+        "[3/6] PASS: Challenge.lean matches untouched v1.0.0 SHA-256 (sole documented sorry at L77); no sorry/admit or custom axiom declaration matched in the 98 remaining source files."
     )
 
 
